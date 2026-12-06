@@ -577,7 +577,7 @@ async function addToHistory(report) {
 
     // Create a history entry with summary + full report
     const entry = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id: `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
       url: report.url || '',
       title: report.title || '',
       score: report.overallScore || 0,
@@ -710,7 +710,7 @@ async function handleFlowAnalysis(payload, sender) {
   }
 
   // Generate unique session ID so UI can ignore stale messages
-  const sessionId = `flow_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const sessionId = `flow_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
   currentFlowSessionId = sessionId;
 
   const settings = await chrome.storage.local.get({

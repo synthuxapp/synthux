@@ -3123,7 +3123,7 @@ function sendExtensionCommand(command, params = {}, timeoutMs = 12e4) {
   if (!activeExtensionClient || !activeExtensionClient.authenticated) {
     return Promise.reject(new Error("Chrome extension is not connected to MCP Bridge. Ensure the synthux extension is loaded in Chrome and MCP Bridge is enabled in Settings."));
   }
-  const id = `cmd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const id = `cmd_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       pendingCommands.delete(id);
