@@ -376,12 +376,14 @@ You must respond with ONLY a valid JSON object. Do NOT include markdown fences, 
 }`;
 
     // Dynamically check if the selected model supports vision (image input)
+    const safeProviderLog = String(settings.providerId || '').replace(/[\r\n]+/g, ' ');
+    const safeModelLog = String(settings.ollamaModel || '').replace(/[\r\n]+/g, ' ');
     const isVisionSupported = await checkVisionSupport(
       settings.providerId,
       settings.ollamaModel,
       settings.ollamaEndpoint
     );
-    console.info(`[flow] Vision support for "${settings.ollamaModel}": ${isVisionSupported}`);
+    console.info('[flow] Vision support for "%s": %s', safeModelLog, isVisionSupported);
 
     // Resize screenshots to reduce payload — full-page stitched JPEGs can be enormous
     let images = [];
@@ -407,7 +409,7 @@ You must respond with ONLY a valid JSON object. Do NOT include markdown fences, 
     const maxTokens = settings.providerId === 'ollama' ? 8192 : 4096;
 
     try {
-      console.info(`[flow] Sending AI request (provider: ${settings.providerId}, model: ${settings.ollamaModel}, images: ${images.length}, maxTokens: ${maxTokens})`);
+      console.info('[flow] Sending AI request (provider: %s, model: %s, images: %d, maxTokens: %d)', safeProviderLog, safeModelLog, images.length, maxTokens);
       const startTime = Date.now();
 
       const response = await client.evaluate(prompt, {

@@ -158,8 +158,13 @@ function generateMarkdown(data) {
       lines.push('|:---|:---:|:---|');
       ba.mustHavesAudit.forEach(m => {
         const badge = m.status === 'pass' ? '✅ PASS' : m.status === 'partial' ? '⚠️ PARTIAL' : '❌ MISSING';
-        const detail = [m.evidence, m.status !== 'pass' && m.recommendation ? `**Fix:** ${m.recommendation}` : ''].filter(Boolean).join(' · ').replace(/\|/g, '\\|');
-        lines.push(`| **${m.item.replace(/\|/g, '\\|')}** | ${badge} | ${detail} |`);
+        const detail = [m.evidence, m.status !== 'pass' && m.recommendation ? `**Fix:** ${m.recommendation}` : '']
+          .filter(Boolean)
+          .join(' · ')
+          .replace(/\\/g, '\\\\')
+          .replace(/\|/g, '\\|');
+        const safeItem = String(m.item || '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+        lines.push(`| **${safeItem}** | ${badge} | ${detail} |`);
       });
       lines.push('');
     }
@@ -250,7 +255,7 @@ function generateMarkdown(data) {
     pr.evaluations.forEach(ev => {
       const name = ev.heuristicName?.en || ev.heuristicName;
       const emoji = getScoreEmoji(ev.score);
-      const summary = String(ev.summary || '').replace(/\|/g, '\\|');
+      const summary = String(ev.summary || '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
       lines.push(`| **${name}** | ${ev.score}/100 ${emoji} | \`${renderScoreBar(ev.score, 8)}\` | ${summary} |`);
     });
     lines.push('');

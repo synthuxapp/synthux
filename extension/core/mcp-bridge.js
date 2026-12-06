@@ -396,6 +396,10 @@ export class MCPBridge {
     if (!url || !/^https?:\/\//i.test(url)) {
       return { error: 'A valid http:// or https:// URL is required.' };
     }
+    const parsedTimeout = Number.parseInt(String(timeoutMs ?? 20000), 10);
+    const safeTimeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout >= 1000 && parsedTimeout <= 120000
+      ? parsedTimeout
+      : 20000;
 
     let tab = null;
     if (!newTab && tabId) {
@@ -434,7 +438,7 @@ export class MCPBridge {
         }
       };
 
-      const timer = setTimeout(done, timeoutMs);
+      const timer = setTimeout(done, safeTimeoutMs);
       chrome.tabs.onUpdated.addListener(listener);
 
       chrome.tabs.get(tab.id).then(current => {

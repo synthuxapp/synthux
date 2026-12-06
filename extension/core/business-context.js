@@ -76,6 +76,49 @@ export const DEFAULT_BUSINESS_STATE = {
 
 // ─── Normalization & Validation ──────────────────────────────────────────────
 
+function toSafeSlug(input) {
+  const lower = String(input || '').toLowerCase();
+  let out = '';
+  let prevDash = false;
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    const isAllowed =
+      (ch >= 'a' && ch <= 'z') ||
+      (ch >= '0' && ch <= '9') ||
+      ch === '_' ||
+      ch === '-';
+    if (isAllowed && ch !== '-') {
+      out += ch;
+      prevDash = false;
+    } else if (out.length > 0 && !prevDash) {
+      out += '-';
+      prevDash = true;
+    }
+  }
+  if (out.endsWith('-')) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
+function stripThinkBlocks(input) {
+  let result = String(input || '');
+  let lower = result.toLowerCase();
+  let openIdx = lower.indexOf('<think>');
+  while (openIdx !== -1) {
+    const closeIdx = lower.indexOf('</think>', openIdx + 7);
+    if (closeIdx === -1) break;
+    result = result.slice(0, openIdx) + result.slice(closeIdx + 8);
+    lower = result.toLowerCase();
+    openIdx = lower.indexOf('<think>');
+  }
+  const strayClose = lower.indexOf('</think>');
+  if (strayClose !== -1) {
+    result = result.slice(strayClose + 8);
+  }
+  return result;
+}
+
 export function normalizeDepartment(raw = {}, index = 0) {
   const nameStr = typeof raw.name === 'object' && raw.name !== null
     ? String(raw.name.en || raw.name.tr || `Department ${index + 1}`).trim()
@@ -84,10 +127,7 @@ export function normalizeDepartment(raw = {}, index = 0) {
     ? String(raw.name.tr || nameStr).trim()
     : nameStr;
 
-  const id = String(raw.id || nameStr)
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '') || `custom-dept-${Date.now()}`;
+  const id = toSafeSlug(raw.id || nameStr) || `custom-dept-${Date.now()}`;
 
   return {
     id,
@@ -108,10 +148,7 @@ export function normalizeBusinessContext(raw = {}) {
     'Product Context'
   ).trim();
 
-  const id = String(raw.id || name)
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '') || `ctx-${Date.now()}`;
+  const id = toSafeSlug(raw.id || name) || `ctx-${Date.now()}`;
 
   const mustHaves = Array.isArray(raw.mustHaves)
     ? raw.mustHaves.map(item => String(item || '').trim()).filter(Boolean)
@@ -503,7 +540,7 @@ export function parseBusinessAlignmentResponse(rawResponse, businessContext, pag
 
   try {
     let text = typeof rawResponse === 'string' ? rawResponse : JSON.stringify(rawResponse);
-    text = text.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    text = stripThinkBlocks(text).replaceAll('```json', '').replaceAll('```JSON', '').replaceAll('```', '').trim();
     const firstBrace = text.indexOf('{');
     const lastBrace = text.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace > firstBrace) {

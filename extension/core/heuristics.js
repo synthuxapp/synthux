@@ -64,6 +64,89 @@ const DEFAULT_SCORING_RUBRIC = {
 /**
  * Validate and normalize a custom/community JSON rule pack
  */
+function toSafeSlug(input) {
+  const lower = String(input || '').toLowerCase();
+  let out = '';
+  let prevDash = false;
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    const isAllowed =
+      (ch >= 'a' && ch <= 'z') ||
+      (ch >= '0' && ch <= '9') ||
+      ch === '_' ||
+      ch === '-';
+    if (isAllowed && ch !== '-') {
+      out += ch;
+      prevDash = false;
+    } else if (out.length > 0 && !prevDash) {
+      out += '-';
+      prevDash = true;
+    }
+  }
+  if (out.endsWith('-')) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
+function stripThinkBlocks(input) {
+  let result = String(input || '');
+  let lower = result.toLowerCase();
+  let openIdx = lower.indexOf('<think>');
+  while (openIdx !== -1) {
+    const closeIdx = lower.indexOf('</think>', openIdx + 7);
+    if (closeIdx === -1) break;
+    result = result.slice(0, openIdx) + result.slice(closeIdx + 8);
+    lower = result.toLowerCase();
+    openIdx = lower.indexOf('<think>');
+  }
+  const strayClose = lower.indexOf('</think>');
+  if (strayClose !== -1) {
+    result = result.slice(strayClose + 8);
+  }
+  return result;
+}
+
+function extractJsonArrayBlock(source, quotedKey) {
+  const keyIdx = source.indexOf(quotedKey);
+  if (keyIdx === -1) return null;
+  let i = keyIdx + quotedKey.length;
+  while (i < source.length && (source[i] === ' ' || source[i] === '\t' || source[i] === '\r' || source[i] === '\n')) i++;
+  if (source[i] !== ':') return null;
+  i++;
+  while (i < source.length && (source[i] === ' ' || source[i] === '\t' || source[i] === '\r' || source[i] === '\n')) i++;
+  if (source[i] !== '[') return null;
+  const contentStart = i + 1;
+  let depth = 1;
+  let inString = false;
+  let escaped = false;
+  for (let p = contentStart; p < source.length; p++) {
+    const ch = source[p];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (ch === '[') depth++;
+      else if (ch === ']') {
+        depth--;
+        if (depth === 0) {
+          return source.slice(contentStart, p);
+        }
+      }
+    }
+  }
+  return null;
+}
+
 export function validateAndNormalizeRulePack(rawInput) {
   let parsed = rawInput;
   if (typeof rawInput === 'string') {
@@ -91,10 +174,7 @@ export function validateAndNormalizeRulePack(rawInput) {
     throw new Error('Rule pack can contain at most 25 rules.');
   }
 
-  const slug = String(parsed.id || packName)
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '') || `custom-pack-${Date.now()}`;
+  const slug = toSafeSlug(parsed.id || packName) || `custom-pack-${Date.now()}`;
 
   const builtInIds = new Set(BUILT_IN_RULE_PACKS.map(p => p.id));
   const id = builtInIds.has(slug) ? `custom-${slug}` : slug;
@@ -470,29 +550,28 @@ function tryParseJSON(text) {
     return null;
   }
 
-  // Pre-strip reasoning <think> blocks so braces inside thoughts don't hijack regex matching
-  const strippedText = text
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/^[\s\S]*?<\/think>/gi, '')
-    .trim();
+  // Pre-strip reasoning <think> blocks so braces inside thoughts don't hijack JSON extraction
+  const strippedText = stripThinkBlocks(text).trim();
 
   // Strategy 1: Direct parse
   try { return JSON.parse(strippedText); } catch {}
 
   // Strategy 2: Extract JSON block + basic clean
-  const jsonMatch = strippedText.match(/\{[\s\S]*\}/);
-  if (jsonMatch) {
-    try { return JSON.parse(jsonMatch[0]); } catch {}
+  const firstBrace = strippedText.indexOf('{');
+  const lastBrace = strippedText.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const jsonBlock = strippedText.slice(firstBrace, lastBrace + 1);
+    try { return JSON.parse(jsonBlock); } catch {}
 
     // Strategy 3: Sanitize comments/trailing commas
     try {
-      const cleaned = sanitizeLLMOutput(jsonMatch[0]);
+      const cleaned = sanitizeLLMOutput(jsonBlock);
       return JSON.parse(cleaned);
     } catch {}
 
     // Strategy 4: Aggressive repair
     try {
-      const repaired = repairJSON(sanitizeLLMOutput(jsonMatch[0]));
+      const repaired = repairJSON(sanitizeLLMOutput(jsonBlock));
       return JSON.parse(repaired);
     } catch {}
   }
@@ -504,14 +583,14 @@ function tryParseJSON(text) {
   if (scoreMatch) {
     // Try to extract issues array even if full parse failed
     let issues = [];
-    const issuesBlockMatch = strippedText.match(/"issues"\s*:\s*\[([\s\S]*?)\]/);
-    if (issuesBlockMatch) {
+    const issuesBlock = extractJsonArrayBlock(strippedText, '"issues"');
+    if (issuesBlock !== null) {
       try {
-        const cleaned = sanitizeLLMOutput(`[${issuesBlockMatch[1]}]`);
+        const cleaned = sanitizeLLMOutput(`[${issuesBlock}]`);
         issues = JSON.parse(cleaned);
       } catch {
         // Extract individual issue objects
-        const issueMatches = issuesBlockMatch[1].match(/\{[^{}]*\}/g);
+        const issueMatches = issuesBlock.match(/\{[^{}]*\}/g);
         if (issueMatches) {
           issues = issueMatches.map(m => {
             try { return JSON.parse(sanitizeLLMOutput(m)); } catch { return null; }
@@ -522,10 +601,10 @@ function tryParseJSON(text) {
 
     // Try to extract positives
     let positives = [];
-    const positivesMatch = text.match(/"positives"\s*:\s*\[([\s\S]*?)\]/);
-    if (positivesMatch) {
+    const positivesBlock = extractJsonArrayBlock(strippedText, '"positives"');
+    if (positivesBlock !== null) {
       try {
-        positives = JSON.parse(`[${positivesMatch[1]}]`);
+        positives = JSON.parse(`[${positivesBlock}]`);
       } catch {}
     }
 

@@ -223,10 +223,47 @@ var DEFAULT_BUSINESS_STATE = {
     }
   ]
 };
+function toSafeSlug(input) {
+  const lower = String(input || "").toLowerCase();
+  let out = "";
+  let prevDash = false;
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    const isAllowed = ch >= "a" && ch <= "z" || ch >= "0" && ch <= "9" || ch === "_" || ch === "-";
+    if (isAllowed && ch !== "-") {
+      out += ch;
+      prevDash = false;
+    } else if (out.length > 0 && !prevDash) {
+      out += "-";
+      prevDash = true;
+    }
+  }
+  if (out.endsWith("-")) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+function stripThinkBlocks(input) {
+  let result = String(input || "");
+  let lower = result.toLowerCase();
+  let openIdx = lower.indexOf("<think>");
+  while (openIdx !== -1) {
+    const closeIdx = lower.indexOf("</think>", openIdx + 7);
+    if (closeIdx === -1) break;
+    result = result.slice(0, openIdx) + result.slice(closeIdx + 8);
+    lower = result.toLowerCase();
+    openIdx = lower.indexOf("<think>");
+  }
+  const strayClose = lower.indexOf("</think>");
+  if (strayClose !== -1) {
+    result = result.slice(strayClose + 8);
+  }
+  return result;
+}
 function normalizeDepartment(raw = {}, index = 0) {
   const nameStr = typeof raw.name === "object" && raw.name !== null ? String(raw.name.en || raw.name.tr || `Department ${index + 1}`).trim() : String(raw.name || `Department ${index + 1}`).trim();
   const nameTr = typeof raw.name === "object" && raw.name !== null ? String(raw.name.tr || nameStr).trim() : nameStr;
-  const id = String(raw.id || nameStr).toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, "") || `custom-dept-${Date.now()}`;
+  const id = toSafeSlug(raw.id || nameStr) || `custom-dept-${Date.now()}`;
   return {
     id,
     name: { en: nameStr, tr: nameTr },
@@ -242,7 +279,7 @@ function normalizeBusinessContext(raw = {}) {
   const name = String(
     raw.name || [companyName, productName].filter(Boolean).join(" \u2014 ") || "Product Context"
   ).trim();
-  const id = String(raw.id || name).toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, "") || `ctx-${Date.now()}`;
+  const id = toSafeSlug(raw.id || name) || `ctx-${Date.now()}`;
   const mustHaves = Array.isArray(raw.mustHaves) ? raw.mustHaves.map((item) => String(item || "").trim()).filter(Boolean) : typeof raw.mustHaves === "string" ? raw.mustHaves.split(/\n|;/).map((s) => s.trim()).filter(Boolean) : [];
   const metrics = Array.isArray(raw.metrics) ? raw.metrics.map((m) => {
     if (typeof m === "string") return m.trim();
@@ -521,7 +558,7 @@ function parseBusinessAlignmentResponse(rawResponse, businessContext, pageData, 
   if (!rawResponse) return fallback;
   try {
     let text = typeof rawResponse === "string" ? rawResponse : JSON.stringify(rawResponse);
-    text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
+    text = stripThinkBlocks(text).replaceAll("```json", "").replaceAll("```JSON", "").replaceAll("```", "").trim();
     const firstBrace = text.indexOf("{");
     const lastBrace = text.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace > firstBrace) {
@@ -843,6 +880,82 @@ var DEFAULT_SCORING_RUBRIC = {
   "61-80": "Good \u2014 solid implementation with minor issues",
   "81-100": "Excellent \u2014 best-in-class user experience"
 };
+function toSafeSlug2(input) {
+  const lower = String(input || "").toLowerCase();
+  let out = "";
+  let prevDash = false;
+  for (let i = 0; i < lower.length; i++) {
+    const ch = lower[i];
+    const isAllowed = ch >= "a" && ch <= "z" || ch >= "0" && ch <= "9" || ch === "_" || ch === "-";
+    if (isAllowed && ch !== "-") {
+      out += ch;
+      prevDash = false;
+    } else if (out.length > 0 && !prevDash) {
+      out += "-";
+      prevDash = true;
+    }
+  }
+  if (out.endsWith("-")) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+function stripThinkBlocks2(input) {
+  let result = String(input || "");
+  let lower = result.toLowerCase();
+  let openIdx = lower.indexOf("<think>");
+  while (openIdx !== -1) {
+    const closeIdx = lower.indexOf("</think>", openIdx + 7);
+    if (closeIdx === -1) break;
+    result = result.slice(0, openIdx) + result.slice(closeIdx + 8);
+    lower = result.toLowerCase();
+    openIdx = lower.indexOf("<think>");
+  }
+  const strayClose = lower.indexOf("</think>");
+  if (strayClose !== -1) {
+    result = result.slice(strayClose + 8);
+  }
+  return result;
+}
+function extractJsonArrayBlock(source, quotedKey) {
+  const keyIdx = source.indexOf(quotedKey);
+  if (keyIdx === -1) return null;
+  let i = keyIdx + quotedKey.length;
+  while (i < source.length && (source[i] === " " || source[i] === "	" || source[i] === "\r" || source[i] === "\n")) i++;
+  if (source[i] !== ":") return null;
+  i++;
+  while (i < source.length && (source[i] === " " || source[i] === "	" || source[i] === "\r" || source[i] === "\n")) i++;
+  if (source[i] !== "[") return null;
+  const contentStart = i + 1;
+  let depth = 1;
+  let inString = false;
+  let escaped = false;
+  for (let p = contentStart; p < source.length; p++) {
+    const ch = source[p];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\" && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (ch === "[") depth++;
+      else if (ch === "]") {
+        depth--;
+        if (depth === 0) {
+          return source.slice(contentStart, p);
+        }
+      }
+    }
+  }
+  return null;
+}
 function validateAndNormalizeRulePack(rawInput) {
   let parsed = rawInput;
   if (typeof rawInput === "string") {
@@ -865,7 +978,7 @@ function validateAndNormalizeRulePack(rawInput) {
   if (parsed.rules.length > 25) {
     throw new Error("Rule pack can contain at most 25 rules.");
   }
-  const slug = String(parsed.id || packName).toLowerCase().replace(/[^a-z0-9-_]+/g, "-").replace(/^-+|-+$/g, "") || `custom-pack-${Date.now()}`;
+  const slug = toSafeSlug2(parsed.id || packName) || `custom-pack-${Date.now()}`;
   const builtInIds = new Set(BUILT_IN_RULE_PACKS.map((p) => p.id));
   const id = builtInIds.has(slug) ? `custom-${slug}` : slug;
   const normalizedRules = parsed.rules.map((r, idx) => {
@@ -1062,24 +1175,26 @@ function tryParseJSON(text) {
     if (typeof text === "object" && text !== null) return text;
     return null;
   }
-  const strippedText = text.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/^[\s\S]*?<\/think>/gi, "").trim();
+  const strippedText = stripThinkBlocks2(text).trim();
   try {
     return JSON.parse(strippedText);
   } catch {
   }
-  const jsonMatch = strippedText.match(/\{[\s\S]*\}/);
-  if (jsonMatch) {
+  const firstBrace = strippedText.indexOf("{");
+  const lastBrace = strippedText.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const jsonBlock = strippedText.slice(firstBrace, lastBrace + 1);
     try {
-      return JSON.parse(jsonMatch[0]);
+      return JSON.parse(jsonBlock);
     } catch {
     }
     try {
-      const cleaned = sanitizeLLMOutput(jsonMatch[0]);
+      const cleaned = sanitizeLLMOutput(jsonBlock);
       return JSON.parse(cleaned);
     } catch {
     }
     try {
-      const repaired = repairJSON(sanitizeLLMOutput(jsonMatch[0]));
+      const repaired = repairJSON(sanitizeLLMOutput(jsonBlock));
       return JSON.parse(repaired);
     } catch {
     }
@@ -1089,13 +1204,13 @@ function tryParseJSON(text) {
   const justificationMatch = strippedText.match(/"score_justification"\s*:\s*"([^"]+)"/);
   if (scoreMatch) {
     let issues = [];
-    const issuesBlockMatch = strippedText.match(/"issues"\s*:\s*\[([\s\S]*?)\]/);
-    if (issuesBlockMatch) {
+    const issuesBlock = extractJsonArrayBlock(strippedText, '"issues"');
+    if (issuesBlock !== null) {
       try {
-        const cleaned = sanitizeLLMOutput(`[${issuesBlockMatch[1]}]`);
+        const cleaned = sanitizeLLMOutput(`[${issuesBlock}]`);
         issues = JSON.parse(cleaned);
       } catch {
-        const issueMatches = issuesBlockMatch[1].match(/\{[^{}]*\}/g);
+        const issueMatches = issuesBlock.match(/\{[^{}]*\}/g);
         if (issueMatches) {
           issues = issueMatches.map((m) => {
             try {
@@ -1108,10 +1223,10 @@ function tryParseJSON(text) {
       }
     }
     let positives = [];
-    const positivesMatch = text.match(/"positives"\s*:\s*\[([\s\S]*?)\]/);
-    if (positivesMatch) {
+    const positivesBlock = extractJsonArrayBlock(strippedText, '"positives"');
+    if (positivesBlock !== null) {
       try {
-        positives = JSON.parse(`[${positivesMatch[1]}]`);
+        positives = JSON.parse(`[${positivesBlock}]`);
       } catch {
       }
     }
@@ -1632,8 +1747,9 @@ function generateMarkdown(data) {
       lines.push("|:---|:---:|:---|");
       ba.mustHavesAudit.forEach((m) => {
         const badge = m.status === "pass" ? "\u2705 PASS" : m.status === "partial" ? "\u26A0\uFE0F PARTIAL" : "\u274C MISSING";
-        const detail = [m.evidence, m.status !== "pass" && m.recommendation ? `**Fix:** ${m.recommendation}` : ""].filter(Boolean).join(" \xB7 ").replace(/\|/g, "\\|");
-        lines.push(`| **${m.item.replace(/\|/g, "\\|")}** | ${badge} | ${detail} |`);
+        const detail = [m.evidence, m.status !== "pass" && m.recommendation ? `**Fix:** ${m.recommendation}` : ""].filter(Boolean).join(" \xB7 ").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+        const safeItem = String(m.item || "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+        lines.push(`| **${safeItem}** | ${badge} | ${detail} |`);
       });
       lines.push("");
     }
@@ -1711,7 +1827,7 @@ function generateMarkdown(data) {
     pr.evaluations.forEach((ev) => {
       const name = ev.heuristicName?.en || ev.heuristicName;
       const emoji = getScoreEmoji(ev.score);
-      const summary = String(ev.summary || "").replace(/\|/g, "\\|");
+      const summary = String(ev.summary || "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
       lines.push(`| **${name}** | ${ev.score}/100 ${emoji} | \`${renderScoreBar(ev.score, 8)}\` | ${summary} |`);
     });
     lines.push("");
