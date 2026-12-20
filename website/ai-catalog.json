@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1",
+  "name": "synthux",
+  "description": "Open-source Chrome extension (v2.3.0) and 17-tool Model Context Protocol server (synthux-mcp@2.3.1) for AI-powered UX, WCAG 2.2 AA accessibility, and 6-metric Agent Experience (AX) auditing.",
+  "homepage": "https://synthux.app",
+  "license": "MIT",
+  "pricing": {
+    "model": "free_open_source",
+    "price_usd": 0,
+    "currency": "USD"
+  },
+  "resources": {
+    "llms_txt": "https://synthux.app/llms.txt",
+    "llms_full_txt": "https://synthux.app/llms-full.txt",
+    "agent_skill": "https://synthux.app/SKILL.md",
+    "sitemap": "https://synthux.app/sitemap.xml",
+    "mcp_server": {
+      "npm_package": "synthux-mcp",
+      "version": "2.3.1",
+      "install_command": "npx -y synthux-mcp",
+      "transports": ["stdio", "streamable-http"],
+      "default_loopback_endpoint": "http://127.0.0.1:17483/mcp",
+      "tools_count": 17
+    },
+    "webmcp": {
+      "supported": true,
+      "interface": "navigator.modelContext",
+      "tools": [
+        "get_synthux_install_config",
+        "list_ax_engineering_metrics",
+        "recommend_rule_pack",
+        "set_page_preferences"
+      ]
+    },
+    "chrome_extension": {
+      "id": "cgldigellmojaejmnhjhpbfccncbmnhm",
+      "version": "2.3.0",
+      "store_url": "https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm"
+    },
+    "repository": "https://github.com/synthuxapp/synthux"
+  }
+}

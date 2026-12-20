@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>synthux — AI-Powered UX Audit in Your Browser</title>
-  <meta name="description" content="Open source Chrome extension &amp; MCP Server (synthux-mcp) that evaluates web pages using synthetic user personas, Sectoral Rule Packs (Nielsen 10, E-Commerce, SaaS, Fintech), WCAG 2.2 AA audit, and vision analysis — powered by Local Ollama, Apple Intelligence (macOS FoundationModels), Chrome Built-in AI (Gemini Nano), Cloud BYOK (Gemini, OpenAI, Claude), or Desktop AI Agents.">
-  <meta name="keywords" content="UX audit, usability heuristics, Chrome extension, synthux-mcp, Model Context Protocol, Apple Intelligence, macOS FoundationModels, Chrome Built-in AI, Gemini Nano, Ollama, Gemini, OpenAI, Claude, local AI, WCAG 2.2 AA, Nielsen, open source, synthux, BYOK">
+  <title>synthux — AI-Powered UX, WCAG 2.2 AA &amp; Agent Experience (AX) Audit in Your Browser</title>
+  <meta name="description" content="Open source Chrome extension &amp; 17-Tool MCP Server (synthux-mcp) that audits web pages for human UX, WCAG 2.2 AA accessibility, and 6-metric AI Browser Agent Experience (AX) &amp; WebMCP readiness — powered by Local Ollama, Apple Intelligence, Chrome Built-in AI, Cloud BYOK, or Desktop Coding Agents.">
+  <meta name="keywords" content="UX audit, Agent Experience audit, AX audit, UX for AI browser agents, WebMCP, Claude Computer Use, OpenAI Operator, Playwright MCP, synthux-mcp, Model Context Protocol, Chrome extension, Apple Intelligence, Ollama, WCAG 2.2 AA, Nielsen heuristics, open source">
   <meta name="author" content="synthux">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://synthux.app/">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="llms-txt" type="text/plain" href="/llms.txt">
+  <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://synthux.app/">
-  <meta property="og:title" content="synthux — AI-Powered UX &amp; WCAG Audit + MCP Agent Bridge">
-  <meta property="og:description" content="Open source Chrome extension &amp; MCP Server for UX evaluation. Run locally with Ollama, Apple Intelligence (macOS FoundationModels), Chrome Built-in AI (Gemini Nano), Cloud BYOK, or AI Coding Agents.">
+  <meta property="og:title" content="synthux v2.3 — AI UX, WCAG 2.2 AA &amp; Agent Experience (AX) Audit + 17-Tool MCP Bridge">
+  <meta property="og:description" content="Audit any webpage in 1 second for human usability, WCAG 2.2 AA, and autonomous AI browser agents (AXTree token cost, ghost layers, WebMCP) with Local AI, Cloud BYOK, or MCP Coding Agents.">
   <meta property="og:image" content="https://synthux.app/assets/og-image.png">
 
   <!-- Twitter Card -->
@@ -162,6 +163,15 @@
                   <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
                 </div>
               </a>
+              <a href="solutions/agent-experience-ax-audit.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol8Title">Agent Experience (AX) &amp; Browser Agents</strong>
+                  <span data-i18n="sol8Tag">6 AX Metrics · WebMCP · X-Ray</span>
+                </div>
+              </a>
             </div>
             <div class="nav-dropdown-footer">
               <span data-i18n="solutionsEyebrow">Solutions &amp; Target Personas</span>
@@ -272,7 +282,16 @@
             </div>
             <div>
               <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
-              <span data-i18n="sol7Tag">MCP Bridge · 16 Tools</span>
+              <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
+            </div>
+          </a>
+          <a href="solutions/agent-experience-ax-audit.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol8Title">Agent Experience (AX) &amp; Browser Agents</strong>
+              <span data-i18n="sol8Tag">6 AX Metrics · WebMCP · X-Ray</span>
             </div>
           </a>
         </div>
@@ -855,6 +874,23 @@
           </span>
         </a>
 
+        <a href="solutions/agent-experience-ax-audit.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top">
+              <span class="solution-mini-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+              </span>
+              <span class="solution-mini-tag" data-i18n="sol8Tag">6 AX Metrics · WebMCP · X-Ray</span>
+            </div>
+            <h3 data-i18n="sol8Title">Agent Experience (AX) &amp; Browser Agents</h3>
+            <p data-i18n="sol8Desc">Audit your site in 1 second for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use across AXTree token cost, unnamed div traps, ghost layers, and WebMCP.</p>
+          </div>
+          <span class="solution-mini-link">
+            <span data-i18n="solExploreLink">Explore solution</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </span>
+        </a>
+
         <a href="solutions/mcp-agentic-ux-audit.html" class="solution-mini-card fade-in">
           <div>
             <div class="solution-mini-top">
@@ -876,6 +912,7 @@
       <div class="solutions-persona-bar fade-in">
         <span class="solutions-persona-label" data-i18n="solPersonaBarLabel">Built for Key Roles & Synthetic Personas</span>
         <div class="solutions-persona-pills">
+          <a href="solutions/agent-experience-ax-audit.html" class="solutions-persona-pill" data-i18n="solPillBrowserAgents">AI Browser Agents (AX)</a>
           <a href="solutions/mcp-agentic-ux-audit.html" class="solutions-persona-pill" data-i18n="solPillAgents">AI Coding Agents (MCP)</a>
           <a href="solutions/defense-air-gapped-ux.html" class="solutions-persona-pill" data-i18n="solPillDefense">Defense & C4ISR Engineers</a>
           <a href="solutions/fintech-banking-ux.html" class="solutions-persona-pill" data-i18n="solPillBanking">Banking & InfoSec Teams</a>
@@ -900,6 +937,10 @@
         <div class="footer-col">
           <h4 data-i18n="footerResources">Resources</h4>
           <ul>
+            <li><a href="solutions/agent-experience-ax-audit.html">AX Engine &amp; Browser Agents</a></li>
+            <li><a href="solutions/mcp-agentic-ux-audit.html">MCP Server (synthux-mcp)</a></li>
+            <li><a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a></li>
+            <li><a href="SKILL.md">Agent SKILL.md</a> · <a href="sitemap.xml">Sitemap</a></li>
             <li><a href="https://github.com/synthuxapp/synthux/blob/main/CHANGELOG.md" target="_blank" data-i18n="footerChangelog">Changelog</a></li>
           </ul>
         </div>

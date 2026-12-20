@@ -1,7 +1,7 @@
 {
   "name": "synthux-mcp",
-  "version": "2.3.0",
-  "description": "Official Model Context Protocol (MCP) server & Chrome extension bridge for synthux — AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) auditing.",
+  "version": "2.3.1",
+  "description": "Official 17-tool Model Context Protocol (MCP) server & Chrome extension bridge for synthux — AI-powered UX, WCAG 2.2 AA & 6-metric Agent Experience (AX) / WebMCP auditing.",
   "type": "module",
   "bin": {
     "synthux-mcp": "dist/cli.js"
@@ -36,11 +36,15 @@
     "agent-experience",
     "ax-audit",
     "webmcp",
-    "browser-agents"
+    "browser-agents",
+    "axtree",
+    "computer-use",
+    "playwright-mcp",
+    "llms-txt"
   ],
   "author": "synthuxapp",
   "license": "MIT",
-  "homepage": "https://synthux.app/solutions/mcp-agentic-ux-audit.html",
+  "homepage": "https://synthux.app/solutions/agent-experience-ax-audit",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/synthuxapp/synthux.git",

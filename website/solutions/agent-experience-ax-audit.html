@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Experience (AX) Audit &amp; WebMCP Test Engine for AI Browser Agents — synthux</title>
+  <meta name="description" content="Audit any webpage in 1 second for autonomous AI browser agents (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use). Measure 6 engineering metrics: Semantic Grounding, AXTree Token Cost, Spatial Hit-Test Ghost Layers, Hydration Traps, State Feedback, and WebMCP / llms.txt readiness.">
+  <meta name="keywords" content="agent experience audit, AX audit, UX for AI browser agents, Claude Computer Use UX, OpenAI Operator compatibility, Playwright MCP AXTree, Browser-Use token cost, WebMCP navigator.modelContext, Agent Vision X-Ray, ghost layer hit-test, synthux">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://synthux.app/solutions/agent-experience-ax-audit">
+  <link rel="llms-txt" type="text/plain" href="/llms.txt">
+  <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../style.css?v=2.3.0">
+
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://synthux.app/solutions/agent-experience-ax-audit">
+  <meta property="og:title" content="Agent Experience (AX) Audit &amp; WebMCP Test Engine for AI Browser Agents — synthux">
+  <meta property="og:description" content="Deterministic 1-second 6-metric AX audit and live Agent Vision X-Ray overlay for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use.">
+  <meta property="og:image" content="https://synthux.app/assets/solutions/agent-experience-ax.svg">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agent Experience (AX) Audit for AI Browser Agents — synthux v2.3">
+  <meta name="twitter:description" content="Measure AXTree token cost, unnamed div traps, click-blocking ghost layers, hydration dead-clicks, and WebMCP readiness in 1 second.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Agent Experience (AX) Audit & WebMCP Test Engine for Autonomous AI Browser Agents",
+        "description": "How synthux v2.3 measures 6 concrete engineering metrics across the Accessibility Tree (AXTree) and Spatial Coordinates so autonomous browser agents complete tasks reliably at minimal token cost.",
+        "url": "https://synthux.app/solutions/agent-experience-ax-audit",
+        "image": "https://synthux.app/assets/solutions/agent-experience-ax.svg",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "author": {
+          "@type": "Organization",
+          "name": "synthux",
+          "url": "https://synthux.app"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "synthux",
+          "url": "https://synthux.app"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "synthux AX (Agent Experience) Test Engine",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Chrome, macOS, Windows, Linux",
+        "softwareVersion": "2.3.0",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "url": "https://synthux.app/solutions/agent-experience-ax-audit",
+        "downloadUrl": "https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://synthux.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Solutions",
+            "item": "https://synthux.app/#solutions"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Agent Experience (AX) & Browser Agents",
+            "item": "https://synthux.app/solutions/agent-experience-ax-audit"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation -->
+  <nav class="nav" aria-label="Primary">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="../index.html" class="nav-logo" aria-label="synthux Home">
+          <img src="../assets/logo.svg" alt="synthux" height="22" class="logo-img">
+        </a>
+        <span class="nav-ver-pill">v2.3</span>
+      </div>
+
+      <ul class="nav-center">
+        <li class="nav-item"><a href="../index.html#features" class="nav-link" data-i18n="navFeatures">Features</a></li>
+        <li class="nav-item"><a href="../index.html#how-it-works" class="nav-link" data-i18n="navHow">How It Works</a></li>
+        <li class="nav-item" id="nav-solutions-item">
+          <button type="button" class="nav-link active" onclick="toggleSolutionsDropdown(event)" aria-expanded="false" aria-haspopup="true">
+            <span data-i18n="navSolutions">Solutions</span>
+            <svg class="nav-link-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="nav-dropdown" role="menu">
+            <div class="nav-dropdown-grid">
+              <a href="agent-experience-ax-audit.html" class="nav-dropdown-card active">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol8Title">Agent Experience (AX) &amp; Browser Agents</strong>
+                  <span data-i18n="sol8Tag">6 AX Metrics · WebMCP · X-Ray</span>
+                </div>
+              </a>
+              <a href="mcp-agentic-ux-audit.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m8 10 3 3-3 3"/><line x1="13" y1="16" x2="17" y2="16"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
+                  <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
+                </div>
+              </a>
+              <a href="defense-air-gapped-ux.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol1Title">Defense, Military &amp; Banking Intranets</strong>
+                  <span data-i18n="sol1Tag">Air-Gapped · Local AI</span>
+                </div>
+              </a>
+              <a href="fintech-banking-ux.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol2Title">Fintech, Digital Banking &amp; Payments</strong>
+                  <span data-i18n="sol2Tag">Fintech Rule Pack</span>
+                </div>
+              </a>
+              <a href="ecommerce-ux-audit.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol3Title">E-Commerce &amp; Checkout Conversion</strong>
+                  <span data-i18n="sol3Tag">E-Commerce Rule Pack</span>
+                </div>
+              </a>
+              <a href="saas-dashboard-ux.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol4Title">SaaS, B2B Dashboards &amp; Web Apps</strong>
+                  <span data-i18n="sol4Tag">SaaS Rule Pack</span>
+                </div>
+              </a>
+              <a href="accessibility-wcag-audit.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol5Title">WCAG 2.2 Accessibility &amp; Compliance</strong>
+                  <span data-i18n="sol5Tag">WCAG 2.2 AA + AI</span>
+                </div>
+              </a>
+              <a href="user-flow-personas.html" class="nav-dropdown-card">
+                <div class="nav-dropdown-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="nav-dropdown-text">
+                  <strong data-i18n="sol6Title">Multi-Page User Flows &amp; Personas</strong>
+                  <span data-i18n="sol6Tag">Flow Builder · Personas</span>
+                </div>
+              </a>
+            </div>
+            <div class="nav-dropdown-footer">
+              <span data-i18n="solutionsEyebrow">Solutions &amp; Target Personas</span>
+              <a href="../index.html#solutions"><span data-i18n="solExploreLink">Explore solution</span> &rarr;</a>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item"><a href="../index.html#privacy" class="nav-link" data-i18n="navPrivacy">Privacy</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-btn" onclick="cycleTheme()" id="theme-toggle" title="Toggle theme" aria-label="Auto theme — switch color mode">Auto</button>
+        <div class="lang-picker" id="lang-picker-nav">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-nav')" aria-label="EN — Select language (navigation)" aria-expanded="false" aria-haspopup="true">
+            <span class="lang-picker__label">EN</span>
+            <svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-picker__menu">
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
+          </div>
+        </div>
+        <a href="https://github.com/synthuxapp/synthux" class="nav-gh-btn" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm" class="nav-cta" target="_blank" rel="noopener">
+          <span data-i18n="heroCtaInstall">Add to Chrome</span>
+        </a>
+        <button type="button" class="nav-mobile-toggle" id="nav-mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu" aria-expanded="false">
+          <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="nav-mobile-drawer">
+      <div>
+        <ul class="nav-mobile-links">
+          <li><a href="../index.html"><span data-i18n="solBackHome">Home</span> <span>&rarr;</span></a></li>
+          <li><a href="../index.html#features"><span data-i18n="navFeatures">Features</span> <span>&rarr;</span></a></li>
+          <li><a href="../index.html#how-it-works"><span data-i18n="navHow">How It Works</span> <span>&rarr;</span></a></li>
+          <li><a href="../index.html#privacy"><span data-i18n="navPrivacy">Privacy</span> <span>&rarr;</span></a></li>
+        </ul>
+        <div class="nav-mobile-section-label" data-i18n="navSolutions">Solutions</div>
+        <div class="nav-mobile-solutions-grid">
+          <a href="agent-experience-ax-audit.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol8Title">Agent Experience (AX) &amp; Browser Agents</strong>
+              <span data-i18n="sol8Tag">6 AX Metrics · WebMCP · X-Ray</span>
+            </div>
+          </a>
+          <a href="mcp-agentic-ux-audit.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m8 10 3 3-3 3"/><line x1="13" y1="16" x2="17" y2="16"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
+              <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
+            </div>
+          </a>
+          <a href="defense-air-gapped-ux.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol1Title">Defense, Military &amp; Banking Intranets</strong>
+              <span data-i18n="sol1Tag">Air-Gapped · Local AI</span>
+            </div>
+          </a>
+          <a href="fintech-banking-ux.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol2Title">Fintech, Digital Banking &amp; Payments</strong>
+              <span data-i18n="sol2Tag">Fintech Rule Pack</span>
+            </div>
+          </a>
+          <a href="ecommerce-ux-audit.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol3Title">E-Commerce &amp; Checkout Conversion</strong>
+              <span data-i18n="sol3Tag">E-Commerce Rule Pack</span>
+            </div>
+          </a>
+          <a href="saas-dashboard-ux.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol4Title">SaaS, B2B Dashboards &amp; Web Apps</strong>
+              <span data-i18n="sol4Tag">SaaS Rule Pack</span>
+            </div>
+          </a>
+          <a href="accessibility-wcag-audit.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol5Title">WCAG 2.2 Accessibility &amp; Compliance</strong>
+              <span data-i18n="sol5Tag">WCAG 2.2 AA + AI</span>
+            </div>
+          </a>
+          <a href="user-flow-personas.html" class="nav-mobile-sol-link">
+            <div class="nav-dropdown-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <strong data-i18n="sol6Title">Multi-Page User Flows &amp; Personas</strong>
+              <span data-i18n="sol6Tag">Flow Builder · Personas</span>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="nav-mobile-ctas">
+        <a href="https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm" class="btn-primary" target="_blank" rel="noopener">
+          <span data-i18n="heroCtaInstall">Add to Chrome</span>
+        </a>
+        <a href="https://github.com/synthuxapp/synthux" class="btn-secondary" target="_blank" rel="noopener">
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+  <!-- Solution Hero -->
+  <header class="solution-page-hero">
+    <div class="container">
+      <div class="solution-breadcrumb fade-in">
+        <a href="../index.html" data-i18n="solBackHome">Home</a>
+        <span>/</span>
+        <a href="../index.html#solutions" data-i18n="navSolutions">Solutions</a>
+        <span>/</span>
+        <span data-i18n="pageBreadcrumb">Agent Experience (AX) &amp; Browser Agents</span>
+      </div>
+
+      <div class="solution-hero-grid">
+        <div class="solution-hero-content fade-in">
+          <div class="solution-hero-badges">
+            <span class="badge"><span class="dot"></span> <span data-i18n="heroBadge1">Agent Experience (AX) Engine</span></span>
+            <span class="badge badge-new" data-i18n="heroBadge2">v2.3.0 · 1-Second Audit + Agent Vision X-Ray</span>
+          </div>
+          <h1 data-i18n="pageH1">UX Engineering Audit for Autonomous AI Browser Agents</h1>
+          <p class="solution-hero-lead" data-i18n="pageLead">
+            An autonomous browser agent (Claude Computer Use, OpenAI Operator, Playwright MCP, or Browser-Use) does not perceive web pages like a human — it reads your Accessibility Tree (AXTree) and Screen Coordinates (Vision + Bounding Boxes). Modern React and Next.js interfaces often trap agents inside unnamed &lt;div&gt; stacks, click-blocking ghost layers, and unhydrated async dead clicks. synthux instruments both channels in 1 second across 6 concrete engineering metrics.
+          </p>
+          <div class="solution-hero-actions">
+            <a href="https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm" class="btn-primary" target="_blank" data-i18n="solInstallCta">Add to Chrome — Free</a>
+            <a href="https://github.com/synthuxapp/synthux" class="btn-secondary" target="_blank" data-i18n="solGithubCta">Inspect Source on GitHub</a>
+          </div>
+        </div>
+
+        <div class="solution-visual-frame fade-in">
+          <img src="../assets/solutions/agent-experience-ax.svg?v=2.3.0" alt="synthux Agent Vision AX X-Ray showing Set-of-Marks targets, unnamed div blind spots, ghost layer click occlusion, and the 6-metric AX scorecard" width="520" height="320" fetchpriority="high">
+          <div class="solution-visual-caption">
+            <span data-i18n="visualCaptionLeft">Live Agent Vision X-Ray: @e1 SoM · BLIND · OCCLUDED</span>
+            <span data-i18n="visualCaptionRight">Zero New Chrome Permissions · Optional Direct CDP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-metrics-strip fade-in">
+        <div class="solution-metric-card">
+          <div class="solution-metric-val" data-i18n="m1Val">6 Metrics</div>
+          <div class="solution-metric-label" data-i18n="m1Label">AX-1 Semantic Grounding through AX-6 WebMCP &amp; llms.txt</div>
+        </div>
+        <div class="solution-metric-card">
+          <div class="solution-metric-val" data-i18n="m2Val">~1 Sec</div>
+          <div class="solution-metric-label" data-i18n="m2Label">Deterministic Instant AX scan with zero LLM wait time</div>
+        </div>
+        <div class="solution-metric-card">
+          <div class="solution-metric-val" data-i18n="m3Val">Token Cost</div>
+          <div class="solution-metric-label" data-i18n="m3Label">Per-step AXTree token &amp; USD simulator for Claude, GPT &amp; Gemini</div>
+        </div>
+        <div class="solution-metric-card">
+          <div class="solution-metric-val" data-i18n="m4Val">4 Profiles</div>
+          <div class="solution-metric-label" data-i18n="m4Label">Calibrated weights for General, SaaS, E-Commerce &amp; Fintech</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 6 AX Engineering Metrics -->
+  <section id="ax-metrics" class="solution-section solution-section-alt">
+    <div class="container">
+      <div class="solution-section-head fade-in">
+        <span class="solutions-eyebrow" data-i18n="axEyebrow">AX (Agent Experience) Test Engine · v2.3</span>
+        <h2 data-i18n="axTitle">6 Concrete Engineering Metrics for Autonomous Browser Agents</h2>
+        <p data-i18n="axSubtitle">Every metric maps directly to real agent failure modes or context-window token waste — with automatic weight calibration per application archetype.</p>
+      </div>
+
+      <div class="ax-metrics-grid">
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-1</span>
+            <span class="ax-metric-weight" data-i18n="ax1Weight">Baseline Weight: 22%</span>
+          </div>
+          <h3 data-i18n="ax1Title">Semantic Grounding &amp; Locator Uniqueness</h3>
+          <p data-i18n="ax1Desc">Detects clickable &lt;div onClick&gt; and cursor:pointer containers missing interactive ARIA roles or keyboard focusability, unnamed icon-only buttons, and duplicate role+name collisions (e.g., 12 identical "Edit" buttons) that break Playwright getByRole locators.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-2</span>
+            <span class="ax-metric-weight" data-i18n="ax2Weight">Baseline Weight: 18%</span>
+          </div>
+          <h3 data-i18n="ax2Title">AXTree Signal-to-Noise Ratio &amp; Token Cost</h3>
+          <p data-i18n="ax2Desc">Serializes the Accessibility Tree snapshot to calculate token count per agent step, meaningful-to-total node SNR, unhidden decorative &lt;svg&gt; vectors missing aria-hidden="true", unvirtualized lists, and estimated USD cost across Claude Sonnet 4.6, GPT-4.1, and Gemini 2.5.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-3</span>
+            <span class="ax-metric-weight" data-i18n="ax3Weight">Baseline Weight: 20%</span>
+          </div>
+          <h3 data-i18n="ax3Title">Spatial Hit-Test Integrity &amp; Ghost Layer Occlusion</h3>
+          <p data-i18n="ax3Desc">Executes center-coordinate elementsFromPoint hit-testing on visible interactive targets to expose transparent modal backdrops, sticky headers/cookie banners intercepting clicks, &lt;24×24px VLM misclick targets, and tightly crowded controls.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-4</span>
+            <span class="ax-metric-weight" data-i18n="ax4Weight">Baseline Weight: 16%</span>
+          </div>
+          <h3 data-i18n="ax4Title">Hydration Readiness &amp; Async State Traps</h3>
+          <p data-i18n="ax4Desc">Probes React/Next.js/Vue listener bindings in MAIN world to catch SSR hydration dead-click windows, measures Cumulative Layout Shift (CLS) coordinate drift, and flags visual spinners or skeleton loaders missing aria-busy="true" or role="progressbar".</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-5</span>
+            <span class="ax-metric-weight" data-i18n="ax5Weight">Baseline Weight: 14%</span>
+          </div>
+          <h3 data-i18n="ax5Title">Deterministic Action Feedback &amp; State Observability</h3>
+          <p data-i18n="ax5Desc">Verifies that disclosures, tabs, and switches update aria-expanded, aria-selected, or aria-checked deterministically, form inputs have programmatic &lt;label for&gt; bindings, custom selects are not synthetic input traps, and validation errors announce via role="alert" or role="status".</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-6</span>
+            <span class="ax-metric-weight" data-i18n="ax6Weight">Baseline Weight: 10%</span>
+          </div>
+          <h3 data-i18n="ax6Title">Agentic Protocols (WebMCP &amp; llms.txt) &amp; Friction</h3>
+          <p data-i18n="ax6Desc">Checks native W3C WebMCP (navigator.modelContext) registered client tools, same-origin /llms.txt discovery files, and Schema.org JSON-LD potentialAction definitions while penalizing unlabelled modal walls and opaque cross-origin iframes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Pillars: Agent Vision X-Ray, Archetype Calibration & WebMCP -->
+  <section class="solution-section">
+    <div class="container">
+      <div class="solution-section-head fade-in">
+        <span class="solutions-eyebrow" data-i18n="sec1Eyebrow">From Diagnosis to Agent-Actionable Web</span>
+        <h2 data-i18n="sec1Title">Inspect Through Agent Eyes, Calibrate by Sector &amp; Automate Fixes</h2>
+        <p data-i18n="sec1Subtitle">Run Instant AX in the Chrome Side Panel or trigger synthux_run_ax_audit and ax_xray from your coding agent over MCP or Direct CDP.</p>
+      </div>
+
+      <div class="solution-pillars-grid">
+        <div class="solution-pillar-card fade-in">
+          <div class="solution-pillar-num" data-i18n="p1Num">01 · Live Agent Vision (AX X-Ray)</div>
+          <h3 data-i18n="p1Title">Set-of-Marks, Blind Spots &amp; Ghost Layers on Any Page</h3>
+          <p data-i18n="p1Desc">Toggle Agent X-Ray right next to Heatmap to render green @e1 Set-of-Marks tags on valid targets, dashed purple BLIND boxes on unnamed &lt;div&gt; wrappers, and striped red OCCLUDED boxes on click-blocked controls — complete with an interactive All / SoM / Blind / Occluded filter HUD.</p>
+        </div>
+        <div class="solution-pillar-card fade-in">
+          <div class="solution-pillar-num" data-i18n="p2Num">02 · Sectoral Archetype Calibration</div>
+          <h3 data-i18n="p2Title">Tailored Thresholds for SaaS, E-Commerce &amp; Fintech</h3>
+          <p data-i18n="p2Desc">A high-density SaaS data grid needs stricter AXTree token budgets (AX-2: 22%) and locator uniqueness (AX-1: 24%), whereas E-Commerce checkouts prioritize spatial hit-testing over sticky promo bars (AX-3: 24%) and Fintech flows emphasize deterministic state &amp; error feedback (AX-5: 20%).</p>
+        </div>
+        <div class="solution-pillar-card fade-in">
+          <div class="solution-pillar-num" data-i18n="p3Num">03 · Extension Bridge + Direct CDP</div>
+          <h3 data-i18n="p3Title">Zero-Permission MV3 Probe or Headless CI CDP</h3>
+          <p data-i18n="p3Desc">Inside Chrome, synthux runs with zero dangerous debugger permissions for 100% Chrome Web Store safety. In Node.js or CI pipelines, synthux_run_ax_audit also accepts an optional loopback cdpUrl (e.g., http://127.0.0.1:9222) to query raw Accessibility.getFullAXTree directly.</p>
+        </div>
+      </div>
+
+      <!-- Quick MCP & WebMCP Code Snippet -->
+      <div class="sol-mcp-config-card fade-in">
+        <div class="sol-mcp-config-head">
+          <strong class="sol-mcp-config-title" data-i18n="configBoxTitle">Run an AX Audit &amp; Live X-Ray from Claude Code, Antigravity, Cursor, or Codex</strong>
+          <span class="mcp-copy-action">
+            <button type="button" class="mcp-copy-btn" command="--copy" commandfor="sol-ax-mcp-call" aria-label="Copy AX audit MCP prompt">
+              <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+            </button>
+            <span class="mcp-copy-tip" role="status"></span>
+          </span>
+        </div>
+        <pre class="sol-mcp-pre"><code id="sol-ax-mcp-call">// 1. Run 6-metric AX audit (via Chrome Extension Bridge or optional loopback CDP port)
+synthux_run_ax_audit({ archetype: "saas" })
+
+// 2. Render live Agent Vision X-Ray overlay (Set-of-Marks + Blind Spots + Ghost Layers)
+synthux_visual_overlay({ action: "ax_xray", filter: "all" })</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Target Workflows -->
+  <section class="solution-section solution-section-alt">
+    <div class="container">
+      <div class="solution-section-head fade-in">
+        <span class="solutions-eyebrow" data-i18n="sec2Eyebrow">Who Uses synthux AX Auditing</span>
+        <h2 data-i18n="sec2Title">Built for AI-First Products, E2E QA &amp; Agentic Commerce</h2>
+        <p data-i18n="sec2Subtitle">Make sure autonomous agents can discover, read, and complete high-intent actions on your site without burning context tokens or clicking dead layers.</p>
+      </div>
+
+      <div class="solution-personas-grid">
+        <div class="solution-persona-card fade-in">
+          <span class="solution-persona-role" data-i18n="role1Badge">Computer-Use Readiness · Claude &amp; Operator</span>
+          <h3 data-i18n="role1Title">Vision + Coordinate Agents (Claude Computer Use &amp; OpenAI Operator)</h3>
+          <p data-i18n="role1Desc">Prevent coordinate misclicks caused by sub-24px icon targets, Cumulative Layout Shift drift during hydration, and invisible backdrop divs covering primary CTAs.</p>
+          <ul class="solution-persona-checks">
+            <li data-i18n="role1Check1">Center-point elementsFromPoint spatial occlusion verification (AX-3)</li>
+            <li data-i18n="role1Check2">CLS drift and unhydrated SSR dead-click detection (AX-4)</li>
+          </ul>
+        </div>
+
+        <div class="solution-persona-card fade-in">
+          <span class="solution-persona-role" data-i18n="role2Badge">DOM &amp; AXTree Agents · Playwright MCP &amp; Browser-Use</span>
+          <h3 data-i18n="role2Title">AXTree Snapshot &amp; Locator Reliability</h3>
+          <p data-i18n="role2Desc">Eliminate ambiguous locators and bloated AXTree snapshots so Playwright MCP and Browser-Use agents resolve elements unambiguously in a single step.</p>
+          <ul class="solution-persona-checks">
+            <li data-i18n="role2Check1">Catches duplicate role+name collisions and unnamed &lt;div onClick&gt; traps (AX-1)</li>
+            <li data-i18n="role2Check2">Prunes decorative SVG noise to cut AXTree tokens/step by up to 60% (AX-2)</li>
+          </ul>
+        </div>
+
+        <div class="solution-persona-card fade-in">
+          <span class="solution-persona-role" data-i18n="role3Badge">Agentic Web Standards · W3C WebMCP &amp; llms.txt</span>
+          <h3 data-i18n="role3Title">Agent-Actionable Sites with WebMCP (navigator.modelContext)</h3>
+          <p data-i18n="role3Desc">Move beyond passive scraping by exposing high-intent actions (search, filter, pricing config, checkout prep) as structured client-side WebMCP tools alongside /llms.txt and /llms-full.txt.</p>
+          <ul class="solution-persona-checks">
+            <li data-i18n="role3Check1">Detects live navigator.modelContext tool registrations in MAIN world (AX-6)</li>
+            <li data-i18n="role3Check2">Verifies /llms.txt discovery and Schema.org potentialAction metadata</li>
+          </ul>
+        </div>
+
+        <div class="solution-persona-card fade-in">
+          <span class="solution-persona-role" data-i18n="role4Badge">Closed-Loop Remediation · v2.3 Reports</span>
+          <h3 data-i18n="role4Title">Before/After AX Score Diffs, PDF Scorecards &amp; AI Fix Prompts</h3>
+          <p data-i18n="role4Desc">Export executive PDF and Markdown v2.3 scorecards with AX token/cost tables, copy a structured AI Fix Prompt, patch your components, and verify the exact AX score delta.</p>
+          <ul class="solution-persona-checks">
+            <li data-i18n="role4Check1">Copyable serialized AXTree Agent Snapshot preview in the Chrome Side Panel</li>
+            <li data-i18n="role4Check2">Automatic AX scoring included in every Quick, Deep, and Custom UX audit</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="solution-section">
+    <div class="container">
+      <div class="solution-section-head fade-in">
+        <span class="solutions-eyebrow" data-i18n="faqEyebrow">Agent Experience (AX) Engineering FAQ</span>
+        <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+      </div>
+      <div class="solution-faq-grid">
+        <div class="solution-faq-item fade-in">
+          <h3 data-i18n="faq1Q">How is an Agent Experience (AX) audit different from a standard WCAG accessibility audit?</h3>
+          <p data-i18n="faq1A">WCAG 2.2 AA focuses on assistive technology compliance for human users, whereas an AX audit also measures agent-specific engineering bottlenecks that WCAG never tests: serialized AXTree token bloat and LLM step cost (AX-2), center-coordinate spatial click occlusion from transparent overlays (AX-3), SSR hydration dead-click windows (AX-4), duplicate role+name locator collisions (AX-1), and W3C WebMCP / llms.txt discovery protocols (AX-6).</p>
+        </div>
+        <div class="solution-faq-item fade-in">
+          <h3 data-i18n="faq2Q">Does synthux require the Chrome debugger permission to run AX audits?</h3>
+          <p data-i18n="faq2A">No. Inside Chrome, synthux computes W3C Accessible Names/Roles, spatial elementsFromPoint hit-tests, and MAIN-world hydration/WebMCP signals with zero new manifest permissions — avoiding the intrusive Chrome "debugging this browser" banner. For headless CI or Node.js users who want raw CDP Accessibility.getFullAXTree inspection, synthux-mcp optionally accepts a loopback cdpUrl parameter.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Solutions Cross-Navigation -->
+  <section id="other-solutions" class="solutions-minimal">
+    <div class="container">
+      <div class="solutions-minimal-head fade-in">
+        <div>
+          <span class="solutions-eyebrow" data-i18n="solutionsEyebrow">Solutions &amp; Target Audiences</span>
+          <h2 data-i18n="solOtherSolutions">Other Solutions &amp; Use Cases</h2>
+        </div>
+      </div>
+      <div class="solutions-minimal-grid">
+        <a href="mcp-agentic-ux-audit.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span></div>
+            <h3 data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</h3>
+            <p data-i18n="sol7Desc">Let Google Antigravity, Claude Code, Cursor, or OpenAI Codex control synthux via Model Context Protocol (npx synthux-mcp) for autonomous UX, AX &amp; WCAG auditing.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="defense-air-gapped-ux.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol1Tag">Air-Gapped · Local AI</span></div>
+            <h3 data-i18n="sol1Title">Defense, Military &amp; Banking Intranets</h3>
+            <p data-i18n="sol1Desc">100% offline, on-device UX and cognitive-load auditing via Ollama, Apple Intelligence, or Chrome AI for classified C4ISR systems and banking intranets.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="fintech-banking-ux.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol2Tag">Fintech Rule Pack</span></div>
+            <h3 data-i18n="sol2Title">Fintech, Digital Banking &amp; Payments</h3>
+            <p data-i18n="sol2Desc">Audit fee and exchange-rate transparency, irreversible transaction guardrails, numeric input formatting, and session security indicators.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="ecommerce-ux-audit.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol3Tag">E-Commerce Rule Pack</span></div>
+            <h3 data-i18n="sol3Title">E-Commerce &amp; Checkout Conversion</h3>
+            <p data-i18n="sol3Desc">Detect cart abandonment triggers, forced account creation friction, hidden shipping costs, and product filtering gaps before release.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="saas-dashboard-ux.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol4Tag">SaaS Rule Pack</span></div>
+            <h3 data-i18n="sol4Title">SaaS, B2B Dashboards &amp; Web Apps</h3>
+            <p data-i18n="sol4Desc">Evaluate high-density data tables, empty-state onboarding, bulk action ergonomics, keyboard shortcuts, and destructive action guardrails.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="accessibility-wcag-audit.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol5Tag">WCAG 2.2 AA + AI</span></div>
+            <h3 data-i18n="sol5Title">WCAG 2.2 Accessibility &amp; Compliance</h3>
+            <p data-i18n="sol5Desc">Combine deterministic axe-core WCAG 2.2 AA checks with AI screen-reader and keyboard-only persona evaluation and code fixes.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+        <a href="user-flow-personas.html" class="solution-mini-card fade-in">
+          <div>
+            <div class="solution-mini-top"><span class="solution-mini-tag" data-i18n="sol6Tag">Flow Builder · Personas</span></div>
+            <h3 data-i18n="sol6Title">Multi-Page Flows &amp; Synthetic Personas</h3>
+            <p data-i18n="sol6Desc">Simulate end-to-end user journeys across connected pages through First-Time, Power User, Accessibility, and custom domain personas.</p>
+          </div>
+          <span class="solution-mini-link"><span data-i18n="solExploreLink">Explore solution</span> →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p data-i18n="footerCopyright">© 2026 synthux. Open source under MIT License.</p>
+        <div class="lang-picker lang-picker--up" id="lang-picker-footer">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-footer')" aria-label="EN — Select language (footer)" aria-expanded="false" aria-haspopup="true">
+            <span class="lang-picker__label">EN</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="lang-picker__menu">
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.SOLUTIONS_PAGE_I18N = {
+      en: {
+        pageTitle: 'Agent Experience (AX) Audit & WebMCP Test Engine for AI Browser Agents — synthux',
+        pageBreadcrumb: 'Agent Experience (AX) & Browser Agents',
+        heroBadge1: 'Agent Experience (AX) Engine',
+        heroBadge2: 'v2.3.0 · 1-Second Audit + Agent Vision X-Ray',
+        pageH1: 'UX Engineering Audit for Autonomous AI Browser Agents',
+        pageLead: 'An autonomous browser agent (Claude Computer Use, OpenAI Operator, Playwright MCP, or Browser-Use) does not perceive web pages like a human — it reads your Accessibility Tree (AXTree) and Screen Coordinates (Vision + Bounding Boxes). synthux instruments both channels in 1 second across 6 concrete engineering metrics.',
+        visualCaptionLeft: 'Live Agent Vision X-Ray: @e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: 'Zero New Chrome Permissions · Optional Direct CDP'
+      },
+      tr: {
+        pageTitle: 'Yapay Zeka Tarayıcı Ajanları İçin AX (Agent Experience) Denetimi ve WebMCP Motoru — synthux',
+        pageBreadcrumb: 'Ajan Deneyimi (AX) ve Tarayıcı Ajanları',
+        heroBadge1: 'AX (Agent Experience) Test Motoru',
+        heroBadge2: 'v2.3.0 · 1 Saniyede Tarama + Agent Vision X-Ray',
+        pageH1: 'Otonom Yapay Zeka Tarayıcı Ajanları İçin UX Mühendislik Denetimi',
+        pageLead: 'Bir tarayıcı ajanı (Claude Computer Use, OpenAI Operator, Playwright MCP veya Browser-Use) web sitenizi insan gibi görmez; Erişilebilirlik Ağacı (AXTree) ve Ekran Koordinatları (Vision + Bounding Box) üzerinden okur. Modern React/Next.js sayfalarındaki isimsiz <div> yığınlarını, hayalet katmanları ve asenkron durum tuzaklarını 6 somut mühendislik metriğiyle 1 saniyede ölçün.',
+        visualCaptionLeft: 'Canlı Agent Vision X-Ray: @e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: 'Sıfır Yeni Chrome İzni · Opsiyonel Doğrudan CDP',
+        m1Val: '6 Metrik',
+        m1Label: 'AX-1 Semantik Topraklamadan AX-6 WebMCP ve llms.txt hazırlığına',
+        m2Val: '~1 Sn',
+        m2Label: 'Yapay zeka beklemeden 1 saniyede deterministik Anlık AX taraması',
+        m3Val: 'Token Maliyeti',
+        m3Label: 'Claude, GPT ve Gemini için adım başı AXTree token ve USD simülasyonu',
+        m4Val: '4 Profil',
+        m4Label: 'Genel, SaaS, E-Ticaret ve Fintech uygulama tiplerine göre kalibrasyon',
+        axEyebrow: 'AX (Agent Experience) Test Motoru · v2.3',
+        axTitle: 'Otonom Tarayıcı Ajanları İçin 6 Somut Mühendislik Metriği',
+        axSubtitle: 'Her metrik, ajanın işlemi tamamlamasını engelleyen veya bağlam penceresi token maliyetini şişiren gerçek mühendislik darboğazlarını ölçer.',
+        ax1Weight: 'Referans Ağırlık: %22',
+        ax1Title: 'Semantik Topraklama ve Seçici Tekilliği',
+        ax1Desc: 'Tıklanabilir <div onClick> yığınlarını, isimsiz ikon butonlarını ve Playwright getByRole seçicilerini bozan mükerrer rol+isim çakışmalarını yakalar.',
+        ax2Weight: 'Referans Ağırlık: %18',
+        ax2Title: 'AXTree Sinyal/Gürültü Oranı ve Token Maliyeti',
+        ax2Desc: 'AXTree snapshot token boyutunu, anlamlı/toplam düğüm SNR oranını, aria-hidden eksik dekoratif SVG gürültüsünü ve adım başı USD maliyetini hesaplar.',
+        ax3Weight: 'Referans Ağırlık: %20',
+        ax3Title: 'Koordinat Hit-Test ve Hayalet Katman Çakışması',
+        ax3Desc: 'Görünür hedeflerin merkez koordinatlarında elementsFromPoint testi yaparak tıklamayı yutan şeffaf katmanları, sticky barları ve <24×24px hedefleri bulur.',
+        ax4Weight: 'Referans Ağırlık: %16',
+        ax4Title: 'Hidrasyon Hazırlığı ve Asenkron Durum Tuzakları',
+        ax4Desc: 'React/Next.js/Vue hidrasyon öncesi ölü tıklama pencerelerini, CLS koordinat kaymalarını ve aria-busy / progressbar eksik yükleyicileri tespit eder.',
+        ax5Weight: 'Referans Ağırlık: %14',
+        ax5Title: 'Deterministik Eylem Geri Bildirimi ve Durum',
+        ax5Desc: 'Açılır menü ve sekmelerde aria-expanded/aria-selected senkronunu, <label for> bağlarını, sentetik input tuzaklarını ve canlı hata bölgelerini denetler.',
+        ax6Weight: 'Referans Ağırlık: %10',
+        ax6Title: 'Ajan Protokolleri (WebMCP & llms.txt) ve Sürtünme',
+        ax6Desc: 'W3C WebMCP (navigator.modelContext) araç kayıtlarını, /llms.txt keşfini ve Schema.org eylemlerini doğrular; bloke edici modal duvarlarını raporlar.',
+        sec1Eyebrow: 'Teşhisten Ajan-Uyumlu Web\'e',
+        sec1Title: 'Ajan Gözüyle İnceleyin, Sektöre Göre Kalibre Edin ve Otomatik Düzeltin',
+        sec1Subtitle: 'Chrome Yan Panelinden Instant AX çalıştırın veya kodlama ajanınızdan synthux_run_ax_audit ve ax_xray çağırın.',
+        p1Num: '01 · Canlı Agent Vision (AX X-Ray)',
+        p1Title: 'Sayfa Üzerinde Set-of-Marks, Kör Noktalar ve Hayalet Katmanlar',
+        p1Desc: 'Geçerli hedeflerde yeşil @e1 etiketlerini, isimsiz <div> yığınlarında mor BLIND kutularını ve tıklaması engellenen öğelerde kırmızı OCCLUDED uyarılarını canlı filtre HUD\'u ile görün.',
+        p2Num: '02 · Sektörel Uygulama Kalibrasyonu',
+        p2Title: 'SaaS, E-Ticaret ve Fintech İçin Özel Ağırlıklar',
+        p2Desc: 'Veri yoğun SaaS panellerinde AXTree token bütçesi (AX-2: %22) ve isim tekilliği (AX-1: %24), E-Ticarette sticky bar çakışmaları (AX-3: %24), Fintech\'te ise durum geri bildirimi (AX-5: %20) öne çıkar.',
+        p3Num: '03 · Eklenti Köprüsü + Doğrudan CDP',
+        p3Title: 'Sıfır İzinli MV3 Tarama veya Headless CI CDP Modu',
+        p3Desc: 'Chrome içinde tehlikeli debugger izni istemeden %100 Web Store uyumlu çalışır; CI/Node.js tarafında ise opsiyonel cdpUrl ile ham Accessibility.getFullAXTree ağacını okuyabilir.',
+        faq1Q: 'AX (Agent Experience) denetimi standart WCAG erişilebilirlik testinden neden farklıdır?',
+        faq1A: 'WCAG 2.2 AA insan yardımcı teknolojilerine odaklanırken; AX denetimi WCAG\'ın ölçmediği AXTree token şişkinliğini (AX-2), merkez koordinat tıklama blokajlarını (AX-3), SSR hidrasyon ölü tıklamalarını (AX-4), mükerrer rol+isim çakışmalarını (AX-1) ve WebMCP / llms.txt protokollerini (AX-6) ölçer.',
+        faq2Q: 'synthux AX taraması için Chrome debugger iznine ihtiyaç duyar mı?',
+        faq2A: 'Hayır. Chrome eklentisi hiçbir ek izin istemeden W3C AccName, elementsFromPoint ve MAIN-world sinyallerini hesaplar. İsteyen geliştiriciler synthux-mcp üzerinden opsiyonel yerel cdpUrl ile ham CDP AXTree sorgusu da çalıştırabilir.'
+      },
+      de: {
+        pageTitle: 'Agent Experience (AX) Audit & WebMCP-Engine für KI-Browser-Agenten — synthux',
+        pageBreadcrumb: 'Agent Experience (AX) & Browser-Agenten',
+        heroBadge1: 'Agent Experience (AX) Engine',
+        heroBadge2: 'v2.3.0 · 1-Sekunden-Audit + Agent Vision X-Ray',
+        pageH1: 'UX-Engineering-Audit für autonome KI-Browser-Agenten',
+        pageLead: 'Autonome Browser-Agenten (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) lesen Webseiten über den Accessibility Tree (AXTree) und Bildschirmkoordinaten. synthux prüft beide Kanäle in 1 Sekunde anhand von 6 Engineering-Metriken.',
+        visualCaptionLeft: 'Live Agent Vision X-Ray: @e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: 'Keine neuen Chrome-Berechtigungen · Optionales Direkt-CDP'
+      },
+      zh: {
+        pageTitle: '面向 AI 浏览器代理的 Agent Experience (AX) 审计与 WebMCP 测试引擎 — synthux',
+        pageBreadcrumb: '代理解验 (AX) 与浏览器代理',
+        heroBadge1: 'AX (Agent Experience) 测试引擎',
+        heroBadge2: 'v2.3.0 · 1 秒扫描 + Agent Vision X-Ray',
+        pageH1: '面向自主 AI 浏览器代理的 UX 工程审计',
+        pageLead: '自主浏览器代理（Claude Computer Use、OpenAI Operator、Playwright MCP、Browser-Use）通过无障碍树（AXTree）和屏幕坐标读取网页。synthux 在 1 秒内通过 6 项工程指标检测无名 div 陷阱、幽灵遮挡层、水合死点与 Token 成本。',
+        visualCaptionLeft: '实时 Agent Vision X-Ray：@e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: '零新增 Chrome 权限 · 可选直连 CDP'
+      },
+      fr: {
+        pageTitle: 'Audit Agent Experience (AX) & Moteur WebMCP pour Agents Navigateurs IA — synthux',
+        pageBreadcrumb: 'Agent Experience (AX) & Agents Navigateurs',
+        heroBadge1: 'Moteur Agent Experience (AX)',
+        heroBadge2: 'v2.3.0 · Audit en 1 Seconde + Agent Vision X-Ray',
+        pageH1: 'Audit d\'Ingénierie UX pour Agents Navigateurs IA Autonomes',
+        pageLead: 'Les agents navigateurs autonomes (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) lisent vos pages via l\'arbre d\'accessibilité (AXTree) et les coordonnées écran. synthux mesure 6 métriques d\'ingénierie concrètes en 1 seconde.',
+        visualCaptionLeft: 'Agent Vision X-Ray en direct : @e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: 'Zéro nouvelle permission Chrome · CDP direct optionnel'
+      },
+      it: {
+        pageTitle: 'Audit Agent Experience (AX) & Motore WebMCP per Agenti Browser IA — synthux',
+        pageBreadcrumb: 'Agent Experience (AX) & Agenti Browser',
+        heroBadge1: 'Motore Agent Experience (AX)',
+        heroBadge2: 'v2.3.0 · Audit in 1 Secondo + Agent Vision X-Ray',
+        pageH1: 'Audit Ingegneristico UX per Agenti Browser IA Autonomi',
+        pageLead: 'Gli agenti browser autonomi (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) leggono le pagine tramite Accessibility Tree (AXTree) e coordinate schermo. synthux misura 6 metriche ingegneristiche in 1 secondo.',
+        visualCaptionLeft: 'Agent Vision X-Ray live: @e1 SoM · BLIND · OCCLUDED',
+        visualCaptionRight: 'Zero nuovi permessi Chrome · CDP diretto opzionale'
+      }
+    };
+  </script>
+  <script src="../i18n.js?v=2.3.0"></script>
+  <script src="../script.js?v=2.3.0"></script>
+</body>
+</html>

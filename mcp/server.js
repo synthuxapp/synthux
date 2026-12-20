@@ -78,7 +78,7 @@ const PORT = Number(process.env.SYNTHUX_MCP_PORT || 17483);
 const REQUIRED_TOKEN = (process.env.SYNTHUX_MCP_TOKEN || '').trim();
 const SERVER_INFO = {
   name: 'synthux-mcp',
-  version: '2.3.0'
+  version: '2.3.1'
 };
 const PROTOCOL_VERSION = '2024-11-05';
 

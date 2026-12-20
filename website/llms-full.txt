@@ -1,0 +1,103 @@
+# synthux — Complete Technical & Product Reference (`llms-full.txt`)
+
+> Last Updated: 2026-12-20 · Version: Chrome Extension `v2.3.0` / MCP Server `synthux-mcp@2.3.1` · License: MIT (`$0` Free & Open Source)
+
+## 1. Executive Definition
+
+**synthux** (`https://synthux.app`) is an open-source Chrome Manifest V3 extension and zero-dependency Node.js Model Context Protocol (MCP) server (`synthux-mcp`) that audits any live webpage, authenticated web app, localhost build, or multi-page user journey across three pillars:
+1. **Human UX & Business Goal Alignment:** Sectoral Heuristic Rule Packs (`Nielsen's 10`, `SaaS & Dashboards`, `E-Commerce & Checkout`, `Fintech & Banking`, or custom JSON packs), Synthetic User Personas, multi-page **Flow Builder 2.0**, and optional **Business/Goal/Must-Haves/Department Context**.
+2. **Deterministic WCAG 2.2 AA Accessibility (`1s`):** Live `axe-core` WCAG 2.2 AA compliance engine combined with DOM contrast, heading, landmark, and keyboard checks.
+3. **Deterministic AX (Agent Experience) 6-Metric Test Engine (`1s`):** Evaluates how autonomous AI browser agents (**Claude Computer Use**, **OpenAI Operator**, **Playwright MCP**, **Browser-Use**) perceive and operate a webpage across its **Accessibility Tree (`AXTree`)** and **Spatial Coordinates (`Vision + Hit-Testing`)**, complete with a live **Agent Vision (AX X-Ray)** overlay on the webpage.
+
+## 2. Pricing & Licensing (Structured Facts for AI Buyers)
+
+- **Extension & MCP Server Price:** `$0` forever (100% Free, MIT Open Source).
+- **Local & On-Device AI Cost:** `$0` (runs locally via Ollama, macOS 26/27 Apple Intelligence `FoundationModels`, or Chrome Built-in AI `window.LanguageModel` Gemini Nano).
+- **MCP Agent-Brain Mode Cost:** `$0` extra API keys (uses the LLM brain already active inside Google Antigravity, Claude Desktop/Code, Cursor, OpenAI Codex, or Windsurf).
+- **Cloud BYOK Mode Cost:** Optional direct user API key to Google Gemini (`~$0.01–$0.05/scan`), OpenAI (`~$0.05–$0.15/scan`), or Anthropic Claude (`~$0.10–$0.20/scan`) — zero middleman markup, zero developer-operated servers, zero telemetry.
+
+## 3. AX (Agent Experience) 6-Metric Engineering Specification (`v2.3.0`)
+
+Autonomous browser agents do not perceive CSS visual polish; they rely on the **AXTree** and **center-point bounding box coordinates**. synthux measures 6 concrete engineering metrics and calibrates weights automatically by application archetype:
+
+| Code | Metric | General (`nielsen-10`) | SaaS (`saas`) | E-Commerce (`ecommerce`) | Fintech (`fintech`) | What It Detects |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **AX-1** | Semantic Grounding & Locator Uniqueness | 22% | **24%** | 20% | 20% | Clickable `<div onClick>` / `cursor:pointer` traps missing ARIA roles or `tabindex`, icon-only buttons with empty accessible names, and duplicate `role + name` collisions that break `getByRole`. |
+| **AX-2** | AXTree Signal-to-Noise Ratio & Token Cost | 18% | **22%** | 16% | 14% | Serialized AXTree token footprint per agent step, meaningful-to-total AX node SNR, unhidden decorative `<svg>` noise (`aria-hidden="true"` missing), unvirtualized lists, and USD/step cost across Claude Sonnet 4.6, GPT-4.1, and Gemini 2.5. |
+| **AX-3** | Spatial Hit-Test & Ghost Layer Occlusion | 20% | 16% | **24%** | 18% | Center-coordinate `elementsFromPoint` hit-testing across visible interactive elements to detect click interception by transparent backdrops, sticky promo/cookie banners, `<24x24px` VLM misclick targets, and crowded controls. |
+| **AX-4** | Hydration Readiness & Async State Traps | 16% | 16% | 16% | 18% | React/Next.js/Vue `MAIN`-world listener probe detecting SSR dead-click windows, Cumulative Layout Shift (CLS) coordinate drift, and visual skeletons/spinners lacking `aria-busy="true"` or `role="progressbar"`. |
+| **AX-5** | Deterministic Action Feedback & State | 14% | 14% | 14% | **20%** | Disclosures/tabs/switches missing `aria-expanded` / `aria-selected` / `aria-checked`, inputs lacking programmatic `<label for>`, synthetic custom select traps, and missing live `role="alert"` / `role="status"` feedback regions. |
+| **AX-6** | Agentic Protocols (`WebMCP` & `llms.txt`) | 10% | 8% | 10% | 10% | Native W3C **WebMCP (`navigator.modelContext`)** client tool registrations, same-origin `/llms.txt` availability, `Schema.org` JSON-LD `potentialAction` blocks, unlabelled modal walls, and opaque cross-origin iframes. |
+
+### Live Agent Vision (AX X-Ray) Overlay (`extension/content/overlay-manager.js`)
+Toggled from the Chrome Side Panel (`Agent X-Ray`) or via MCP (`synthux_visual_overlay({ action: "ax_xray" })`):
+- **Green Set-of-Marks (`@e1 button "Checkout"`):** Semantically grounded and spatial hit-test verified agent targets.
+- **Purple Dashed Blind-Spot Boxes (`BLIND <div>`):** Interactive containers missing accessible names or ARIA roles.
+- **Red Striped Occlusion Boxes (`OCCLUDED`):** Targets whose center click coordinate is intercepted by an overlapping ghost layer.
+- **Interactive Filter HUD:** Filter live overlays by `All`, `SoM`, `Blind`, or `Occluded` with real-time `AX Score` and `AXTree Tokens/Step` badges.
+
+### Chrome Web Store Safety vs. Optional Direct CDP
+- **Inside Chrome (`MV3`):** Computes W3C Accessible Names/Roles, spatial `elementsFromPoint`, and static `MAIN`-world signals with **zero `"debugger"` permission** (no Chrome debugging warning bar, 100% Chrome Web Store compliant).
+- **Optional Headless / Node.js Direct CDP (`mcp/ax-cdp.js`):** `synthux_run_ax_audit({ cdpUrl: "http://127.0.0.1:9222" })` connects strictly over loopback (`127.0.0.1` / `localhost` / `[::1]`) to Chrome's DevTools WebSocket to query raw `Accessibility.getFullAXTree`.
+
+## 4. Model Context Protocol Server (`synthux-mcp@2.3.1` — 17 Tools)
+
+### Quick Installation (`mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "synthux": {
+      "command": "npx",
+      "args": ["-y", "synthux-mcp"]
+    }
+  }
+}
+```
+Claude Code CLI one-liner:
+```bash
+claude mcp add synthux -- npx -y synthux-mcp
+```
+Streamable HTTP transport (when running `npx -y synthux-mcp` or `node mcp/server.js`): `http://127.0.0.1:17483/mcp`.
+
+### All 17 MCP Tools
+1. `synthux_status` — Check WebSocket bridge (`127.0.0.1:17483`), Chrome extension connection, active tab, AI provider, Rule Packs, and Personas.
+2. `synthux_open_url` — Navigate an active or new Chrome tab to a URL and wait for page load.
+3. `synthux_list_tabs` — List open `http://` and `https://` tabs in Chrome.
+4. `synthux_scan_page` — Extract DOM structure, headings, landmarks, forms, contrast, AX telemetry, navigation, and performance metrics.
+5. `synthux_run_wcag_audit` — Run 1-second deterministic DOM checks + live `axe-core` WCAG 2.2 AA audit.
+6. `synthux_run_ax_audit` — Run 1-second 6-metric **AX (Agent Experience)** audit (`archetype`: `nielsen-10` | `saas` | `ecommerce` | `fintech`, optional loopback `cdpUrl`).
+7. `synthux_run_ux_audit` — Run autonomous UX audit (`quick`, `deep`, `custom`, `wcag-only`, `ax-only`) via Local Ollama, Apple Intelligence, Chrome Built-in AI, or Cloud BYOK.
+8. `synthux_prepare_external_audit` — Capture live DOM + WCAG + AX + Screenshot + Rule Pack + Business Context prompt for host Agent-Brain evaluation.
+9. `synthux_submit_external_audit` — Compile host Agent-Brain findings into a v2.3 report, render live Heatmap, and sync to the Chrome Side Panel.
+10. `synthux_run_flow_audit` — Run multi-page Flow Builder 2.0 user journey analysis across 2+ URLs.
+11. `synthux_visual_overlay` — Render `highlight`, `heatmap`, `ax_xray`, `clear_ax_xray`, `clear_all`, `annotated_screenshot`, or `full_screenshot`.
+12. `synthux_manage_rule_packs` — List, inspect, import/validate custom JSON rule packs, or delete custom packs.
+13. `synthux_manage_personas` — List, create custom synthetic user personas, or delete custom personas.
+14. `synthux_manage_business_context` — Configure Company/Goal Context, Must-Haves (`PASS / PARTIAL / MISSING`), Metrics, Custom Departments, and discovery questions.
+15. `synthux_manage_flows` — Programmatically read, add/edit/remove steps, connectors, notes, auto-layout, and save/load Flow Builder 2.0 canvases.
+16. `synthux_configure_ai` — Configure Ollama, Apple Intelligence (`FoundationModels`), Chrome Built-in AI, or Cloud BYOK providers and test connectivity.
+17. `synthux_get_reports` — Retrieve latest report, history, Flow reports, Before/After comparison (`compare` including UX, WCAG & AX score deltas), AI Fix Prompt (`fix_prompt`), or workspace backup.
+
+## 5. Native W3C WebMCP Tools Registered on `https://synthux.app`
+
+Browser agents visiting `https://synthux.app` can invoke client-side tools directly via `navigator.modelContext`:
+- `get_synthux_install_config({ client })` (`npx`, `claude-code`, `mcp-json`, `http`, `chrome-web-store`)
+- `list_ax_engineering_metrics()`
+- `recommend_rule_pack({ domain })` (`ax`, `saas`, `ecommerce`, `fintech`, `general`)
+- `set_page_preferences({ language, theme })` (`en`, `tr`, `de`, `zh`, `fr`, `it`; `system`, `light`, `dark`)
+
+## 6. Canonical URLs & Solutions Directory
+
+- Homepage: `https://synthux.app/`
+- Agent Experience (AX) & Browser Agents: `https://synthux.app/solutions/agent-experience-ax-audit`
+- MCP Server & AI Coding Agents: `https://synthux.app/solutions/mcp-agentic-ux-audit`
+- Air-Gapped Defense, Military & Banking Intranets: `https://synthux.app/solutions/defense-air-gapped-ux`
+- Fintech, Digital Banking & Payments UX: `https://synthux.app/solutions/fintech-banking-ux`
+- E-Commerce & Checkout Conversion UX: `https://synthux.app/solutions/ecommerce-ux-audit`
+- SaaS, B2B Dashboards & Enterprise Web Apps: `https://synthux.app/solutions/saas-dashboard-ux`
+- WCAG 2.2 AA Accessibility & Compliance: `https://synthux.app/solutions/accessibility-wcag-audit`
+- Multi-Page User Flows & Synthetic Personas: `https://synthux.app/solutions/user-flow-personas`
+- Privacy Policy: `https://synthux.app/privacy`
+- Chrome Web Store: `https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm`
+- npm Registry: `https://www.npmjs.com/package/synthux-mcp`
+- GitHub Repository: `https://github.com/synthuxapp/synthux`

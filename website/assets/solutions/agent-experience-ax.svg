@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="520" height="320" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="520" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090b"/>
+      <stop offset="100%" stop-color="#111116"/>
+    </linearGradient>
+    <linearGradient id="axGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="520" height="320" rx="14" fill="url(#bgGrad)" stroke="#27272a" stroke-width="1.5"/>
+
+  <!-- Top HUD Bar -->
+  <rect x="18" y="16" width="484" height="36" rx="8" fill="#18181b" stroke="#27272a"/>
+  <circle cx="34" cy="34" r="5" fill="#22c55e"/>
+  <text x="47" y="38" fill="#fafafa" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="700">Agent Vision (AX X-Ray)</text>
+  <rect x="195" y="23" width="84" height="22" rx="5" fill="#052e16" stroke="#16a34a"/>
+  <text x="237" y="38" text-anchor="middle" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">AX: 94/100</text>
+  <rect x="287" y="23" width="108" height="22" rx="5" fill="#1f1f25" stroke="#3f3f46"/>
+  <text x="341" y="38" text-anchor="middle" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="10">1,180 tok/step</text>
+  <rect x="403" y="23" width="88" height="22" rx="5" fill="#172554" stroke="#2563eb"/>
+  <text x="447" y="38" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">WebMCP: 4</text>
+
+  <!-- Left Column: Live Webpage X-Ray Target Boxes -->
+  <rect x="18" y="64" width="256" height="238" rx="10" fill="#121217" stroke="#27272a"/>
+  <text x="32" y="84" fill="#a1a1aa" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600">VIEWPORT SPATIAL &amp; AXTREE X-RAY</text>
+
+  <!-- Valid Set-of-Marks Box -->
+  <rect x="32" y="98" width="228" height="52" rx="7" fill="#052e16" fill-opacity="0.42" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="38" y="91" width="128" height="16" rx="4" fill="#16a34a"/>
+  <text x="44" y="102" fill="#052e16" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800">@e1 button "Checkout"</text>
+  <text x="44" y="125" fill="#dcfce7" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600">Grounded &amp; Hit-Test Clear</text>
+  <text x="44" y="140" fill="#86efac" font-family="JetBrains Mono, monospace" font-size="9.5">role=button · 164×42px · center OK</text>
+
+  <!-- Purple Blind-Spot Box -->
+  <rect x="32" y="164" width="228" height="52" rx="7" fill="#3b0764" fill-opacity="0.36" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="38" y="157" width="114" height="16" rx="4" fill="#9333ea"/>
+  <text x="44" y="168" fill="#faf5ff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">BLIND &lt;div onClick&gt;</text>
+  <text x="44" y="191" fill="#f3e8ff" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600">Unnamed Interactive Wrapper</text>
+  <text x="44" y="206" fill="#d8b4fe" font-family="JetBrains Mono, monospace" font-size="9.5">AX-1 Trap · missing role &amp; accName</text>
+
+  <!-- Red Ghost Layer Occlusion Box -->
+  <rect x="32" y="230" width="228" height="56" rx="7" fill="#450a0a" fill-opacity="0.4" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="38" y="223" width="136" height="16" rx="4" fill="#dc2626"/>
+  <text x="44" y="234" fill="#fef2f2" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">OCCLUDED · Ghost Layer</text>
+  <text x="44" y="257" fill="#fee2e2" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600">Center Click Intercepted</text>
+  <text x="44" y="273" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="9.5">AX-3 Fail · z-index backdrop overlay</text>
+
+  <!-- Right Column: 6 AX Engineering Metrics Scorecard -->
+  <rect x="286" y="64" width="216" height="238" rx="10" fill="#121217" stroke="#27272a"/>
+  <text x="300" y="84" fill="#a1a1aa" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600">6-METRIC AX SCORECARD</text>
+
+  <!-- Metric Bars -->
+  <g font-family="JetBrains Mono, monospace" font-size="9.5">
+    <text x="300" y="106" fill="#e4e4e7">AX-1 Semantic Grounding</text>
+    <text x="488" y="106" text-anchor="end" fill="#4ade80">22%</text>
+    <rect x="300" y="111" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="111" width="176" height="5" rx="2.5" fill="url(#axGreen)"/>
+
+    <text x="300" y="136" fill="#e4e4e7">AX-2 AXTree Token SNR</text>
+    <text x="488" y="136" text-anchor="end" fill="#4ade80">18%</text>
+    <rect x="300" y="141" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="141" width="168" height="5" rx="2.5" fill="url(#axGreen)"/>
+
+    <text x="300" y="166" fill="#e4e4e7">AX-3 Spatial Hit-Test</text>
+    <text x="488" y="166" text-anchor="end" fill="#4ade80">20%</text>
+    <rect x="300" y="171" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="171" width="180" height="5" rx="2.5" fill="url(#axGreen)"/>
+
+    <text x="300" y="196" fill="#e4e4e7">AX-4 Hydration &amp; CLS</text>
+    <text x="488" y="196" text-anchor="end" fill="#4ade80">16%</text>
+    <rect x="300" y="201" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="201" width="172" height="5" rx="2.5" fill="url(#axGreen)"/>
+
+    <text x="300" y="226" fill="#e4e4e7">AX-5 State Feedback</text>
+    <text x="488" y="226" text-anchor="end" fill="#4ade80">14%</text>
+    <rect x="300" y="231" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="231" width="164" height="5" rx="2.5" fill="url(#axGreen)"/>
+
+    <text x="300" y="256" fill="#e4e4e7">AX-6 WebMCP &amp; llms.txt</text>
+    <text x="488" y="256" text-anchor="end" fill="#60a5fa">10%</text>
+    <rect x="300" y="261" width="188" height="5" rx="2.5" fill="#27272a"/>
+    <rect x="300" y="261" width="188" height="5" rx="2.5" fill="#3b82f6"/>
+  </g>
+
+  <text x="300" y="287" fill="#71717a" font-family="Inter, system-ui, sans-serif" font-size="9.5">Claude · Operator · Playwright · Browser-Use</text>
+</svg>

@@ -376,7 +376,7 @@ async function main() {
 
   console.log('1️⃣  MCP JSON-RPC 2.0 Protocol & Streamable HTTP Tests');
 
-  await runTest('MCP initialize handshake returns protocolVersion & capabilities (v2.3.0)', async () => {
+  await runTest('MCP initialize handshake returns protocolVersion & capabilities (v2.3.1)', async () => {
     const res = await handleJsonRpcMessage({
       jsonrpc: '2.0',
       id: 1,
@@ -384,7 +384,7 @@ async function main() {
       params: { protocolVersion: '2024-11-05' }
     });
     assert.equal(res.result.serverInfo.name, 'synthux-mcp');
-    assert.equal(res.result.serverInfo.version, '2.3.0');
+    assert.equal(res.result.serverInfo.version, '2.3.1');
     assert.ok(res.result.capabilities.tools);
   });
 

@@ -1,18 +1,24 @@
 # synthux
 
-> AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser and via Model Context Protocol (MCP). Open source (`v2.3.0`).
+> AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser and via Model Context Protocol (`synthux-mcp`). 100% Free & Open Source (`MIT`, `v2.3.0`).
 
 ## What is synthux?
 
-synthux is an open-source Chrome extension (`v2.3.0`) and Model Context Protocol (MCP) server (`synthux-mcp@2.3.0`, 17 tools) that evaluates web pages and multi-page user journeys for both **human users (UX & WCAG 2.2 AA)** and **autonomous AI browser agents (AX — Agent Experience)**.
+synthux is an open-source Chrome extension (`v2.3.0`) and Model Context Protocol (MCP) server (`synthux-mcp@2.3.1`, 17 tools) that evaluates web pages and multi-page user journeys for both **human users (UX heuristics, Business Goals & WCAG 2.2 AA)** and **autonomous AI browser agents (AX — Agent Experience & WebMCP)**.
 
-It combines:
-- **6-Metric AX (Agent Experience) Test Engine & Agent Vision X-Ray**: Deterministic engineering diagnostics for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use agents across the Accessibility Tree (`AXTree`) and Spatial Coordinates (`Hit-Testing`).
+- **Price & License**: `$0` (100% free, open source under MIT License; zero telemetry, zero middleman servers).
+- **Full Single-File Reference**: [https://synthux.app/llms-full.txt](https://synthux.app/llms-full.txt)
+- **Public Coding Agent Skill**: [https://synthux.app/SKILL.md](https://synthux.app/SKILL.md)
+- **AI Catalog Manifest**: [https://synthux.app/.well-known/ai-catalog.json](https://synthux.app/.well-known/ai-catalog.json)
+
+## Core Capabilities
+
+- **6-Metric AX (Agent Experience) Test Engine & Agent Vision X-Ray**: Deterministic 1-second engineering diagnostics for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use agents across the Accessibility Tree (`AXTree`) and Spatial Coordinates (`elementsFromPoint` / optional Direct CDP `Accessibility.getFullAXTree`).
 - **Business, Goal & Custom Department Alignment**: Optional company/product context auditing against primary conversion goals, non-negotiable Must-Haves (`PASS / PARTIAL / MISSING`), marketing metrics, and 5 built-in + custom department lenses.
 - **Sectoral UX Rule Packs & Synthetic Personas**: Nielsen's 10, E-Commerce, SaaS, Fintech, custom `.json` rule packs, 3 built-in personas + 5 custom personas, and multi-page **Flow Builder 2.0**.
 - **Flexible AI Execution**:
   1. **Local & On-Device AI (Free, 100% Private)**: Ollama (`gemma4`, `gemma4:e4b`, `qwen3.8`, `llama4:scout`, `deepseek-r1`), macOS 26/27 **Apple Intelligence (`FoundationModels.framework`)**, and **Chrome Built-in AI (`window.LanguageModel` / Gemini Nano)**.
-  2. **Cloud BYOK**: Google Gemini 2.5, OpenAI GPT-4.1 / o4-mini, Anthropic Claude Sonnet 4.6 / Haiku 4.5.
+  2. **Cloud BYOK**: Google Gemini 2.5, OpenAI GPT-5.4 / GPT-4.1, Anthropic Claude Sonnet 4.6 / Haiku 4.5.
   3. **Desktop AI Coding Agents via MCP (`npx -y synthux-mcp`)**: Google Antigravity, Claude Code / Desktop, Cursor, OpenAI Codex, Windsurf over Stdio or Streamable HTTP (`http://127.0.0.1:17483/mcp`).
 
 ## AX (Agent Experience) Test Engine — 6 Engineering Metrics (`v2.3.0`)
@@ -30,29 +36,32 @@ Calibrated per application archetype (`nielsen-10` General, `saas`, `ecommerce`,
 Autonomous browser agents visiting `https://synthux.app` can directly invoke registered client-side WebMCP tools via `navigator.modelContext`:
 - `get_synthux_install_config({ client })`: Returns ready-to-use `npx`, `claude-code`, `mcp-json`, `http`, or `chrome-web-store` config.
 - `list_ax_engineering_metrics()`: Returns structured metadata and weights for AX-1 through AX-6.
-- `recommend_rule_pack({ domain })`: Maps a product domain (`saas`, `ecommerce`, `fintech`, `general`) to its rule pack, AX calibration archetype, and solution guide URL.
+- `recommend_rule_pack({ domain })`: Maps a product domain (`ax`, `saas`, `ecommerce`, `fintech`, `general`) to its rule pack, AX calibration archetype, and solution guide URL.
 - `set_page_preferences({ language, theme })`: Switches language (`en`, `tr`, `de`, `zh`, `fr`, `it`) or theme (`system`, `light`, `dark`) deterministically.
 
-## 17 MCP Tools (`synthux-mcp@2.3.0`)
+## 17 MCP Tools (`synthux-mcp@2.3.1`)
 
-`synthux_status`, `synthux_open_url`, `synthux_list_tabs`, `synthux_scan_page`, `synthux_run_wcag_audit`, `synthux_run_ax_audit` (Extension Bridge, Direct CDP `cdpUrl`, or standalone engine), `synthux_run_ux_audit`, `synthux_prepare_external_audit`, `synthux_submit_external_audit`, `synthux_run_flow_audit`, `synthux_visual_overlay` (`highlight`, `heatmap`, `ax_xray`, `annotated_screenshot`), `synthux_manage_rule_packs`, `synthux_manage_personas`, `synthux_manage_business_context`, `synthux_manage_flows`, `synthux_configure_ai`, `synthux_get_reports`.
+`synthux_status`, `synthux_open_url`, `synthux_list_tabs`, `synthux_scan_page`, `synthux_run_wcag_audit`, `synthux_run_ax_audit` (Extension Bridge, Direct CDP `cdpUrl`, or standalone engine), `synthux_run_ux_audit`, `synthux_prepare_external_audit`, `synthux_submit_external_audit`, `synthux_run_flow_audit`, `synthux_visual_overlay` (`highlight`, `heatmap`, `ax_xray`, `clear_ax_xray`, `annotated_screenshot`, `full_screenshot`), `synthux_manage_rule_packs`, `synthux_manage_personas`, `synthux_manage_business_context`, `synthux_manage_flows`, `synthux_configure_ai`, `synthux_get_reports`.
 
 ## Solutions & Target Audiences
 
-- **MCP Server, AX Engine & AI Coding Agents**: https://synthux.app/solutions/mcp-agentic-ux-audit
-- **Defense, Military & Banking Intranets (Air-Gapped UX)**: https://synthux.app/solutions/defense-air-gapped-ux
-- **Fintech, Digital Banking & Payments UX**: https://synthux.app/solutions/fintech-banking-ux
-- **E-Commerce & Checkout Conversion UX**: https://synthux.app/solutions/ecommerce-ux-audit
-- **SaaS, B2B Dashboards & Enterprise Web Apps**: https://synthux.app/solutions/saas-dashboard-ux
-- **WCAG 2.2 AA Accessibility & Compliance**: https://synthux.app/solutions/accessibility-wcag-audit
-- **Multi-Page User Flows & Synthetic Personas**: https://synthux.app/solutions/user-flow-personas
+- [Agent Experience (AX) Audit & Browser Agents (Claude, Operator, Playwright, WebMCP)](https://synthux.app/solutions/agent-experience-ax-audit)
+- [MCP Server & AI Coding Agents (Antigravity, Claude Code, Cursor, Codex)](https://synthux.app/solutions/mcp-agentic-ux-audit)
+- [Defense, Military & Banking Intranets (Air-Gapped Local AI UX)](https://synthux.app/solutions/defense-air-gapped-ux)
+- [Fintech, Digital Banking & Payments UX](https://synthux.app/solutions/fintech-banking-ux)
+- [E-Commerce & Checkout Conversion UX](https://synthux.app/solutions/ecommerce-ux-audit)
+- [SaaS, B2B Dashboards & Enterprise Web Apps](https://synthux.app/solutions/saas-dashboard-ux)
+- [WCAG 2.2 AA Accessibility & Compliance](https://synthux.app/solutions/accessibility-wcag-audit)
+- [Multi-Page User Flows & Synthetic Personas](https://synthux.app/solutions/user-flow-personas)
 
 ## Links
 
 - Website: https://synthux.app
+- Full Technical Reference for LLMs: https://synthux.app/llms-full.txt
+- Agent Skill File: https://synthux.app/SKILL.md
 - Chrome Web Store: https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm
 - NPM Package (`synthux-mcp`): https://www.npmjs.com/package/synthux-mcp
 - GitHub: https://github.com/synthuxapp/synthux
-- Privacy Policy: https://github.com/synthuxapp/synthux/blob/main/PRIVACY.md
-- Security Policy: https://github.com/synthuxapp/synthux/blob/main/SECURITY.md
+- Sitemap: https://synthux.app/sitemap.xml
+- Privacy Policy: https://synthux.app/privacy
 - Changelog: https://github.com/synthuxapp/synthux/blob/main/CHANGELOG.md

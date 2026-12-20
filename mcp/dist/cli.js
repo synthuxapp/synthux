@@ -4313,7 +4313,7 @@ var PORT = Number(process.env.SYNTHUX_MCP_PORT || 17483);
 var REQUIRED_TOKEN = (process.env.SYNTHUX_MCP_TOKEN || "").trim();
 var SERVER_INFO = {
   name: "synthux-mcp",
-  version: "2.3.0"
+  version: "2.3.1"
 };
 var PROTOCOL_VERSION = "2024-11-05";
 var localState = {

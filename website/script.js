@@ -486,6 +486,9 @@ function registerSynthuxWebMcpTools() {
       },
       execute: async ({ domain = 'general' } = {}) => {
         const d = String(domain).toLowerCase();
+        if (d.includes('ax') || d.includes('agent') || d.includes('webmcp') || d.includes('operator') || d.includes('browser-use')) {
+          return { rulePackId: 'nielsen-10', axArchetype: 'general', solutionUrl: 'https://synthux.app/solutions/agent-experience-ax-audit' };
+        }
         if (d.includes('saas') || d.includes('dashboard')) {
           return { rulePackId: 'saas', axArchetype: 'saas', solutionUrl: 'https://synthux.app/solutions/saas-dashboard-ux' };
         }

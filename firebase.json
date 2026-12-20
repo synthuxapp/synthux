@@ -6,11 +6,24 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "rewrites": [
+      {
+        "source": "/.well-known/ai-catalog.json",
+        "destination": "/ai-catalog.json"
+      }
+    ],
     "headers": [
       {
         "source": "**/*.html",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "**/*.@(txt|md|xml|json)",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" },
+          { "key": "Access-Control-Allow-Origin", "value": "*" }
         ]
       },
       {
