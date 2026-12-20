@@ -1058,17 +1058,22 @@ export class SynthuxScanner extends LitElement {
       flex: 1;
     }
 
-    .instant-wcag-btn {
+    .instant-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .instant-wcag-btn,
+    .instant-ax-btn {
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       height: 28px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 6px;
-      border: 1px solid rgba(34, 197, 94, 0.28);
-      background: rgba(34, 197, 94, 0.10);
-      color: #22c55e;
       font-size: 11px;
       font-weight: 600;
       font-family: inherit;
@@ -1077,12 +1082,31 @@ export class SynthuxScanner extends LitElement {
       white-space: nowrap;
     }
 
+    .instant-wcag-btn {
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      background: rgba(34, 197, 94, 0.10);
+      color: #22c55e;
+    }
+
     .instant-wcag-btn:hover:not(:disabled) {
       background: rgba(34, 197, 94, 0.18);
       border-color: #22c55e;
     }
 
-    .instant-wcag-btn:disabled {
+    .instant-ax-btn {
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+    }
+
+    .instant-ax-btn:hover:not(:disabled) {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    .instant-wcag-btn:disabled,
+    .instant-ax-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
@@ -1487,6 +1511,23 @@ export class SynthuxScanner extends LitElement {
         type: 'START_ANALYSIS',
         payload: {
           mode: 'wcag-only',
+          rulePackId: this.selectedRulePack || 'nielsen-10',
+          profiles: ['accessibility']
+        }
+      });
+    } catch {
+      this.dispatchEvent(new CustomEvent('analysis-end'));
+    }
+  }
+
+  async _startInstantAxAudit() {
+    if (this.isAnalyzing || !this._isAnalyzablePage) return;
+    this.dispatchEvent(new CustomEvent('analysis-start'));
+    try {
+      await chrome.runtime.sendMessage({
+        type: 'START_ANALYSIS',
+        payload: {
+          mode: 'ax-only',
           rulePackId: this.selectedRulePack || 'nielsen-10',
           profiles: ['accessibility']
         }
@@ -2071,17 +2112,35 @@ export class SynthuxScanner extends LitElement {
               <div class="page-title">${this.pageInfo.title}</div>
               <div class="page-url">${this.pageInfo.url}</div>
             </div>
-            <button
-              class="instant-wcag-btn"
-              ?disabled="${this.isAnalyzing || !this._isAnalyzablePage}"
-              @click="${this._startInstantWcagAudit}"
-              title="Run 1-second deterministic WCAG 2.2 AA &amp; DOM health audit (No AI wait)"
-            >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span>Instant WCAG</span>
-            </button>
+            <div class="instant-actions">
+              <button
+                type="button"
+                class="instant-ax-btn"
+                ?disabled="${this.isAnalyzing || !this._isAnalyzablePage}"
+                @click="${this._startInstantAxAudit}"
+                title="Run 1-second deterministic Agent Experience (AX) 6-metric audit &amp; token simulation (No AI wait)"
+              >
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="8" width="18" height="12" rx="3"></rect>
+                  <path d="M12 3v5"></path>
+                  <circle cx="9" cy="14" r="1.2"></circle>
+                  <circle cx="15" cy="14" r="1.2"></circle>
+                </svg>
+                <span>Instant AX</span>
+              </button>
+              <button
+                type="button"
+                class="instant-wcag-btn"
+                ?disabled="${this.isAnalyzing || !this._isAnalyzablePage}"
+                @click="${this._startInstantWcagAudit}"
+                title="Run 1-second deterministic WCAG 2.2 AA &amp; DOM health audit (No AI wait)"
+              >
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>WCAG</span>
+              </button>
+            </div>
           </div>
           ${!this._isAnalyzablePage && this.pageInfo.url ? html`
             <div class="page-warning">Navigate to a website to analyze.</div>

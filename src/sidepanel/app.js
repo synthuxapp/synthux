@@ -507,7 +507,7 @@ export class SynthuxApp extends LitElement {
       <div class="header">
         <div class="logo">
           <img class="logo-img" src="../assets/logo.svg" alt="synthux" />
-          <span class="ver-pill">v2.2</span>
+          <span class="ver-pill">v2.3</span>
         </div>
         <div class="header-actions">
           <button class="flow-quick-btn" @click="${this._openFlowBuilderWindow}" title="Open Multi-Page Flow Builder">

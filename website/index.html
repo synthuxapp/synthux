@@ -10,6 +10,7 @@
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://synthux.app/">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="llms-txt" type="text/plain" href="/llms.txt">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -27,7 +28,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="style.css?v=2.2.4">
+  <link rel="stylesheet" href="style.css?v=2.3.0">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -35,15 +36,19 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "synthux",
-    "description": "AI-powered UX & WCAG 2.2 AA audit Chrome extension and MCP Server (synthux-mcp) with Business Goal & Non-Negotiable Must-Haves Alignment, Custom Department Lenses, Flow Builder 2.0, Before/After Report Diff, Local AI (Ollama, Apple Intelligence, Chrome Built-in AI), Cloud BYOK, and 16-Tool MCP Agent Bridge",
+    "description": "AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit Chrome extension and 17-Tool MCP Server (synthux-mcp) with 6-Metric AX Test Engine, Agent Vision X-Ray, Business Goal & Must-Haves Alignment, Flow Builder 2.0, Local AI (Ollama, Apple Intelligence, Chrome Built-in AI), and Cloud BYOK",
     "url": "https://synthux.app",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Chrome, macOS, Windows, Linux",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "license": "https://opensource.org/licenses/MIT",
     "author": { "@type": "Organization", "name": "synthux", "url": "https://github.com/synthuxapp" },
-    "softwareVersion": "2.2.0",
-    "downloadUrl": "https://github.com/synthuxapp/synthux"
+    "softwareVersion": "2.3.0",
+    "downloadUrl": "https://github.com/synthuxapp/synthux",
+    "potentialAction": {
+      "@type": "InstallAction",
+      "target": "https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm"
+    }
   }
   </script>
   <script type="application/ld+json">
@@ -52,11 +57,13 @@
     "@type": "VideoObject",
     "name": "synthux v2.2 — Free Open-Source AI UX Audit Extension for Chrome (Local AI + MCP)",
     "description": "Watch synthux run live AI UX & WCAG 2.2 AA audits, Live Issue Heatmaps, Business & Goal Context alignment, Flow Builder 2.0, and MCP coding agent auto-fixes in Chrome.",
-    "thumbnailUrl": "https://synthux.app/assets/promo-poster.jpg",
-    "uploadDate": "2026-11-23",
+    "thumbnailUrl": [
+      "https://synthux.app/assets/promo-poster.jpg",
+      "https://i.ytimg.com/vi/1ZQ6gCrClHo/maxresdefault.jpg"
+    ],
+    "uploadDate": "2026-11-23T21:15:00+03:00",
     "duration": "PT1M5S",
-    "embedUrl": "https://www.youtube-nocookie.com/embed/1ZQ6gCrClHo",
-    "contentUrl": "https://www.youtube.com/watch?v=1ZQ6gCrClHo"
+    "embedUrl": "https://www.youtube.com/embed/1ZQ6gCrClHo"
   }
   </script>
 
@@ -70,15 +77,16 @@
   </script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- ─── Navigation ─── -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary">
     <div class="container">
       <div class="nav-brand">
         <a href="#" class="nav-logo" aria-label="synthux Home">
           <img src="assets/logo.svg" alt="synthux" height="22" class="logo-img">
         </a>
-        <span class="nav-ver-pill">v2.2</span>
+        <span class="nav-ver-pill">v2.3</span>
       </div>
 
       <ul class="nav-center">
@@ -151,7 +159,7 @@
                 </div>
                 <div class="nav-dropdown-text">
                   <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
-                  <span data-i18n="sol7Tag">MCP Bridge · 16 Tools</span>
+                  <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
                 </div>
               </a>
             </div>
@@ -165,26 +173,26 @@
       </ul>
 
       <div class="nav-actions">
-        <button class="theme-btn" onclick="cycleTheme()" id="theme-toggle" title="Toggle theme">Auto</button>
+        <button type="button" class="theme-btn" onclick="cycleTheme()" id="theme-toggle" title="Toggle theme" aria-label="Auto theme — switch color mode">Auto</button>
         <div class="lang-picker" id="lang-picker-nav">
-          <button class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-nav')" aria-label="Select language">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-nav')" aria-label="EN — Select language (navigation)" aria-expanded="false" aria-haspopup="true">
             <span class="lang-picker__label">EN</span>
-            <svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="lang-picker__menu">
-            <button onclick="pickLang('en')">English</button>
-            <button onclick="pickLang('tr')">Türkçe</button>
-            <button onclick="pickLang('de')">Deutsch</button>
-            <button onclick="pickLang('zh')">中文</button>
-            <button onclick="pickLang('fr')">Français</button>
-            <button onclick="pickLang('it')">Italiano</button>
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
           </div>
         </div>
-        <a href="https://github.com/synthuxapp/synthux" class="nav-gh-btn" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        <a href="https://github.com/synthuxapp/synthux" class="nav-gh-btn" target="_blank" rel="noopener" aria-label="GitHub repository (navigation)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>GitHub</span>
         </a>
-        <a href="https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm" class="nav-cta" target="_blank" rel="noopener">
+        <a href="https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm" class="nav-cta" target="_blank" rel="noopener" aria-label="Add to Chrome from header">
           <span data-i18n="heroCtaInstall">Add to Chrome</span>
         </a>
         <button type="button" class="nav-mobile-toggle" id="nav-mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu" aria-expanded="false">
@@ -280,13 +288,14 @@
     </div>
   </nav>
 
+  <main id="main-content" tabindex="-1">
   <!-- ─── Hero ─── -->
   <section class="hero" id="hero">
     <div class="container">
       <div class="hero-badges fade-in">
         <span class="badge"><span class="dot"></span> <span data-i18n="heroBadgePrivacy">100% Private</span></span>
         <span class="badge"><span data-i18n="heroBadgeOpenSource">Open Source</span></span>
-        <span class="badge badge-new">v2.2.0 — Business &amp; Goal Context · Flow Builder 2.0 · 16-Tool MCP Bridge</span>
+        <span class="badge badge-new">v2.3.0 — AX (Agent Experience) Test Engine · Agent Vision X-Ray · 17-Tool MCP</span>
       </div>
 
       <h1 class="fade-in" data-i18n="heroTagline">AI-powered UX audit in your browser.</h1>
@@ -305,6 +314,99 @@
           <span data-i18n="heroCtaGithub">View on GitHub</span>
         </a>
       </div>
+
+      <!-- MCP Agent Quick-Start Copy Bar -->
+      <div class="hero-mcp-quickstart fade-in" data-mcp-tabs>
+        <div class="hero-mcp-head">
+          <span class="hero-mcp-label">
+            <span class="hero-mcp-badge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              MCP
+            </span>
+            <span id="hero-mcp-tablist-label" data-i18n="mcpQuickLabel">Start with your AI Agent</span>
+          </span>
+          <a href="solutions/mcp-agentic-ux-audit.html" class="hero-mcp-docs">
+            <span data-i18n="mcpQuickToolsLink">17 MCP Tools</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="hero-mcp-tablist" role="tablist" focusgroup="tablist nomemory" aria-labelledby="hero-mcp-tablist-label">
+          <button type="button" class="hero-mcp-tab" role="tab" id="hero-tab-cli" aria-selected="true" tabindex="0" focusgroupstart data-i18n="mcpTabCli">CLI / npx</button>
+          <button type="button" class="hero-mcp-tab" role="tab" id="hero-tab-claude" aria-selected="false" tabindex="-1" data-i18n="mcpTabClaude">Claude Code</button>
+          <button type="button" class="hero-mcp-tab" role="tab" id="hero-tab-json" aria-selected="false" tabindex="-1" data-i18n="mcpTabConfig">Antigravity / Cursor JSON</button>
+          <button type="button" class="hero-mcp-tab" role="tab" id="hero-tab-prompt" aria-selected="false" tabindex="-1" data-i18n="mcpTabPrompt">First Prompt</button>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="hero-tab-cli">
+          <div class="hero-mcp-panel-inner">
+            <div class="hero-mcp-code-wrap">
+              <span class="hero-mcp-prefix" aria-hidden="true">$</span>
+              <code class="hero-mcp-code" id="hero-mcp-cmd-cli">npx -y synthux-mcp</code>
+            </div>
+            <span class="mcp-copy-action">
+              <button type="button" class="mcp-copy-btn" command="--copy" commandfor="hero-mcp-cmd-cli">
+                <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+              </button>
+              <span class="mcp-copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="hero-tab-claude" hidden="until-found">
+          <div class="hero-mcp-panel-inner">
+            <div class="hero-mcp-code-wrap">
+              <span class="hero-mcp-prefix" aria-hidden="true">$</span>
+              <code class="hero-mcp-code" id="hero-mcp-cmd-claude">claude mcp add synthux -- npx -y synthux-mcp</code>
+            </div>
+            <span class="mcp-copy-action">
+              <button type="button" class="mcp-copy-btn" command="--copy" commandfor="hero-mcp-cmd-claude">
+                <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+              </button>
+              <span class="mcp-copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="hero-tab-json" hidden="until-found">
+          <div class="hero-mcp-panel-inner">
+            <div class="hero-mcp-code-wrap">
+              <span class="hero-mcp-prefix" aria-hidden="true">{}</span>
+              <code class="hero-mcp-code" id="hero-mcp-cmd-json" data-copy-json="synthux-mcp">{"mcpServers":{"synthux":{"command":"npx","args":["-y","synthux-mcp"]}}}</code>
+            </div>
+            <span class="mcp-copy-action">
+              <button type="button" class="mcp-copy-btn" command="--copy" commandfor="hero-mcp-cmd-json">
+                <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+              </button>
+              <span class="mcp-copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="hero-tab-prompt" hidden="until-found">
+          <div class="hero-mcp-panel-inner">
+            <div class="hero-mcp-code-wrap">
+              <span class="hero-mcp-prefix" aria-hidden="true">&#10022;</span>
+              <code class="hero-mcp-code is-prompt" id="hero-mcp-cmd-prompt" data-i18n="mcpFirstPromptText">Audit my active Chrome tab with synthux MCP (WCAG 2.2 AA + UX heatmap) and fix the top issues.</code>
+            </div>
+            <span class="mcp-copy-action">
+              <button type="button" class="mcp-copy-btn" command="--copy" commandfor="hero-mcp-cmd-prompt">
+                <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+              </button>
+              <span class="mcp-copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div class="hero-version fade-in" id="version-badge"></div>
     </div>
   </section>
@@ -410,7 +512,7 @@
             <div class="compare-col-head compare-col-mcp-head">
               <span class="compare-head-badge-row">
                 <span data-i18n="compareCol3Title">MCP Agent</span>
-                <span class="compare-pill-new">v2.2</span>
+                <span class="compare-pill-new">v2.3</span>
               </span>
               <span class="compare-sub" data-i18n="compareCol3Sub">Antigravity · Claude · Cursor · Codex</span>
             </div>
@@ -759,7 +861,7 @@
               <span class="solution-mini-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m8 10 3 3-3 3"/><line x1="13" y1="16" x2="17" y2="16"/></svg>
               </span>
-              <span class="solution-mini-tag" data-i18n="sol7Tag">MCP Bridge · 16 Tools</span>
+              <span class="solution-mini-tag" data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
             </div>
             <h3 data-i18n="sol7Title">MCP Server & AI Coding Agents</h3>
             <p data-i18n="sol7Desc">Let Google Antigravity, Claude Code, Cursor, or OpenAI Codex control synthux via Model Context Protocol (npx synthux-mcp) for autonomous UX, Business Goal, Flow & WCAG auditing.</p>
@@ -785,6 +887,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <!-- ─── Footer ─── -->
   <footer class="footer">
@@ -822,17 +925,17 @@
       <div class="footer-bottom">
         <p data-i18n="footerCopyright">© 2026 synthux. Open source under MIT License.</p>
         <div class="lang-picker lang-picker--up" id="lang-picker-footer">
-          <button class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-footer')">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-footer')" aria-label="EN — Select language (footer)" aria-expanded="false" aria-haspopup="true">
             <span class="lang-picker__label">EN</span>
-            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="lang-picker__menu">
-            <button onclick="pickLang('en')">English</button>
-            <button onclick="pickLang('tr')">Türkçe</button>
-            <button onclick="pickLang('de')">Deutsch</button>
-            <button onclick="pickLang('zh')">中文</button>
-            <button onclick="pickLang('fr')">Français</button>
-            <button onclick="pickLang('it')">Italiano</button>
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
           </div>
         </div>
       </div>
@@ -840,7 +943,7 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="i18n.js?v=2.2.4"></script>
-  <script src="script.js?v=2.2.5"></script>
+  <script src="i18n.js?v=2.3.0"></script>
+  <script src="script.js?v=2.3.0"></script>
 </body>
 </html>

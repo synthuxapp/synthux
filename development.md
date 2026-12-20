@@ -4,6 +4,87 @@ Bu dosya, **synthux** projesinin geliştirme geçmişini, mimari kararlarını v
 
 ---
 
+## 20 Aralık 2026 — v2.3.0 Sürümü (AX — Agent Experience 6 Metrikli Test Motoru, Agent Vision X-Ray, 17 Araçlı MCP Sunucusu & Ajan Uyumlu Web)
+
+### 1. AX (Agent Experience) 6 Mühendislik Metrikli Test Motoru (`extension/core/ax-engine.js`)
+- **Chrome Web Store %100 Uyumlu Sıfır-Yeni-İzin Mimarisi (`content-script.js` + `service-worker.js` `MAIN` World Probe):**
+  - Chrome Web Store'da `<all_urls>` ile birlikte `"debugger"` izni kullanmanın yol açabileceği güvenlik incelemesi/otomatik güncelleme durdurma riskini tamamen ortadan kaldırmak için tüm enstrümantasyon mevcut `"scripting"` izniyle (`MAIN` world statik React/Vue dinleyici & WebMCP probu + `ISOLATED` world W3C AccName/ARIA ağacı + `elementsFromPoint` z-stack hit-test) kurgulandı.
+  - Başsız (headless) / CI tarayıcıları için Node.js MCP tarafına ayrıca sıfır bağımlılıklı doğrudan loopback CDP istemcisi (`mcp/ax-cdp.js` — `Accessibility.getFullAXTree`) eklendi.
+- **Sektörel Kalibrasyonlu 6 Somut Mühendislik Metriği (`General`, `SaaS`, `E-Commerce`, `Fintech`):**
+  1. **AX-1:** Semantik Topraklama ve Konumlandırıcı Tekilliği (`<div onClick>` tuzakları, isimsiz ikon butonlar, mükerrer `rol + isim` çakışmaları).
+  2. **AX-2:** AXTree Sinyal/Gürültü Oranı (`SNR`), Snapshot Token Boyutu, `aria-hidden` eksik SVG gürültüsü ve adım başı USD ajan maliyeti simülasyonu.
+  3. **AX-3:** Koordinat Hit-Test Bütünlüğü, Üst Üste Binen Hayalet Katmanlar (`Click Interception`), `<24×24px` VLM yanlış tıklama hedefleri ve sıkışık kontroller.
+  4. **AX-4:** Hidrasyon Hazırlığı, Asenkron Durum Tuzakları, CLS koordinat kayması ve `aria-busy` / `progressbar` eksik yükleme iskeletleri.
+  5. **AX-5:** Deterministik Aksiyon/Durum Geri Bildirimi (`aria-expanded`, `aria-selected`, `aria-checked`), programatik form etiketleri, sentetik input tuzakları ve canlı hata bölgeleri (`role="alert"` / `role="status"`).
+  6. **AX-6:** Ajan Protokolleri (**W3C WebMCP `navigator.modelContext`**, `/llms.txt`, `Schema.org` JSON-LD eylemleri) ve otonom akış engelleyicileri (modal duvarları, kapalı iframe'ler).
+
+### 2. Canlı Agent Vision (AX X-Ray) Katmanı, Side Panel UI & v2.3 Raporlama
+- **Canlı Sayfa X-Ray Katmanı (`extension/content/overlay-manager.js`):** `requestAnimationFrame` batch'li yeşil Set-of-Marks (`@e1`), mor kör noktalar (`BLIND`), kırmızı taralı hayalet katman çakışmaları (`OCCLUDED`) ve filtreli HUD eklendi.
+- **Side Panel & Raporlar (`synthux-scanner.js`, `synthux-report.js`, `analyzer.js`, `report-generator.js`, `pdf-export.js`, `business-context.js`):**
+  - Scan sekmesine 1 saniyelik **`Instant AX`** butonu, Report sekmesine **`AX Score`** KPI kartı, **`Agent X-Ray`** canlı anahtarı, 6 metrik kırılım kartı ve kopyalanabilir **`AXTree Agent Snapshot`** önizlemesi eklendi.
+  - Markdown, Vektörel PDF, Öncesi/Sonrası Rapor Farkı (`Compare`) ve `Fix Prompt` çıktılarına tam AX puan kartı entegre edildi.
+
+### 3. 17 Araçlı MCP Sunucusu (`synthux-mcp@2.3.0`) & Ajan Uyumlu `synthux.app` (`website/`)
+- **Yeni MCP Aracı & Aksiyonlar (`mcp/server.js`, `extension/core/mcp-bridge.js`):** `synthux_run_ax_audit` (Eklenti Köprüsü, Doğrudan CDP `cdpUrl` ve Bağımsız Motor) ve `synthux_visual_overlay` (`ax_xray` / `clear_ax_xray`) eklendi; 21 senaryolu `npm run test:mcp` paketi `21/21` doğrulandı.
+- **Ajan Uyumlu Website (`website/`):** `synthux.app` üzerinde `navigator.modelContext` (W3C WebMCP) ile 4 çağrılabilir istemci aracı (`get_synthux_install_config`, `list_ax_engineering_metrics`, `recommend_rule_pack`, `set_page_preferences`) kaydedildi; tüm sayfalara `<main id="main-content">`, `.skip-link`, `<link rel="llms-txt">`, otomatik dekoratif SVG `aria-hidden` temizliği ve 6 dilde `v2.3` AX dokümantasyonu eklendi (`A+` AX skoru doğrulandı).
+
+---
+
+## 9 Aralık 2026 — Website (`synthux.app`) Hero MCP Quick-Start Kopyalama Modülü & `v2.2` MCP Çözüm Sayfası Güncellemesi
+
+### 1. Ana Sayfa Hero MCP Quick-Start Modülü (`website/index.html`, `website/style.css`, `website/script.js`, `website/i18n.js`)
+- **4 Sekmeli Panoya Kopyalama (`Copy-to-Clipboard`) Barı:**
+  - Ana sayfa Hero alanındaki birincil CTA butonlarının (`Add to Chrome`, `View on GitHub`) hemen altına geliştiricilerin AI kodlama ajanlarıyla anında başlayabilmesini sağlayan kompakt terminal modülü eklendi:
+    1. **`CLI / npx`:** `npx -y synthux-mcp`
+    2. **`Claude Code`:** `claude mcp add synthux -- npx -y synthux-mcp`
+    3. **`Antigravity / Cursor JSON`:** Girintili (`pretty-printed`) `mcpServers` JSON yapılandırmasını tek tıkla panoya kopyalar
+    4. **`First Prompt` (`İlk Komut`):** Seçili dile göre (`en`, `tr`, `de`, `zh`, `fr`, `it`) aktif Chrome sekmesini `synthux-mcp` ile denetleyip düzeltme başlatan hazır ajan istemini kopyalar
+  - Klavye ok tuşları (`ArrowLeft` / `ArrowRight` / `Home` / `End`), `hidden="until-found"` sekme panelleri, Invoker Commands (`command="--copy"`) + `navigator.clipboard` fallback ve ekran okuyucu canlı durum (`role="status"`) desteğiyle **Light / Dark** temaya tam uyumlu hale getirildi (`?v=2.2.6`).
+
+### 2. MCP Çözüm Sayfası `v2.2 · 16 Tools` Hizalaması (`website/solutions/mcp-agentic-ux-audit.html`, `website/assets/solutions/mcp-agentic-ux.svg`)
+- Tüm rozetler, metrik kartları, 6 dil çevirisi, araç referansları (`synthux_open_url`, `synthux_scan_page`, `synthux_run_wcag_audit`, `synthux_visual_overlay`, `synthux_manage_business_context`, `synthux_manage_flows`) ve mimari SVG diyagramı **`v2.2.0 · 16 Tools`** olarak güncellendi.
+- `Quick Setup` yapılandırma kartı Light/Dark tema değişkenlerine taşındı; `mcp_config.json` kod bloğuna ve `claude mcp add synthux -- npx -y synthux-mcp` satırına tek tık **Copy / Kopyala** butonları eklendi.
+- `website/sitemap.xml` güncellenerek Firebase Hosting (`synthux-app` / `https://synthux.app`) üzerine yayınlandı.
+
+---
+
+## 6 Aralık 2026 — DEV.to Resmi Organizasyon & Lansman Yayını ve GitHub Security / CodeQL v4 Modernizasyonu
+
+### 1. DEV.to Resmi Organizasyon Kurulumu ve `#showdev` Lansmanı
+- **Resmi Organizasyon Profili (`https://dev.to/synthux`):**
+  - `synthux` kullanıcı adıyla resmi DEV Community organizasyonu oluşturuldu; marka renkleri (`#007eff` / `#09090b`), `512×512` organizasyon logosu, ürün özeti, `https://synthux.app` bağlantısı ve `synthuxapp` GitHub entegrasyonu tanımlandı.
+- **`#showdev` Lansman Makalesi:**
+  - `1000×420` özel kapak görseli, etkileşimli GitHub repo kartı (`{% github synthuxapp/synthux %}`), 65 saniyelik YouTube demo videosu (`{% youtube 1ZQ6gCrClHo %}`) ve `synthux-mcp` kurulum rehberiyle `#showdev #webdev #ai #opensource` etiketleri altında yayınlandı:
+  - Canlı URL: `https://dev.to/synthux/open-sourcing-synthux-ai-ux-wcag-22-audits-in-chrome-local-ai-16-tool-mcp-server-1hci`
+
+### 2. GitHub Actions Güvenlik İş Akışlarının Yenilenmesi (`.github/workflows/`)
+- **Pasif İş Akışlarının Aktifleştirilmesi & PR Temizliği:**
+  - 60+ günlük hareketsizlik nedeniyle `disabled_inactivity` durumuna düşen `CodeQL Analysis` ve `OpenSSF Scorecard` workflow'ları yeniden aktif edildi; güncellemelerle geçersiz kalan 5 eski GitHub Actions Dependabot PR'ı (`#3, #14, #20, #21, #22`) kapatıldı.
+- **Workflow Sürüm Yükseltmeleri (Commit `2972c08`):**
+  - `.github/workflows/codeql.yml`: Aralık 2026'da kullanımdan kalkan `@v3` yerine **`github/codeql-action@v4`** sürümüne yükseltildi; `build-mode: none`, manuel tetikleme (`workflow_dispatch`) ve derlenmiş bundle çıktıları için `paths-ignore` (`extension/sidepanel/app.js`, `extension/sidepanel/chunks/**`, `extension/flow/pdf-export.bundled.js`, `mcp/dist/**`) eklendi.
+  - `.github/workflows/scorecard.yml`: OpenSSF `publish_results: true` tag doğrulama uyumluluğu korunarak `github/codeql-action/upload-sarif@v4` sürümüne yükseltildi (`Maintained` uyarısı yeni taramayla otomatik kapandı).
+  - `.github/workflows/ci.yml`: EOL olan Node 20 yerine **Node 22 LTS**'e geçirildi ve `actions/checkout` `persist-credentials: false` ile sertleştirildi.
+
+### 3. CodeQL Statik Analiz Uyarılarının Sıfırlanması (`0` Açık Uyarı — Commit `655aa40`, `fbb5dc4`)
+- `extension/background/service-worker.js` & `mcp/server.js`: Oturum ve komut kimliklerinde `Math.random()` yerine `crypto.randomUUID()` kullanılarak `js/insecure-randomness` uyarısı giderildi.
+- `extension/core/providers.js`: Ollama `/api/show` yetenek kontrolüne yerel host izin listesi (`localhost`, `127.0.0.1`, `[::1]`), protokol (`http:` / `https:`) ve port doğrulaması eklenerek `js/request-forgery` uyarısı kapatıldı.
+- `extension/core/heuristics.js` & `extension/core/business-context.js`: Geri-izleme (ReDoS) üretebilen regex ifadeleri doğrusal zamanlı (`O(n)`) yardımcılarla (`toSafeSlug`, `stripThinkBlocks`, `extractJsonArrayBlock`) değiştirildi ve `positives` alanındaki `strippedText` tutarsızlığı düzeltildi (`js/polynomial-redos` kapatıldı).
+- `extension/core/mcp-bridge.js`: Sekme yükleme beklemesindeki `timeoutMs` değeri `1000–120000 ms` aralığına sınırlandırılarak `js/resource-exhaustion` uyarısı kapatıldı.
+- `extension/core/report-generator.js`: Markdown tablo hücrelerinde `|` kaçışından önce `\` kaçışı eklenerek `js/incomplete-sanitization` uyarıları kapatıldı.
+- `extension/core/providers.js` & `extension/core/flow-manager.js`: Konsol log çağrılarından dinamik kullanıcı/model dizgileri çıkarılarak `js/tainted-format-string` ve `js/log-injection` uyarıları kapatıldı; `npm run build` ve 18 maddelik `npm run test:mcp` paketiyle doğrulandı.
+
+---
+
+## 25 Kasım 2026 — Website (`synthux.app`) Google Search Console `VideoObject` Yapılandırılmış Veri Düzeltmesi
+
+- **`VideoObject` JSON-LD Güncellemesi (`website/index.html`):**
+  - Google Search Console'da tespit edilen *"uploadDate için geçersiz datetime değeri"* ve *"uploadDate datetime özelliğinde zaman dilimi eksik"* uyarılarını gidermek için `uploadDate` alanı saat ve saat dilimi ofseti dahil tam ISO 8601 formatına (`"2026-11-23T21:15:00+03:00"`) güncellendi.
+  - Doğrudan medya dosyası olmayan HTML izleme sayfası (`contentUrl`) kaldırılarak Google Search Central standardına uygun `embedUrl` (`https://www.youtube.com/embed/1ZQ6gCrClHo`) ve çoklu `thumbnailUrl` dizisi kullanıldı.
+- **Sitemap & Yayın (`website/sitemap.xml`):**
+  - Ana sayfa (`https://synthux.app/`) `<lastmod>` tarihi `2026-11-25` olarak güncellendi ve Firebase Hosting (`synthux-app`) üzerine yayınlandı.
+
+---
+
 ## 23 Kasım 2026 — Website (`synthux.app`) Tanıtım Videosu & YouTube Kanal Entegrasyonu
 
 ### 1. "See It in Action" Alanının Privacy-First Video Oynatıcıya Dönüştürülmesi

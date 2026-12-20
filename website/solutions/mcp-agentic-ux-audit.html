@@ -8,8 +8,9 @@
   <meta name="keywords" content="synthux-mcp, model context protocol ux audit, mcp server chrome extension, google antigravity ux audit, claude code browser ux, cursor mcp accessibility, autonomous ai ux testing">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://synthux.app/solutions/mcp-agentic-ux-audit">
+  <link rel="llms-txt" type="text/plain" href="/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="stylesheet" href="../style.css?v=2.1.2">
+  <link rel="stylesheet" href="../style.css?v=2.3.0">
 
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://synthux.app/solutions/mcp-agentic-ux-audit">
@@ -53,15 +54,16 @@
   </script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Navigation -->
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary">
     <div class="container">
       <div class="nav-brand">
         <a href="../index.html" class="nav-logo" aria-label="synthux Home">
           <img src="../assets/logo.svg" alt="synthux" height="22" class="logo-img">
         </a>
-        <span class="nav-ver-pill">v2.1</span>
+        <span class="nav-ver-pill">v2.3</span>
       </div>
 
       <ul class="nav-center">
@@ -134,7 +136,7 @@
                 </div>
                 <div class="nav-dropdown-text">
                   <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
-                  <span data-i18n="sol7Tag">MCP Bridge · 14 Tools</span>
+                  <span data-i18n="sol7Tag">MCP &amp; AX · 17 Tools</span>
                 </div>
               </a>
             </div>
@@ -148,19 +150,19 @@
       </ul>
 
       <div class="nav-actions">
-        <button class="theme-btn" onclick="cycleTheme()" id="theme-toggle" title="Toggle theme">Auto</button>
+        <button type="button" class="theme-btn" onclick="cycleTheme()" id="theme-toggle" title="Toggle theme" aria-label="Auto theme — switch color mode">Auto</button>
         <div class="lang-picker" id="lang-picker-nav">
-          <button class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-nav')" aria-label="Select language">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-nav')" aria-label="EN — Select language (navigation)" aria-expanded="false" aria-haspopup="true">
             <span class="lang-picker__label">EN</span>
-            <svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="lang-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="lang-picker__menu">
-            <button onclick="pickLang('en')">English</button>
-            <button onclick="pickLang('tr')">Türkçe</button>
-            <button onclick="pickLang('de')">Deutsch</button>
-            <button onclick="pickLang('zh')">中文</button>
-            <button onclick="pickLang('fr')">Français</button>
-            <button onclick="pickLang('it')">Italiano</button>
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
           </div>
         </div>
         <a href="https://github.com/synthuxapp/synthux" class="nav-gh-btn" target="_blank" rel="noopener">
@@ -248,7 +250,7 @@
             </div>
             <div>
               <strong data-i18n="sol7Title">MCP Server &amp; AI Coding Agents</strong>
-              <span data-i18n="sol7Tag">MCP Bridge · 14 Tools</span>
+              <span data-i18n="sol7Tag">MCP Bridge · 16 Tools</span>
             </div>
           </a>
         </div>
@@ -264,6 +266,7 @@
     </div>
   </nav>
 
+  <main id="main-content" tabindex="-1">
   <!-- Solution Hero -->
   <header class="solution-page-hero">
     <div class="container">
@@ -279,7 +282,7 @@
         <div class="solution-hero-content fade-in">
           <div class="solution-hero-badges">
             <span class="badge"><span class="dot"></span> <span data-i18n="heroBadge1">Model Context Protocol (MCP)</span></span>
-            <span class="badge badge-new" data-i18n="heroBadge2">v2.1.0 · 14 Agent Tools</span>
+            <span class="badge badge-new" data-i18n="heroBadge2">v2.3.0 · 17 Agent Tools + AX Test Engine</span>
           </div>
           <h1 data-i18n="pageH1">Autonomous Browser UX &amp; Accessibility Auditing for AI Coding Agents</h1>
           <p class="solution-hero-lead" data-i18n="pageLead">
@@ -292,7 +295,7 @@
         </div>
 
         <div class="solution-visual-frame fade-in">
-          <img src="../assets/solutions/mcp-agentic-ux.svg?v=2.1.2" alt="synthux-mcp Model Context Protocol architecture connecting desktop AI agents to the synthux Chrome extension" width="520" height="320" fetchpriority="high">
+          <img src="../assets/solutions/mcp-agentic-ux.svg?v=2.3.0" alt="synthux-mcp Model Context Protocol and AX Test Engine architecture connecting AI agents to the synthux Chrome extension" width="520" height="320" fetchpriority="high">
           <div class="solution-visual-caption">
             <span data-i18n="visualCaptionLeft">Architecture: 127.0.0.1:17483 Loopback MCP Bridge</span>
             <span data-i18n="visualCaptionRight">Stdio + Streamable HTTP · Zero API Key Exposure</span>
@@ -302,8 +305,8 @@
 
       <div class="solution-metrics-strip fade-in">
         <div class="solution-metric-card">
-          <div class="solution-metric-val" data-i18n="m1Val">14 Tools</div>
-          <div class="solution-metric-label" data-i18n="m1Label">Full control of DOM, WCAG, Rule Packs, Flows &amp; Overlays</div>
+          <div class="solution-metric-val" data-i18n="m1Val">17 Tools</div>
+          <div class="solution-metric-label" data-i18n="m1Label">Full control of AX Engine, DOM, WCAG, Business Context, Flows &amp; X-Ray</div>
         </div>
         <div class="solution-metric-card">
           <div class="solution-metric-val" data-i18n="m2Val">Agent-Brain</div>
@@ -349,12 +352,19 @@
       </div>
 
       <!-- Quick Config Snippet -->
-      <div class="fade-in" style="margin-top: 32px; background: rgba(15,15,18,0.9); border: 1px solid rgba(59,130,246,0.3); border-radius: 14px; padding: 24px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <strong style="font-size:14px; color:#f4f4f5;" data-i18n="configBoxTitle">Quick Setup — Add to mcp_config.json (Antigravity, Claude Desktop, Cursor, Windsurf, Codex)</strong>
-          <span style="font-family:monospace; font-size:12px; color:#60a5fa;">npx -y synthux-mcp</span>
+      <div class="sol-mcp-config-card fade-in">
+        <div class="sol-mcp-config-head">
+          <strong class="sol-mcp-config-title" data-i18n="configBoxTitle">Quick Setup — Add to mcp_config.json (Antigravity, Claude Desktop, Cursor, Windsurf, Codex)</strong>
+          <span class="mcp-copy-action">
+            <button type="button" class="mcp-copy-btn" command="--copy" commandfor="sol-mcp-config-json" aria-label="Copy mcp_config.json snippet">
+              <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+            </button>
+            <span class="mcp-copy-tip" role="status"></span>
+          </span>
         </div>
-        <pre style="margin:0; padding:16px; background:#09090b; border:1px solid #27272a; border-radius:8px; overflow-x:auto; font-family:'SF Mono',monospace; font-size:12.5px; line-height:1.6; color:#e4e4e7;"><code>{
+        <pre class="sol-mcp-pre"><code id="sol-mcp-config-json">{
   "mcpServers": {
     "synthux": {
       "command": "npx",
@@ -362,12 +372,93 @@
     }
   }
 }</code></pre>
+        <div class="sol-mcp-cli-row">
+          <div class="hero-mcp-code-wrap">
+            <span class="hero-mcp-prefix" aria-hidden="true">$</span>
+            <code class="hero-mcp-code" id="sol-mcp-claude-cli">claude mcp add synthux -- npx -y synthux-mcp</code>
+          </div>
+          <span class="mcp-copy-action">
+            <button type="button" class="mcp-copy-btn" command="--copy" commandfor="sol-mcp-claude-cli" aria-label="Copy Claude Code CLI install command">
+              <svg class="icon-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="mcp-copy-label" data-i18n="mcpCopyBtn">Copy</span>
+            </button>
+            <span class="mcp-copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AX (Agent Experience) 6-Metric Engineering Test Engine (v2.3) -->
+  <section id="ax-engine" class="solution-section solution-section-alt">
+    <div class="container">
+      <div class="solution-section-head fade-in">
+        <span class="solutions-eyebrow" data-i18n="axEyebrow">AX (Agent Experience) Test Engine · v2.3</span>
+        <h2 data-i18n="axTitle">6 Concrete Engineering Metrics for Autonomous Browser Agents</h2>
+        <p data-i18n="axSubtitle">Browser agents (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) perceive your UI through the Accessibility Tree (AXTree) and Screen Coordinates. synthux measures what blocks task completion or bloats LLM token costs — calibrated per app archetype.</p>
+      </div>
+
+      <div class="ax-metrics-grid">
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-1</span>
+            <span class="ax-metric-weight" data-i18n="ax1Weight">Weight: 22%</span>
+          </div>
+          <h3 data-i18n="ax1Title">Semantic Grounding &amp; Locator Uniqueness</h3>
+          <p data-i18n="ax1Desc">Detects unnamed &lt;div onClick&gt; wrappers, icon-only buttons with empty accessible names, and duplicate role+name locator collisions that break getByRole targeting.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-2</span>
+            <span class="ax-metric-weight" data-i18n="ax2Weight">Weight: 18%</span>
+          </div>
+          <h3 data-i18n="ax2Title">AXTree Signal-to-Noise &amp; Token Cost</h3>
+          <p data-i18n="ax2Desc">Measures serialized AXTree token footprint, Signal-to-Noise Ratio (SNR), unhidden decorative SVGs, unvirtualized lists, and per-step USD cost across Computer Use models.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-3</span>
+            <span class="ax-metric-weight" data-i18n="ax3Weight">Weight: 20%</span>
+          </div>
+          <h3 data-i18n="ax3Title">Spatial Hit-Test &amp; Ghost Layer Occlusion</h3>
+          <p data-i18n="ax3Desc">Runs center-coordinate hit-testing across viewport targets to expose transparent backdrops, sticky headers, &lt;24×24px VLM misclick targets, and click-intercepting overlays.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-4</span>
+            <span class="ax-metric-weight" data-i18n="ax4Weight">Weight: 16%</span>
+          </div>
+          <h3 data-i18n="ax4Title">Hydration Readiness &amp; Async State Traps</h3>
+          <p data-i18n="ax4Desc">Catches SSR dead-click windows (cursor:pointer controls prior to event binding), Cumulative Layout Shift coordinate drift, and skeletons missing aria-busy or progressbar locks.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-5</span>
+            <span class="ax-metric-weight" data-i18n="ax5Weight">Weight: 14%</span>
+          </div>
+          <h3 data-i18n="ax5Title">Deterministic Action Feedback &amp; State</h3>
+          <p data-i18n="ax5Desc">Audits toggles, tabs, and dropdowns for aria-expanded/aria-selected state sync, programmatic form labels, synthetic input traps, and live alert/status error observability.</p>
+        </div>
+
+        <div class="ax-metric-card fade-in">
+          <div class="ax-metric-head">
+            <span class="ax-metric-code">AX-6</span>
+            <span class="ax-metric-weight" data-i18n="ax6Weight">Weight: 10%</span>
+          </div>
+          <h3 data-i18n="ax6Title">Agentic Protocols (WebMCP &amp; llms.txt)</h3>
+          <p data-i18n="ax6Desc">Verifies W3C WebMCP (navigator.modelContext) client tools, /llms.txt discovery, and Schema.org JSON-LD actions while flagging blocking modal walls and opaque iframes.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Target Audiences & Personas -->
-  <section class="solution-section solution-section-alt">
+  <section class="solution-section">
     <div class="container">
       <div class="solution-section-head fade-in">
         <span class="solutions-eyebrow" data-i18n="sec2Eyebrow">Target Workflows &amp; AI Agents</span>
@@ -500,6 +591,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <!-- Footer -->
   <footer class="footer">
@@ -507,17 +599,17 @@
       <div class="footer-bottom">
         <p data-i18n="footerCopyright">© 2026 synthux. Open source under MIT License.</p>
         <div class="lang-picker lang-picker--up" id="lang-picker-footer">
-          <button class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-footer')">
+          <button type="button" class="lang-picker__trigger" onclick="toggleLangPicker('lang-picker-footer')" aria-label="EN — Select language (footer)" aria-expanded="false" aria-haspopup="true">
             <span class="lang-picker__label">EN</span>
-            <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="lang-picker__menu">
-            <button onclick="pickLang('en')">English</button>
-            <button onclick="pickLang('tr')">Türkçe</button>
-            <button onclick="pickLang('de')">Deutsch</button>
-            <button onclick="pickLang('zh')">中文</button>
-            <button onclick="pickLang('fr')">Français</button>
-            <button onclick="pickLang('it')">Italiano</button>
+            <button type="button" onclick="pickLang('en')">English</button>
+            <button type="button" onclick="pickLang('tr')">Türkçe</button>
+            <button type="button" onclick="pickLang('de')">Deutsch</button>
+            <button type="button" onclick="pickLang('zh')">中文</button>
+            <button type="button" onclick="pickLang('fr')">Français</button>
+            <button type="button" onclick="pickLang('it')">Italiano</button>
           </div>
         </div>
       </div>
@@ -530,13 +622,13 @@
         pageTitle: 'MCP Server & Agentic UX Audit for AI Coding Agents — synthux',
         pageBreadcrumb: 'MCP Server & AI Coding Agents',
         heroBadge1: 'Model Context Protocol (MCP)',
-        heroBadge2: 'v2.1.1 · 14 Agent Tools + Apple Intelligence Bridge',
-        pageH1: 'Autonomous Browser UX & Accessibility Auditing for AI Coding Agents',
-        pageLead: 'Instead of manually clicking through browser tabs, let Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex, or Windsurf connect directly to the synthux Chrome extension via MCP. Your agent opens the page, runs Sectoral Rule Packs and axe-core WCAG 2.2 AA checks, renders live heatmaps, and applies the code fixes automatically.',
+        heroBadge2: 'v2.3.0 · 17 Agent Tools + AX Test Engine',
+        pageH1: 'Autonomous Browser UX, AX & Accessibility Auditing for AI Agents',
+        pageLead: 'Connect Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex, or Windsurf directly to synthux via MCP. Run 1-second 6-metric AX (Agent Experience) audits, toggle live Agent Vision X-Ray overlays, evaluate Sectoral UX Rule Packs and WCAG 2.2 AA, and fix issues automatically.',
         visualCaptionLeft: 'Architecture: 127.0.0.1:17483 Loopback MCP Bridge',
         visualCaptionRight: 'Stdio + Streamable HTTP · Zero API Key Exposure',
-        m1Val: '14 Tools',
-        m1Label: 'Full control of DOM, WCAG, Rule Packs, Flows & Overlays',
+        m1Val: '17 Tools',
+        m1Label: 'Full control of AX Engine, DOM, WCAG, Business Context, Flows & X-Ray',
         m2Val: 'Agent-Brain',
         m2Label: 'Use your host IDE/agent LLM with zero extra API keys',
         m3Val: '127.0.0.1',
@@ -548,7 +640,7 @@
         sec1Subtitle: 'synthux-mcp bridges desktop MCP hosts with the Chrome extension\'s MV3 Service Worker over a hardened local WebSocket channel.',
         p1Num: '01 · End-to-End Browser Control',
         p1Title: 'Open Tabs, Scan DOM & Render Live Overlays',
-        p1Desc: 'Agents call open_and_audit_url, scan_page_ux_context, run_wcag_audit, toggle_heatmap, and capture_annotated_screenshot to inspect real authenticated browser sessions and localhost dev servers.',
+        p1Desc: 'Agents call synthux_open_url, synthux_scan_page, synthux_run_wcag_audit, synthux_visual_overlay, and synthux_manage_business_context to inspect real authenticated browser sessions and localhost dev servers.',
         p2Num: '02 · Dual Evaluation Modes',
         p2Title: 'Agent-Brain Mode, Apple Intelligence Bridge & Extension AI',
         p2Desc: 'Run audits using the extension\'s provider (Ollama, Apple Intelligence macOS FoundationModels via synthux-mcp, Chrome AI, or Cloud BYOK), or use prepare_external_audit + submit_external_audit so your host agent (Gemini 4 Argon, Claude, Cursor) evaluates the page directly.',
@@ -571,7 +663,7 @@
         role2Check2: 'Highlight broken selectors on the live page and capture annotated PNGs',
         role3Badge: 'Synthetic AI Persona · Multi-Persona Simulation',
         role3Title: 'Automated Persona & Multi-Page Flow Testing',
-        role3Desc: 'Instruct your agent to create custom domain personas via manage_personas and run multi-page journey evaluations via start_flow_analysis.',
+        role3Desc: 'Instruct your agent to create custom domain personas via synthux_manage_personas and run multi-page journey evaluations via synthux_manage_flows and synthux_run_flow_audit.',
         role3Check1: 'Test onboarding → pricing → checkout flows across multiple URLs',
         role3Check2: 'Evaluate First-Time Visitor, Power User, and Accessibility User friction',
         role4Badge: 'Security & Privacy · Enterprise Ready',
@@ -590,13 +682,34 @@
         pageTitle: 'AI Kodlama Ajanları İçin MCP Sunucusu ve Otonom UX Denetimi — synthux',
         pageBreadcrumb: 'MCP Sunucusu ve AI Ajan Köprüsü',
         heroBadge1: 'Model Context Protocol (MCP)',
-        heroBadge2: 'v2.1.1 · 14 Ajan Aracı + Apple Intelligence Köprüsü',
-        pageH1: 'AI Kodlama Ajanları İçin Otonom Tarayıcı UX ve Erişilebilirlik Denetimi',
-        pageLead: 'Tarayıcı sekmelerinde manuel test yapmak yerine Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex veya Windsurf ajanınızı MCP üzerinden doğrudan synthux Chrome eklentisine bağlayın. Ajanınız sayfayı açar, Sektörel Kural Paketlerini ve axe-core WCAG 2.2 AA denetimini çalıştırır, canlı ısı haritasını çizer ve kod düzeltmelerini otomatik uygular.',
+        heroBadge2: 'v2.3.0 · 17 Ajan Aracı + AX Test Motoru',
+        pageH1: 'AI Ajanları İçin Otonom Tarayıcı UX, AX ve Erişilebilirlik Denetimi',
+        pageLead: 'Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex veya Windsurf ajanınızı MCP üzerinden doğrudan synthux\'e bağlayın. 1 saniyede 6 metrikli AX (Agent Experience) taraması yapın, canlı Agent Vision X-Ray katmanını açın, Sektörel UX Kural Paketlerini ve WCAG 2.2 AA denetimini çalıştırıp sorunları otomatik düzeltin.',
         visualCaptionLeft: 'Mimari: 127.0.0.1:17483 Loopback MCP Köprüsü',
         visualCaptionRight: 'Stdio + Streamable HTTP · Sıfır API Anahtarı İfşası',
-        m1Val: '14 Araç',
-        m1Label: 'DOM, WCAG, Kural Paketleri, Akışlar ve Görsel Katmanlarda tam kontrol',
+        m1Val: '17 Araç',
+        m1Label: 'AX Motoru, DOM, WCAG, Firma Bağlamı, Akışlar ve X-Ray üzerinde tam kontrol',
+        axEyebrow: 'AX (Agent Experience) Test Motoru · v2.3',
+        axTitle: 'Otonom Tarayıcı Ajanları İçin 6 Somut Mühendislik Metriği',
+        axSubtitle: 'Tarayıcı ajanları (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) sayfanızı Erişilebilirlik Ağacı (AXTree) ve Ekran Koordinatları üzerinden okur. synthux işlemi engelleyen veya token maliyetini şişiren darboğazları uygulama tipine göre kalibre ederek ölçer.',
+        ax1Weight: 'Ağırlık: %22',
+        ax1Title: 'Semantik Topraklama ve İsim Tekilliği',
+        ax1Desc: 'İsimsiz <div onClick> yığınlarını, etiketsiz ikon butonlarını ve getByRole seçicilerini yanıltan mükerrer rol+isim çakışmalarını yakalar.',
+        ax2Weight: 'Ağırlık: %18',
+        ax2Title: 'AXTree Sinyal/Gürültü Oranı ve Token Maliyeti',
+        ax2Desc: 'AXTree snapshot token boyutunu, SNR oranını, aria-hidden eksik dekoratif SVG gürültüsünü ve ajan adım başı dolar maliyetini hesaplar.',
+        ax3Weight: 'Ağırlık: %20',
+        ax3Title: 'Koordinat Hit-Test ve Hayalet Katmanlar',
+        ax3Desc: 'Görünür kontrollerin merkez koordinatlarında hit-test çalıştırarak tıklamayı yutan şeffaf katmanları, sticky barları ve <24×24px hedefleri tespit eder.',
+        ax4Weight: 'Ağırlık: %16',
+        ax4Title: 'Hidrasyon ve Asenkron Durum Tuzakları',
+        ax4Desc: 'SSR hidrasyonu öncesi ölü tıklama pencerelerini, CLS koordinat kaymalarını ve aria-busy / progressbar eksik yükleme iskeletlerini yakalar.',
+        ax5Weight: 'Ağırlık: %14',
+        ax5Title: 'Deterministik Durum ve Hata Gözlemlenebilirliği',
+        ax5Desc: 'Açılır menü ve sekmelerde aria-expanded/aria-selected senkronunu, form etiketlerini, sentetik input tuzaklarını ve canlı hata bölgelerini denetler.',
+        ax6Weight: 'Ağırlık: %10',
+        ax6Title: 'Ajan Protokolleri (WebMCP & llms.txt)',
+        ax6Desc: 'W3C WebMCP (navigator.modelContext) araç kayıtlarını, /llms.txt keşfini ve Schema.org eylemlerini doğrular; bloke edici modal duvarlarını raporlar.',
         m2Val: 'Agent-Brain',
         m2Label: 'Ekstra API anahtarı olmadan IDE/ajan LLM beynini kullanın',
         m3Val: '127.0.0.1',
@@ -608,7 +721,7 @@
         sec1Subtitle: 'synthux-mcp, masaüstü MCP istemcilerini güvenli bir yerel WebSocket kanalı üzerinden Chrome eklentisinin MV3 Service Worker katmanına bağlar.',
         p1Num: '01 · Uçtan Uca Tarayıcı Kontrolü',
         p1Title: 'Sekme Açın, DOM Tarayın ve Canlı Isı Haritası Çizin',
-        p1Desc: 'Ajanlar open_and_audit_url, scan_page_ux_context, run_wcag_audit, toggle_heatmap ve capture_annotated_screenshot araçlarıyla oturum açılmış gerçek sekmeleri ve localhost ortamlarını denetler.',
+        p1Desc: 'Ajanlar synthux_open_url, synthux_scan_page, synthux_run_wcag_audit, synthux_visual_overlay ve synthux_manage_business_context araçlarıyla oturum açılmış gerçek sekmeleri ve localhost ortamlarını denetler.',
         p2Num: '02 · Çift Değerlendirme Modu',
         p2Title: 'Agent-Brain Modu, Apple Intelligence Köprüsü veya Eklenti AI Motoru',
         p2Desc: 'İster run_ux_audit ile eklentideki sağlayıcıyı (Ollama, synthux-mcp üzerinden macOS Apple Intelligence FoundationModels, Chrome AI veya BYOK) kullanın, ister prepare_external_audit + submit_external_audit ile değerlendirmeyi doğrudan bağlı olduğunuz ajana (Gemini 4 Argon, Claude, Cursor) yaptırın.',
@@ -631,7 +744,7 @@
         role2Check2: 'Hatalı seçicileri canlı sayfada vurgulayın ve numaralı ekran görüntüleri yakalayın',
         role3Badge: 'Sentetik AI Personası · Çoklu Persona Simülasyonu',
         role3Title: 'Otomatik Persona ve Çok Sayfalı Akış (Flow) Testi',
-        role3Desc: 'Ajanınıza manage_personas ile özel sektör personaları oluşturma ve start_flow_analysis ile çok sayfalı yolculuk analizi yapma talimatı verin.',
+        role3Desc: 'Ajanınıza synthux_manage_personas ile özel sektör personaları oluşturma ve synthux_manage_flows / synthux_run_flow_audit ile çok sayfalı yolculuk analizi yapma talimatı verin.',
         role3Check1: 'Kayıt → fiyatlandırma → ödeme akışlarını birden fazla URL üzerinde test edin',
         role3Check2: 'İlk Kez Gelen, Uzman Kullanıcı ve Erişilebilirlik profillerindeki sürtünmeleri ölçün',
         role4Badge: 'Güvenlik ve Gizlilik · Kurumsal Mimari',
@@ -650,7 +763,7 @@
         pageTitle: 'MCP-Server & Agentic UX-Audit für KI-Coding-Agenten — synthux',
         pageBreadcrumb: 'MCP-Server & KI-Coding-Agenten',
         heroBadge1: 'Model Context Protocol (MCP)',
-        heroBadge2: 'v2.1.0 · 14 Agenten-Tools',
+        heroBadge2: 'v2.3.0 · 17 Agenten-Tools + AX-Engine',
         pageH1: 'Autonomes Browser-UX- & Barrierefreiheits-Auditing für KI-Coding-Agenten',
         pageLead: 'Verbinden Sie Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex oder Windsurf über MCP direkt mit der synthux Chrome-Erweiterung. Ihr Agent öffnet die Seite, führt Branchen-Regelpakete und axe-core WCAG 2.2 AA-Prüfungen aus, rendert Live-Heatmaps und wendet Code-Fixes automatisch an.',
         visualCaptionLeft: 'Architektur: 127.0.0.1:17483 Loopback MCP-Bridge',
@@ -660,7 +773,7 @@
         pageTitle: '面向 AI 编程代理的 MCP 服务器与自主 UX 审计 — synthux',
         pageBreadcrumb: 'MCP 服务器与 AI 编程代理',
         heroBadge1: '模型上下文协议 (MCP)',
-        heroBadge2: 'v2.1.0 · 14 个代理工具',
+        heroBadge2: 'v2.3.0 · 17 个代理工具 + AX 引擎',
         pageH1: '面向 AI 编程代理的自主浏览器 UX 与无障碍审计',
         pageLead: '无需手动点击浏览器标签页，通过 MCP 将 Google Antigravity (Gemini 4 Argon)、Claude Code、Cursor、OpenAI Codex 或 Windsurf 直接连接到 synthux Chrome 扩展。您的代理可自动打开页面、运行行业规则包与 axe-core WCAG 2.2 AA 检测、渲染实时热力图并自动应用代码修复。',
         visualCaptionLeft: '架构：127.0.0.1:17483 本地环回 MCP 桥接',
@@ -670,7 +783,7 @@
         pageTitle: 'Serveur MCP & Audit UX Agentique pour Agents IA — synthux',
         pageBreadcrumb: 'Serveur MCP & Agents IA',
         heroBadge1: 'Model Context Protocol (MCP)',
-        heroBadge2: 'v2.1.0 · 14 Outils Agent',
+        heroBadge2: 'v2.3.0 · 17 Outils Agent + Moteur AX',
         pageH1: 'Audit UX & Accessibilité Autonome dans le Navigateur pour Agents IA',
         pageLead: 'Connectez Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex ou Windsurf directement à l\'extension Chrome synthux via MCP. Votre agent ouvre la page, exécute les packs de règles sectoriels et l\'audit WCAG 2.2 AA, affiche la carte thermique et applique les correctifs.',
         visualCaptionLeft: 'Architecture : Pont MCP Loopback 127.0.0.1:17483',
@@ -680,7 +793,7 @@
         pageTitle: 'Server MCP & Audit UX Agentico per Agenti IA — synthux',
         pageBreadcrumb: 'Server MCP & Agenti IA',
         heroBadge1: 'Model Context Protocol (MCP)',
-        heroBadge2: 'v2.1.0 · 14 Strumenti Agent',
+        heroBadge2: 'v2.3.0 · 17 Strumenti Agent + Motore AX',
         pageH1: 'Audit UX e Accessibilità Autonomo nel Browser per Agenti IA',
         pageLead: 'Collega Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex o Windsurf direttamente all\'estensione Chrome synthux tramite MCP. Il tuo agente apre la pagina, esegue i pacchetti di regole settoriali e i test WCAG 2.2 AA, mostra la mappa di calore e applica i fix di codice.',
         visualCaptionLeft: 'Architettura: Bridge MCP Loopback 127.0.0.1:17483',
@@ -688,7 +801,7 @@
       }
     };
   </script>
-  <script src="../i18n.js?v=2.1.3"></script>
-  <script src="../script.js?v=2.1.3"></script>
+  <script src="../i18n.js?v=2.3.0"></script>
+  <script src="../script.js?v=2.3.0"></script>
 </body>
 </html>

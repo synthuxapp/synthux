@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-20
+
+### Added
+- **AX (Agent Experience) 6-Metric Engineering Test Engine (`extension/core/ax-engine.js`, `extension/content/content-script.js`, `extension/background/service-worker.js`):**
+  - Deterministic evaluation of how autonomous AI browser agents (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use) perceive and interact with web pages across **AXTree** and **Spatial Coordinates**, calibrated per application archetype (`General`, `SaaS`, `E-Commerce`, `Fintech`):
+    1. **AX-1:** Semantic Grounding & Locator Uniqueness (`<div onClick>` traps, unnamed icon controls, duplicate role+name collisions).
+    2. **AX-2:** AXTree Signal-to-Noise Ratio (SNR) & Token Cost (`estimatedAxTokens`, decorative SVG noise, unvirtualized lists, and per-step USD cost estimates).
+    3. **AX-3:** Spatial Hit-Test Integrity & Ghost Layer Occlusion (`elementsFromPoint` click-interception detection, `<24×24px` VLM misclick targets, crowded controls).
+    4. **AX-4:** Hydration Readiness & Async State Traps (non-mutating `MAIN`-world React/Next.js/Vue listener probe, CLS drift, unmarked skeletons/spinners lacking `aria-busy` / `progressbar`).
+    5. **AX-5:** Deterministic Action Feedback & State Observability (`aria-expanded` / `aria-selected` / `aria-checked`, programmatic `<label for>`, synthetic input traps, live `alert`/`status` containers).
+    6. **AX-6:** Agentic Protocol Readiness & Friction (W3C **WebMCP `navigator.modelContext`**, `/llms.txt` discovery, `Schema.org` JSON-LD actions, modal walls, and opaque iframes).
+  - Implemented with **zero new Chrome manifest permissions** for 100% seamless Chrome Web Store MV3 compliance, plus optional direct loopback CDP client (`mcp/ax-cdp.js` — `Accessibility.getFullAXTree`) in Node.js.
+- **Live "Agent Vision (AX X-Ray)" Page Overlay (`extension/content/overlay-manager.js`):**
+  - Batched `requestAnimationFrame` visual overlay displaying green Set-of-Marks (`@e1`), purple AX Blind Spots, and red striped Ghost-Layer Occlusions with a floating filterable HUD.
+- **Instant AX (1s) Mode, Side Panel UI & Enhanced v2.3 Reporting (`src/sidepanel/`, `extension/core/analyzer.js`, `report-generator.js`, `pdf-export.js`, `business-context.js`):**
+  - Added **Instant AX** 1-second scan button in Scanner, **AX Score** KPI card, **Agent X-Ray** live switch, expandable 6-metric AX Audit card with collapsible **AXTree Agent Snapshot Preview**, AX deltas in **Before/After Compare**, AX fixes in **AI Fix Prompt**, and full AX scorecards in Markdown and Vector PDF exports.
+- **17-Tool MCP Server (`synthux-mcp@2.3.0`) & Agent-Ready Website (`website/`):**
+  - Added `synthux_run_ax_audit` and `synthux_visual_overlay` (`ax_xray` / `clear_ax_xray`) to `mcp/server.js` and `extension/core/mcp-bridge.js`, backed by a 21-scenario E2E & security test suite (`npm run test:mcp`).
+  - Upgraded `synthux.app` (`website/`) to an **A+ Agent-Ready Website** with 4 registered W3C **WebMCP (`navigator.modelContext`)** client tools, `<main>` landmarks, `.skip-link`, `<link rel="llms-txt">`, decorative SVG pruning, and 6-language v2.3 documentation.
+
+---
+
 ## [2.2.0] - 2026-11-20
 
 ### Added

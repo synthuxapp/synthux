@@ -23,6 +23,8 @@
   const HIGHLIGHT_ID = '__synthux-highlight__';
   const TOOLTIP_ID = '__synthux-tooltip__';
   const HEATMAP_ID = '__synthux-heatmap__';
+  const AX_XRAY_ID = '__synthux-ax-xray__';
+  const AX_XRAY_HUD_ID = '__synthux-ax-xray-hud__';
 
   // ─── Overlay Root ──────────────────────────────────────────────────────────
 
@@ -478,6 +480,244 @@
     delete window.__synthux_heatmap_index;
   }
 
+  // ─── Agent Vision (AX X-Ray) Overlay ───────────────────────────────────────
+
+  function showAxXray(xray = {}) {
+    clearAxXray();
+
+    const root = getRoot();
+    const container = document.createElement('div');
+    container.id = AX_XRAY_ID;
+    container.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2147483643;';
+    root.appendChild(container);
+
+    const scrollX = window.scrollX || window.pageXOffset;
+    const scrollY = window.scrollY || window.pageYOffset;
+
+    const somMarks = Array.isArray(xray.somMarks) ? xray.somMarks : [];
+    const blindSpots = Array.isArray(xray.blindSpots) ? xray.blindSpots : [];
+    const occludedTargets = Array.isArray(xray.occludedTargets) ? xray.occludedTargets : [];
+
+    const items = [
+      ...occludedTargets.map(t => ({
+        kind: 'occluded',
+        color: '#ef4444',
+        borderStyle: '2px solid #ef4444',
+        bg: 'repeating-linear-gradient(45deg, rgba(239,68,68,0.18), rgba(239,68,68,0.18) 6px, rgba(239,68,68,0.06) 6px, rgba(239,68,68,0.06) 12px)',
+        selector: t.selector,
+        badge: `OCCLUDED · ${t.role || 'target'}`,
+        detail: `Blocked by ${t.occludedBy || 'overlay'}`
+      })),
+      ...blindSpots.map(t => ({
+        kind: 'blind',
+        color: '#a855f7',
+        borderStyle: '2px dashed #a855f7',
+        bg: 'rgba(168,85,247,0.14)',
+        selector: t.selector,
+        badge: `BLIND <${t.tag || 'el'}>`,
+        detail: t.reason || 'Missing AX role/name'
+      })),
+      ...somMarks.map(t => ({
+        kind: 'grounded',
+        color: '#22c55e',
+        borderStyle: '1.5px solid rgba(34,197,94,0.85)',
+        bg: 'rgba(34,197,94,0.06)',
+        selector: t.selector,
+        badge: `${t.ref || '@e'} ${t.role || ''}${t.name ? ` "${t.name.slice(0, 18)}"` : ''}`,
+        detail: 'Grounded in AXTree + Hit-Test verified'
+      }))
+    ];
+
+    // Batch DOM writes via requestAnimationFrame to avoid blocking main thread
+    const BATCH_SIZE = 24;
+    let offset = 0;
+
+    function renderBatch() {
+      const currentContainer = document.getElementById(AX_XRAY_ID);
+      if (!currentContainer) return;
+
+      const slice = items.slice(offset, offset + BATCH_SIZE);
+      const frag = document.createDocumentFragment();
+
+      slice.forEach(item => {
+        let el = null;
+        try {
+          el = document.querySelector(item.selector);
+        } catch {
+          el = findElementByFuzzySelector(item.selector);
+        }
+        if (!el) return;
+
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+
+        const box = document.createElement('div');
+        box.dataset.axKind = item.kind;
+        box.title = item.detail;
+        box.style.cssText = `
+          position:absolute;
+          left:${Math.round(rect.left + scrollX - 2)}px;
+          top:${Math.round(rect.top + scrollY - 2)}px;
+          width:${Math.round(rect.width + 4)}px;
+          height:${Math.round(rect.height + 4)}px;
+          border:${item.borderStyle};
+          background:${item.bg};
+          border-radius:4px;
+          box-sizing:border-box;
+          pointer-events:none;
+        `;
+
+        const pill = document.createElement('span');
+        pill.style.cssText = `
+          position:absolute;
+          top:-17px;
+          left:-1px;
+          max-width:210px;
+          padding:1px 5px;
+          border-radius:3px;
+          background:${item.color};
+          color:#09090b;
+          font-family:'SF Mono',Monaco,Consolas,monospace;
+          font-size:9px;
+          font-weight:700;
+          line-height:14px;
+          white-space:nowrap;
+          overflow:hidden;
+          text-overflow:ellipsis;
+          box-shadow:0 1px 4px rgba(0,0,0,0.4);
+          pointer-events:none;
+        `;
+        if (item.kind === 'occluded' || item.kind === 'blind') {
+          pill.style.color = '#ffffff';
+        }
+        pill.textContent = item.badge;
+        box.appendChild(pill);
+        frag.appendChild(box);
+      });
+
+      currentContainer.appendChild(frag);
+      offset += BATCH_SIZE;
+      if (offset < items.length) {
+        requestAnimationFrame(renderBatch);
+      }
+    }
+
+    requestAnimationFrame(renderBatch);
+
+    // Floating Agent Vision HUD
+    const hud = document.createElement('div');
+    hud.id = AX_XRAY_HUD_ID;
+    hud.style.cssText = `
+      position:fixed;
+      top:16px;
+      right:16px;
+      width:286px;
+      background:rgba(17,17,19,0.96);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(59,130,246,0.35);
+      border-radius:12px;
+      padding:10px 12px;
+      z-index:2147483647;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      color:#ededf0;
+      pointer-events:auto;
+      user-select:none;
+      box-shadow:0 10px 32px rgba(0,0,0,0.55);
+    `;
+
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.style.cssText = 'display:flex;align-items:center;gap:6px;';
+
+    const titleText = document.createElement('span');
+    titleText.style.cssText = 'font-size:11px;font-weight:700;color:#ededf0;letter-spacing:0.2px;';
+    titleText.textContent = 'Agent Vision (AX X-Ray)';
+
+    const scorePill = document.createElement('span');
+    const scoreVal = typeof xray.score === 'number' ? xray.score : null;
+    scorePill.style.cssText = 'font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(59,130,246,0.18);color:#60a5fa;';
+    scorePill.textContent = scoreVal !== null
+      ? `AX ${scoreVal}${xray.grade ? ` (${xray.grade})` : ''}`
+      : 'Live';
+
+    titleWrap.appendChild(titleText);
+    titleWrap.appendChild(scorePill);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close Agent Vision X-Ray');
+    closeBtn.style.cssText = 'border:none;background:transparent;color:#8a8a96;cursor:pointer;font-size:13px;padding:2px 4px;line-height:1;';
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', () => clearAxXray());
+
+    head.appendChild(titleWrap);
+    head.appendChild(closeBtn);
+    hud.appendChild(head);
+
+    if (xray.estimatedAxTokens) {
+      const tokRow = document.createElement('div');
+      tokRow.style.cssText = 'font-size:10px;color:#a1a1aa;margin-bottom:8px;';
+      tokRow.textContent = `AXTree Footprint: ~${Number(xray.estimatedAxTokens).toLocaleString()} tokens/step`;
+      hud.appendChild(tokRow);
+    }
+
+    const filterRow = document.createElement('div');
+    filterRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;';
+
+    const filters = [
+      { id: 'all', label: `All (${items.length})`, dot: '#60a5fa' },
+      { id: 'grounded', label: `SoM (${somMarks.length})`, dot: '#22c55e' },
+      { id: 'blind', label: `Blind (${blindSpots.length})`, dot: '#a855f7' },
+      { id: 'occluded', label: `Occluded (${occludedTargets.length})`, dot: '#ef4444' }
+    ];
+
+    filters.forEach(f => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.filterId = f.id;
+      btn.style.cssText = `
+        display:inline-flex;align-items:center;gap:4px;padding:3px 7px;
+        border-radius:10px;border:1px solid ${f.id === 'all' ? '#3b82f6' : 'rgba(255,255,255,0.1)'};
+        background:${f.id === 'all' ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.03)'};
+        color:#ededf0;font-size:10px;font-weight:600;cursor:pointer;
+      `;
+      const dot = document.createElement('span');
+      dot.style.cssText = `width:6px;height:6px;border-radius:50%;background:${f.dot};`;
+      const lbl = document.createElement('span');
+      lbl.textContent = f.label;
+      btn.appendChild(dot);
+      btn.appendChild(lbl);
+
+      btn.addEventListener('click', () => {
+        filterRow.querySelectorAll('button').forEach(b => {
+          const active = b.dataset.filterId === f.id;
+          b.style.borderColor = active ? '#3b82f6' : 'rgba(255,255,255,0.1)';
+          b.style.background = active ? 'rgba(59,130,246,0.15)' : 'rgba(255,255,255,0.03)';
+        });
+        const xr = document.getElementById(AX_XRAY_ID);
+        if (xr) {
+          xr.querySelectorAll('[data-ax-kind]').forEach(box => {
+            box.style.display = (f.id === 'all' || box.dataset.axKind === f.id) ? 'block' : 'none';
+          });
+        }
+      });
+
+      filterRow.appendChild(btn);
+    });
+
+    hud.appendChild(filterRow);
+    document.body.appendChild(hud);
+  }
+
+  function clearAxXray() {
+    [AX_XRAY_ID, AX_XRAY_HUD_ID].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+  }
+
   // ─── Element Rects ─────────────────────────────────────────────────────────
 
   function getElementRects(selectors) {
@@ -511,6 +751,7 @@
   function clearAll() {
     clearHighlight();
     clearHeatmap();
+    clearAxXray();
     const root = document.getElementById(OVERLAY_ID);
     if (root) root.remove();
   }
@@ -598,6 +839,16 @@
 
       case 'CLEAR_HEATMAP':
         clearHeatmap();
+        sendResponse({ success: true });
+        break;
+
+      case 'SHOW_AX_XRAY':
+        showAxXray(message.xray || message);
+        sendResponse({ success: true });
+        break;
+
+      case 'CLEAR_AX_XRAY':
+        clearAxXray();
         sendResponse({ success: true });
         break;
 

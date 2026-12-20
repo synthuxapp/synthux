@@ -65,20 +65,21 @@ Or via **Streamable HTTP**:
 
 ---
 
-## Available MCP Tools (16 Tools)
+## Available MCP Tools (17 Tools)
 
 | Tool | Description |
 | :--- | :--- |
 | `synthux_status` | Check MCP bridge, Chrome extension connection, active tab, Rule Packs, Personas, and AI status |
 | `synthux_open_url` | Open or navigate a Chrome tab to a target URL and wait for load completion |
 | `synthux_list_tabs` | List open web tabs in Chrome |
-| `synthux_scan_page` | Extract DOM structure, headings, landmarks, forms, navigation, CTAs, contrast, and performance |
+| `synthux_scan_page` | Extract DOM structure, headings, landmarks, forms, navigation, CTAs, contrast, AX telemetry, and performance |
 | `synthux_run_wcag_audit` | Run deterministic DOM accessibility checks + live `axe-core` WCAG 2.2 AA audit |
+| `synthux_run_ax_audit` | Run the 6-metric **AX (Agent Experience) Test Engine** (Semantic Grounding, AXTree Token/SNR Cost, Spatial Hit-Test & Ghost Layers, Hydration/Async Traps, Deterministic State Feedback, WebMCP/`llms.txt`) via Extension Bridge, Direct CDP (`cdpUrl`), or standalone engine |
 | `synthux_run_ux_audit` | Run full autonomous UX audit via Local Ollama, Apple Intelligence, Chrome AI, or BYOK Cloud API |
-| `synthux_prepare_external_audit` | Prepare DOM + WCAG + Screenshot + Sectoral Rule Pack + Business Context prompts for external MCP Agent evaluation |
-| `synthux_submit_external_audit` | Submit external MCP Agent evaluations to render live Heatmap, Annotated Screenshot, and v2.2 Report |
+| `synthux_prepare_external_audit` | Prepare DOM + WCAG + AX + Screenshot + Sectoral Rule Pack + Business Context prompts for external MCP Agent evaluation |
+| `synthux_submit_external_audit` | Submit external MCP Agent evaluations to render live Heatmap, Annotated Screenshot, and v2.3 Report |
 | `synthux_run_flow_audit` | Run multi-page Flow Builder user journey evaluation across 2+ URLs |
-| `synthux_visual_overlay` | Trigger live `highlight`, `heatmap`, `clear_all`, `annotated_screenshot`, or `full_screenshot` |
+| `synthux_visual_overlay` | Trigger live `highlight`, `heatmap`, `ax_xray` (Agent Vision Set-of-Marks & Ghost Layers), `clear_all`, `annotated_screenshot`, or `full_screenshot` |
 | `synthux_manage_rule_packs` | List, inspect, import/validate custom JSON rule packs, or delete custom rule packs |
 | `synthux_manage_personas` | List, create custom synthetic user personas, or delete custom personas |
 | `synthux_manage_business_context` | Manage Company/Product Goal Context, Must-Haves, Metrics, Custom Departments, and generate user discovery questions |

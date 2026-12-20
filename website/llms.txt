@@ -1,54 +1,51 @@
 # synthux
 
-> AI-powered UX & WCAG 2.2 AA audit in your browser and via Model Context Protocol (MCP). Open source.
+> AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser and via Model Context Protocol (MCP). Open source (`v2.3.0`).
 
 ## What is synthux?
 
-synthux is an open-source Chrome extension and Model Context Protocol (MCP) server (`synthux-mcp`, v2.1.1) that evaluates web pages and multi-page user journeys using synthetic user personas, Sectoral UX Rule Packs (Nielsen's 10, E-Commerce, SaaS, Fintech, plus custom JSON plugins), WCAG 2.2 AA audit (axe-core), and multimodal vision analysis — powered by:
+synthux is an open-source Chrome extension (`v2.3.0`) and Model Context Protocol (MCP) server (`synthux-mcp@2.3.0`, 17 tools) that evaluates web pages and multi-page user journeys for both **human users (UX & WCAG 2.2 AA)** and **autonomous AI browser agents (AX — Agent Experience)**.
 
-1. **Local & Built-in On-Device AI (Free, 100% Private):**
-   - **Ollama**: `gemma4`, `gemma4:e4b`, `qwen3.8`, `qwen3.5`, `llama4:scout`, `deepseek-r1`
-   - ** Apple Intelligence (macOS 26/27 `FoundationModels.framework`)**: Native Apple Silicon Neural Engine execution via `SystemLanguageModel.default` (`apple-on-device`, `apple-content-tagging`) and `PrivateCloudComputeLanguageModel` (`apple-pcc`) bridged locally via `synthux-mcp`
-   - **🌐 Chrome Built-in AI (`window.LanguageModel`)**: Direct in-browser Gemini Nano Prompt API execution with zero external server or API key
-2. **Cloud API (BYOK — Bring Your Own Key):**
-   - **Google Gemini** (`gemini-2.5-flash`, `gemini-2.5-pro`)
-   - **OpenAI** (`gpt-4.1`, `gpt-4.1-mini`, `o4-mini`)
-   - **Anthropic Claude** (`claude-sonnet-4-6`, `claude-haiku-4-5`)
-3. **Desktop AI Coding Agents via MCP (`synthux-mcp`):**
-   - **Google Antigravity (Gemini 4 Argon)**, **Claude Desktop & Claude Code**, **Cursor**, **OpenAI Codex**, **Windsurf**, and local LLM MCP hosts via `npx -y synthux-mcp` (Stdio) or `http://127.0.0.1:17483/mcp` (Streamable HTTP)
+It combines:
+- **6-Metric AX (Agent Experience) Test Engine & Agent Vision X-Ray**: Deterministic engineering diagnostics for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use agents across the Accessibility Tree (`AXTree`) and Spatial Coordinates (`Hit-Testing`).
+- **Business, Goal & Custom Department Alignment**: Optional company/product context auditing against primary conversion goals, non-negotiable Must-Haves (`PASS / PARTIAL / MISSING`), marketing metrics, and 5 built-in + custom department lenses.
+- **Sectoral UX Rule Packs & Synthetic Personas**: Nielsen's 10, E-Commerce, SaaS, Fintech, custom `.json` rule packs, 3 built-in personas + 5 custom personas, and multi-page **Flow Builder 2.0**.
+- **Flexible AI Execution**:
+  1. **Local & On-Device AI (Free, 100% Private)**: Ollama (`gemma4`, `gemma4:e4b`, `qwen3.8`, `llama4:scout`, `deepseek-r1`), macOS 26/27 **Apple Intelligence (`FoundationModels.framework`)**, and **Chrome Built-in AI (`window.LanguageModel` / Gemini Nano)**.
+  2. **Cloud BYOK**: Google Gemini 2.5, OpenAI GPT-4.1 / o4-mini, Anthropic Claude Sonnet 4.6 / Haiku 4.5.
+  3. **Desktop AI Coding Agents via MCP (`npx -y synthux-mcp`)**: Google Antigravity, Claude Code / Desktop, Cursor, OpenAI Codex, Windsurf over Stdio or Streamable HTTP (`http://127.0.0.1:17483/mcp`).
 
-All local analysis, Apple Intelligence FoundationModels inference, Chrome Built-in AI, and the MCP Agent Bridge (`127.0.0.1:17483`) run entirely on the user's machine. Cloud analysis connects directly to the provider using the user's API key (BYOK) with zero middleman.
+## AX (Agent Experience) Test Engine — 6 Engineering Metrics (`v2.3.0`)
 
-## Key Features
+Calibrated per application archetype (`nielsen-10` General, `saas`, `ecommerce`, `fintech`):
+- **AX-1: Semantic Grounding & Locator Uniqueness (22%)** — Detects clickable `<div onClick>` traps lacking interactive ARIA roles/keyboard focus, empty accessible names on icon controls, and duplicate `role + name` locator collisions.
+- **AX-2: AXTree Signal-to-Noise Ratio (SNR) & Token Cost (18%)** — Measures serialized AXTree token footprint per agent step, meaningful-to-total AX node SNR, unhidden decorative `<svg>` noise, unvirtualized lists, and estimated USD cost per step across Computer Use models.
+- **AX-3: Spatial Hit-Test Integrity & Ghost Layer Occlusion (20%)** — Runs center-coordinate `elementsFromPoint` / CDP hit-testing on viewport targets to detect click interception by transparent overlays, sticky headers, `<24x24px` VLM misclick targets, and crowded controls.
+- **AX-4: Hydration Readiness & Async State Traps (16%)** — Detects SSR hydration dead-click windows, Cumulative Layout Shift (CLS) coordinate drift, and visual skeletons/spinners missing `aria-busy="true"` or `role="progressbar"`.
+- **AX-5: Deterministic Action Feedback & State Observability (14%)** — Audits disclosures/tabs/switches for `aria-expanded` / `aria-selected` / `aria-checked`, programmatic form `<label for>` bindings, synthetic input traps, and live `role="alert"` / `role="status"` feedback containers.
+- **AX-6: Agentic Protocol Readiness & Friction (10%)** — Checks native W3C **WebMCP (`navigator.modelContext`)** tool registrations, `/llms.txt` availability, and `Schema.org` JSON-LD actions while flagging blocking modal walls and opaque cross-origin iframes.
 
-- **MCP Server & AI Agent Bridge (`synthux-mcp`)**: 14 MCP tools over Stdio and Streamable HTTP (`http://127.0.0.1:17483/mcp`) + local WebSocket bridge (`ws://127.0.0.1:17483/ws`) to the Chrome extension. Supports both Extension AI Engine mode and Agent-Brain mode (`synthux_prepare_external_audit` + `synthux_submit_external_audit`) where the host AI agent evaluates the page in a single pass (~15–45 seconds) with zero extra API keys
-- **Apple Intelligence (`FoundationModels.framework`) & Chrome Built-in AI (`window.LanguageModel`)**: Native macOS 26/27 Swift bridge (`mcp/apple-fm-bridge.swift`) for Apple Silicon on-device LLM inference (`AFM 3 Core` & Private Cloud Compute) + Chrome 138+ Gemini Nano Prompt API support
-- **2026 Local AI (Ollama) & Cloud BYOK**: Local via Ollama (`gemma4`, `gemma4:e4b`, `qwen3.8`, `qwen3.5`, `llama4:scout`, `deepseek-r1`) or Cloud via Gemini 2.5, OpenAI GPT-4.1 / o4-mini, and Claude Sonnet 4.6 / Haiku 4.5
-- **Sectoral Rule Packs & Plugin Ecosystem**: Built-in rule packs for General UX (Nielsen's 10), E-Commerce & Conversion, SaaS & Dashboards, and Fintech & Banking — plus custom `.json` rule pack plugin import
-- **Synthetic User Profiles**: 3 built-in profiles (First-Time Visitor, Power User, Accessibility User) + up to 5 custom user personas
-- **Automated Accessibility Audit**: WCAG 2.2 AA compliance checks powered by axe-core + deterministic DOM checks
-- **Enhanced PDF & Markdown Reporting (v2.0)**: Executive KPI scorecard, annotated viewport screenshot issue map, 2×2 Impact × Effort priority matrix, visual score bars, and collapsible before/after code fixes
-- **Interactive Page Overlays & Flow Builder**: Live issue heatmap, hover-to-highlight element borders, and multi-page visual Flow Builder canvas
-- **100% Private**: No telemetry, no analytics, no data collection in the extension
+## Native WebMCP Client Tools on `https://synthux.app`
+
+Autonomous browser agents visiting `https://synthux.app` can directly invoke registered client-side WebMCP tools via `navigator.modelContext`:
+- `get_synthux_install_config({ client })`: Returns ready-to-use `npx`, `claude-code`, `mcp-json`, `http`, or `chrome-web-store` config.
+- `list_ax_engineering_metrics()`: Returns structured metadata and weights for AX-1 through AX-6.
+- `recommend_rule_pack({ domain })`: Maps a product domain (`saas`, `ecommerce`, `fintech`, `general`) to its rule pack, AX calibration archetype, and solution guide URL.
+- `set_page_preferences({ language, theme })`: Switches language (`en`, `tr`, `de`, `zh`, `fr`, `it`) or theme (`system`, `light`, `dark`) deterministically.
+
+## 17 MCP Tools (`synthux-mcp@2.3.0`)
+
+`synthux_status`, `synthux_open_url`, `synthux_list_tabs`, `synthux_scan_page`, `synthux_run_wcag_audit`, `synthux_run_ax_audit` (Extension Bridge, Direct CDP `cdpUrl`, or standalone engine), `synthux_run_ux_audit`, `synthux_prepare_external_audit`, `synthux_submit_external_audit`, `synthux_run_flow_audit`, `synthux_visual_overlay` (`highlight`, `heatmap`, `ax_xray`, `annotated_screenshot`), `synthux_manage_rule_packs`, `synthux_manage_personas`, `synthux_manage_business_context`, `synthux_manage_flows`, `synthux_configure_ai`, `synthux_get_reports`.
 
 ## Solutions & Target Audiences
 
-- **Defense, Military & Banking Intranets (Air-Gapped UX)**: https://synthux.app/solutions/defense-air-gapped-ux — 100% offline, on-device UX and cognitive-load auditing via local Ollama, macOS 26/27 Apple Intelligence (`FoundationModels`), or Chrome Built-in AI (`Gemini Nano`) for classified C4ISR systems, defense software, and core banking intranets.
-- **Fintech, Digital Banking & Payments UX**: https://synthux.app/solutions/fintech-banking-ux — Built-in `fintech.json` rule pack for fee/FX transparency, irreversible transaction guardrails, IBAN masking, and session security.
-- **E-Commerce & Checkout Conversion UX**: https://synthux.app/solutions/ecommerce-ux-audit — Built-in `ecommerce.json` rule pack for cart abandonment, guest checkout friction, shipping transparency, and PDP conversion.
-- **SaaS, B2B Dashboards & Enterprise Web Apps**: https://synthux.app/solutions/saas-dashboard-ux — Built-in `saas.json` rule pack for empty-state onboarding, high-density data tables, bulk actions, keyboard shortcuts, and RBAC guardrails.
-- **WCAG 2.2 AA Accessibility & Compliance**: https://synthux.app/solutions/accessibility-wcag-audit — Dual-engine axe-core deterministic DOM rules + AI Accessibility User persona simulation for EAA, Section 508, and EN 301 549.
-- **Multi-Page User Flows & Synthetic Personas**: https://synthux.app/solutions/user-flow-personas — Visual Flow Builder canvas + 3 built-in personas (First-Time Visitor, Power User, Accessibility User) and up to 5 custom user personas.
-- **MCP Server & AI Coding Agents (`synthux-mcp`)**: https://synthux.app/solutions/mcp-agentic-ux-audit — Autonomous browser UX and WCAG 2.2 AA auditing for Google Antigravity (Gemini 4 Argon), Claude Code, Cursor, OpenAI Codex, and Windsurf via Model Context Protocol.
-
-## Technical Stack
-
-- Chrome Extension (Manifest V3) + Lit Web Components
-- Node.js MCP Server (`synthux-mcp`) + Native Swift `FoundationModels.framework` Bridge (`mcp/apple-fm-bridge.swift`)
-- jsPDF (Vector PDF Export) & axe-core (WCAG 2.2 AA)
-- Ollama local AI runtime, Apple Intelligence (`SystemLanguageModel`), Chrome Built-in AI (`window.LanguageModel`), & Cloud BYOK adapters
-- esbuild bundler
-- MIT License
+- **MCP Server, AX Engine & AI Coding Agents**: https://synthux.app/solutions/mcp-agentic-ux-audit
+- **Defense, Military & Banking Intranets (Air-Gapped UX)**: https://synthux.app/solutions/defense-air-gapped-ux
+- **Fintech, Digital Banking & Payments UX**: https://synthux.app/solutions/fintech-banking-ux
+- **E-Commerce & Checkout Conversion UX**: https://synthux.app/solutions/ecommerce-ux-audit
+- **SaaS, B2B Dashboards & Enterprise Web Apps**: https://synthux.app/solutions/saas-dashboard-ux
+- **WCAG 2.2 AA Accessibility & Compliance**: https://synthux.app/solutions/accessibility-wcag-audit
+- **Multi-Page User Flows & Synthetic Personas**: https://synthux.app/solutions/user-flow-personas
 
 ## Links
 

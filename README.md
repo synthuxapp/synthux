@@ -29,8 +29,9 @@ Run locally for free with **Ollama**, ** Apple Intelligence** (macOS 26/27 bu
 
 ## Features
 
+- **AX (Agent Experience) 6-Metric Test Engine & Agent Vision X-Ray (`v2.3.0`)** — Deterministic 1-second engineering audit for autonomous AI browser agents (Claude Computer Use, OpenAI Operator, Playwright MCP, Browser-Use). Measures **AX-1** Semantic Grounding (`<div onClick>` traps & duplicate names), **AX-2** AXTree SNR & Token Cost/Step, **AX-3** Spatial Hit-Test & Ghost Layer Occlusion, **AX-4** Hydration & Async State Traps, **AX-5** Deterministic State/Form Feedback, and **AX-6** Agentic Protocols (W3C WebMCP `navigator.modelContext` & `/llms.txt`), plus a live **Agent Vision X-Ray** overlay on any webpage
 - **Business, Goal & Department Context (`v2.2.0`)** — Opt-in product context layer to evaluate pages and multi-page flows against your company identity, primary conversion goals, non-negotiable must-haves (`PASS / PARTIAL / MISSING` verification table), marketing/usage metrics, and custom department lenses (5 built-in departments + user-defined custom departments)
-- **MCP Server & AI Agent Bridge (`synthux-mcp v2.2.0`)** — Let Google Antigravity (Gemini 4 Argon), Claude Desktop/Code, Cursor, OpenAI Codex, or Windsurf control 100% of synthux via Model Context Protocol (16 tools, Stdio + Streamable HTTP, Agent-Brain mode, live Flow canvas sync, discovery questions, and report comparison)
+- **MCP Server & AI Agent Bridge (`synthux-mcp v2.3.0`)** — Let Google Antigravity (Gemini 4 Argon), Claude Desktop/Code, Cursor, OpenAI Codex, or Windsurf control 100% of synthux via Model Context Protocol (17 tools including `synthux_run_ax_audit` & `ax_xray`, Stdio + Streamable HTTP, optional direct CDP `Accessibility.getFullAXTree`, Agent-Brain mode, live Flow canvas sync, and report comparison)
 - **Multi-Provider AI** — **Ollama** (local: Gemma 4, Qwen 3.8, Llama 4, DeepSeek R1), **Apple Intelligence** (macOS 26/27 built-in `FoundationModels` / Private Cloud Compute), **Chrome Built-in AI** (Gemini Nano Prompt API), **Google Gemini**, **OpenAI**, **Anthropic Claude**
 - **Sectoral Rule Packs & Plugin Ecosystem** — Built-in packs for General UX (Nielsen's 10), E-Commerce & Conversion, SaaS & Dashboards, and Fintech & Banking — plus custom `.json` rule pack plugin import
 - **Flow Builder 2.0** — Visual canvas for multi-page user journey analysis. Auto-import open browser tabs, define step goals and drop-off metrics, inspect transitions, auto-layout nodes, and export/import Flow JSON
@@ -154,20 +155,21 @@ Or connect via **Streamable HTTP** (`http://127.0.0.1:17483/mcp`) after starting
 - **Agent-Brain Mode (Zero Extra API Keys Needed):** Your host agent calls `prepare_external_audit` to capture the live DOM, `axe-core` WCAG 2.2 AA results, full-page screenshot, and Sectoral Rule Pack prompt, evaluates the UX with its own model brain (e.g., Gemini 4 Argon, Claude, GPT), and calls `submit_external_audit` to generate the full v2.0 Markdown/JSON report and sync it directly to the Chrome Side Panel UI.
 - **Extension AI Engine Mode:** Your agent calls `run_ux_audit` or `open_and_audit_url` to trigger the extension's configured provider (Local Ollama or Cloud BYOK).
 
-### 3. Available MCP Tools (16 Tools)
+### 3. Available MCP Tools (17 Tools)
 
 | Tool | Description |
 |:--|:--|
 | `synthux_status` | Live WebSocket bridge status, active AI provider, rule packs, personas, and security boundary |
 | `synthux_open_url` | Open or navigate a Chrome tab to a target URL and wait for load completion |
 | `synthux_list_tabs` | List open audit-eligible Chrome tabs (`http://` & `https://`) |
-| `synthux_scan_page` | Extract DOM structure, headings, landmarks, forms, contrast, navigation, and performance |
+| `synthux_scan_page` | Extract DOM structure, headings, landmarks, forms, contrast, AX telemetry, navigation, and performance |
 | `synthux_run_wcag_audit` | Run deterministic DOM accessibility checks + live `axe-core` WCAG 2.2 AA compliance audit |
-| `synthux_run_ux_audit` | Execute full UX audit (`quick`, `deep`, `custom`, `wcag-only`) with Rule Packs & Synthetic Personas |
-| `synthux_prepare_external_audit` | Capture DOM + WCAG + Screenshot + Rule Pack + Business Context prompts for host Agent-Brain evaluation |
-| `synthux_submit_external_audit` | Compile Agent-Brain findings into a v2.2 report, render live Heatmap, and sync to the Chrome Side Panel |
+| `synthux_run_ax_audit` | Run the 6-metric **AX (Agent Experience) Test Engine** (Semantic Grounding, AXTree Token Cost, Hit-Test Ghost Layers, Hydration Traps, State Feedback, WebMCP/`llms.txt`) via Extension Bridge, Direct CDP (`cdpUrl`), or standalone mode |
+| `synthux_run_ux_audit` | Execute full UX audit (`quick`, `deep`, `custom`, `wcag-only`, `ax-only`) with Rule Packs & Synthetic Personas |
+| `synthux_prepare_external_audit` | Capture DOM + WCAG + AX + Screenshot + Rule Pack + Business Context prompts for host Agent-Brain evaluation |
+| `synthux_submit_external_audit` | Compile Agent-Brain findings into a v2.3 report, render live Heatmap, and sync to the Chrome Side Panel |
 | `synthux_run_flow_audit` | Run multi-page User Journey (Flow Builder) analysis across 2+ URLs |
-| `synthux_visual_overlay` | Trigger live `highlight`, `heatmap`, `clear_all`, `annotated_screenshot`, or `full_screenshot` |
+| `synthux_visual_overlay` | Trigger live `highlight`, `heatmap`, `ax_xray` (Agent Vision Set-of-Marks & Ghost Layers), `clear_all`, `annotated_screenshot`, or `full_screenshot` |
 | `synthux_manage_rule_packs` | List, inspect, import/validate custom `.json` Sectoral Rule Packs, or delete custom rule packs |
 | `synthux_manage_personas` | List, create custom synthetic user personas, or delete custom personas |
 | `synthux_manage_business_context` | Manage Company/Product Goal Context, Must-Haves, Metrics, Custom Departments, and generate user discovery questions |
@@ -230,7 +232,7 @@ AI Provider:
 ```
 synthuxapp/
 ├── extension/                  # Chrome Extension (load this in Chrome)
-│   ├── manifest.json           # Manifest V3 (v2.2.0)
+│   ├── manifest.json           # Manifest V3 (v2.3.0)
 │   ├── background/             # Service Worker + MCP Bridge integration
 │   ├── content/                # Page scanning content script
 │   ├── sidepanel/              # Side Panel UI (HTML + CSS + bundled JS)

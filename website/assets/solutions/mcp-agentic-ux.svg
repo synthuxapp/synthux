@@ -3,18 +3,18 @@
 
   <!-- Top Header -->
   <rect x="20" y="20" width="480" height="58" rx="12" fill="#121216" stroke="#27272A" stroke-width="1.5"/>
-  <text x="38" y="44" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">NPX -Y SYNTHUX-MCP · 14 AGENT TOOLS</text>
-  <text x="38" y="64" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="17" font-weight="800">Model Context Protocol Bridge</text>
+  <text x="38" y="44" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">NPX -Y SYNTHUX-MCP · 17 AGENT TOOLS + AX ENGINE</text>
+  <text x="38" y="64" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="17" font-weight="800">MCP &amp; Agent Experience (AX) Bridge</text>
   <rect x="362" y="31" width="122" height="34" rx="8" fill="#052E16" stroke="#22C55E" stroke-opacity="0.5"/>
   <text x="423" y="53" text-anchor="middle" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700">127.0.0.1:17483</text>
 
   <!-- Left Node: AI Coding Agent -->
   <rect x="20" y="94" width="210" height="122" rx="12" fill="#121216" stroke="#3B82F6" stroke-opacity="0.55" stroke-width="1.5"/>
-  <text x="36" y="120" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">HOST AI AGENT</text>
+  <text x="36" y="120" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">BROWSER &amp; CODE AGENTS</text>
   <text x="36" y="144" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="16" font-weight="800">Antigravity · Claude</text>
-  <text x="36" y="166" fill="#A1A1AA" font-family="Inter, -apple-system, sans-serif" font-size="13.5" font-weight="600">Cursor · OpenAI Codex</text>
+  <text x="36" y="166" fill="#A1A1AA" font-family="Inter, -apple-system, sans-serif" font-size="13.5" font-weight="600">Cursor · Operator · CUA</text>
   <rect x="36" y="178" width="178" height="24" rx="6" fill="#172554"/>
-  <text x="125" y="194" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">Single-Pass Brain</text>
+  <text x="125" y="194" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">AXTree + Hit-Test</text>
 
   <!-- Center MCP Connector -->
   <line x1="230" y1="155" x2="290" y2="155" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="4 4"/>
@@ -24,13 +24,13 @@
   <!-- Right Node: synthux Chrome Extension -->
   <rect x="290" y="94" width="210" height="122" rx="12" fill="#121216" stroke="#22C55E" stroke-opacity="0.55" stroke-width="1.5"/>
   <text x="306" y="120" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">CHROME EXTENSION</text>
-  <text x="306" y="144" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="16" font-weight="800">synthux v2.1 Bridge</text>
-  <text x="306" y="166" fill="#A1A1AA" font-family="Inter, -apple-system, sans-serif" font-size="13.5" font-weight="600">DOM · WCAG · Vision</text>
+  <text x="306" y="144" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="16" font-weight="800">synthux v2.3 Engine</text>
+  <text x="306" y="166" fill="#A1A1AA" font-family="Inter, -apple-system, sans-serif" font-size="13.5" font-weight="600">AX 6-Metrics · WCAG</text>
   <rect x="306" y="178" width="178" height="24" rx="6" fill="#052E16"/>
-  <text x="395" y="194" text-anchor="middle" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">Live Heatmap &amp; PDF</text>
+  <text x="395" y="194" text-anchor="middle" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">Agent X-Ray &amp; Heatmap</text>
 
   <!-- Bottom Tool Strip -->
   <rect x="20" y="232" width="480" height="68" rx="12" fill="#121216" stroke="#27272A" stroke-width="1.5"/>
-  <text x="36" y="256" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="700">Zero Extra API Key Required (Agent-Brain Mode)</text>
-  <text x="36" y="280" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="600">prepare_external_audit → submit_external_audit (~30s)</text>
+  <text x="36" y="256" fill="#FAFAFA" font-family="Inter, -apple-system, sans-serif" font-size="14" font-weight="700">1-Second Deterministic AX Audit &amp; Agent-Brain UX Loop</text>
+  <text x="36" y="280" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="600">synthux_run_ax_audit → synthux_visual_overlay (ax_xray)</text>
 </svg>

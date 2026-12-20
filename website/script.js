@@ -7,6 +7,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // Apply saved theme
   applyTheme(getSavedTheme());
 
+  // AX Hygiene: Ensure all purely decorative inline SVGs are pruned from the Accessibility Tree
+  document.querySelectorAll('svg').forEach(svg => {
+    const isSemanticImg = svg.getAttribute('role') === 'img' || svg.hasAttribute('aria-label') || Boolean(svg.querySelector('title'));
+    const isProviderLogo = Boolean(svg.closest('a.provider-logo'));
+    if (!isSemanticImg && !isProviderLogo && !svg.hasAttribute('aria-hidden')) {
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+    }
+  });
+
+  // Register W3C WebMCP (navigator.modelContext) client-side tools so autonomous browser agents
+  // can discover capabilities and execute deterministic actions without fragile UI scraping
+  registerSynthuxWebMcpTools();
+
   // Scroll fade-in observer
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -169,6 +183,176 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       .catch(() => {});
   }
+
+  // Accessible MCP Quick-Start Tabs (selection follows focus + hidden="until-found" beforematch sync)
+  document.querySelectorAll('[data-mcp-tabs]').forEach(widget => {
+    const tabs = Array.from(widget.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(widget.querySelectorAll('[role="tabpanel"]'));
+    if (!tabs.length || tabs.length !== panels.length) return;
+
+    const selectTab = (nextTab, moveFocus = false) => {
+      tabs.forEach((tab, idx) => {
+        const isSelected = tab === nextTab;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        tab.tabIndex = isSelected ? 0 : -1;
+        tab.toggleAttribute('focusgroupstart', isSelected);
+        const panel = panels[idx];
+        if (isSelected) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
+      });
+      if (moveFocus) {
+        nextTab.focus();
+      }
+      nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        let targetIdx = null;
+        if (e.key === 'ArrowRight') targetIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = tabs.length - 1;
+        if (targetIdx !== null) {
+          e.preventDefault();
+          selectTab(tabs[targetIdx], true);
+        }
+      });
+      panels[idx].addEventListener('beforematch', () => selectTab(tab, false));
+    });
+  });
+
+  // Declarative Copy-to-Clipboard (Invoker Commands `command="--copy"` + click fallback + live region status)
+  const copyTimers = new WeakMap();
+  let lastCopyAnnouncement = '';
+
+  function legacyClipboardCopy(text) {
+    const prevFocus = document.activeElement;
+    const field = Object.assign(document.createElement('textarea'), { value: text });
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0;pointer-events:none';
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        prevFocus.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function getLocalizedCopyText(key, fallback) {
+    const lang = typeof getLanguage === 'function' ? getLanguage() : 'en';
+    const dict = (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
+    return dict[key] || fallback;
+  }
+
+  function reportCopyResult(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+
+    const labelEl = button.querySelector('.mcp-copy-label');
+    let msg = ok
+      ? getLocalizedCopyText('mcpCopiedStatus', 'Copied')
+      : getLocalizedCopyText('mcpCopyFailedStatus', 'Copy failed');
+
+    if (msg === lastCopyAnnouncement) msg += '\u00A0';
+    lastCopyAnnouncement = msg;
+
+    if (tip && tip.getAttribute('role') === 'status') {
+      tip.textContent = '';
+    }
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    if (labelEl) {
+      labelEl.textContent = ok
+        ? getLocalizedCopyText('mcpCopiedStatus', 'Copied')
+        : getLocalizedCopyText('mcpCopyFailedStatus', 'Copy failed');
+    }
+    if (tip && tip.getAttribute('role') === 'status') {
+      requestAnimationFrame(() => {
+        tip.textContent = msg;
+      });
+    }
+
+    copyTimers.set(
+      button,
+      setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        if (labelEl) {
+          labelEl.textContent = getLocalizedCopyText('mcpCopyBtn', 'Copy');
+        }
+        if (tip && tip.getAttribute('role') === 'status') {
+          tip.textContent = '';
+        }
+      }, 2000)
+    );
+  }
+
+  async function executeCopy(button, target) {
+    if (!button || !target) return;
+    let text = '';
+    if (target.dataset.copyJson === 'synthux-mcp') {
+      text = JSON.stringify(
+        {
+          mcpServers: {
+            synthux: {
+              command: 'npx',
+              args: ['-y', 'synthux-mcp']
+            }
+          }
+        },
+        null,
+        2
+      );
+    } else if (target.matches('input, textarea')) {
+      text = target.value.trim();
+    } else {
+      text = (target.innerText || target.textContent || '').trim();
+    }
+    if (!text) return;
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+      } else if (!legacyClipboardCopy(text)) {
+        throw new Error('Copy failed');
+      }
+      reportCopyResult(button, true);
+    } catch {
+      const ok = legacyClipboardCopy(text);
+      reportCopyResult(button, ok);
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener(
+      'command',
+      (event) => {
+        if (event.command === '--copy') {
+          executeCopy(event.source, event.target);
+        }
+      },
+      true
+    );
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target.closest('button[command="--copy"]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('commandfor'));
+      if (target) executeCopy(button, target);
+    });
+  }
 });
 
 /* ─── Navigation Dropdown & Mobile Drawer ─── */
@@ -238,4 +422,143 @@ function cycleTheme() {
   const idx = THEMES.indexOf(current);
   const next = THEMES[(idx + 1) % THEMES.length];
   applyTheme(next);
+}
+
+/* ─── W3C WebMCP (navigator.modelContext) Native Agent Tooling (v2.3) ─── */
+function registerSynthuxWebMcpTools() {
+  const tools = [
+    {
+      name: 'get_synthux_install_config',
+      description: 'Return ready-to-use installation commands and MCP JSON configuration for synthux Chrome Extension and synthux-mcp (v2.3.0, 17 tools).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          client: {
+            type: 'string',
+            enum: ['npx', 'claude-code', 'mcp-json', 'http', 'chrome-web-store'],
+            description: 'Target client format'
+          }
+        }
+      },
+      execute: async ({ client = 'mcp-json' } = {}) => {
+        const configs = {
+          npx: 'npx -y synthux-mcp',
+          'claude-code': 'claude mcp add synthux -- npx -y synthux-mcp',
+          'mcp-json': {
+            mcpServers: {
+              synthux: { command: 'npx', args: ['-y', 'synthux-mcp'] }
+            }
+          },
+          http: {
+            mcpServers: {
+              synthux: { url: 'http://127.0.0.1:17483/mcp' }
+            }
+          },
+          'chrome-web-store': 'https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm'
+        };
+        return { version: '2.3.0', toolCount: 17, client, config: configs[client] || configs['mcp-json'] };
+      }
+    },
+    {
+      name: 'list_ax_engineering_metrics',
+      description: 'List the 6 concrete Agent Experience (AX) engineering metrics measured by the synthux AX Test Engine for autonomous browser agents.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: async () => ({
+        engine: 'synthux AX Test Engine v2.3.0',
+        metrics: [
+          { code: 'AX-1', name: 'Semantic Grounding & Locator Uniqueness', defaultWeight: 0.22 },
+          { code: 'AX-2', name: 'AXTree Signal-to-Noise Ratio (SNR) & Token Cost', defaultWeight: 0.18 },
+          { code: 'AX-3', name: 'Spatial Hit-Test Integrity & Ghost Layer Occlusion', defaultWeight: 0.20 },
+          { code: 'AX-4', name: 'Hydration Readiness & Async State Traps', defaultWeight: 0.16 },
+          { code: 'AX-5', name: 'Deterministic Action Feedback & State Observability', defaultWeight: 0.14 },
+          { code: 'AX-6', name: 'Agentic Protocol Readiness (WebMCP, llms.txt, JSON-LD) & Friction', defaultWeight: 0.10 }
+        ]
+      })
+    },
+    {
+      name: 'recommend_rule_pack',
+      description: 'Recommend the best synthux Sectoral UX Rule Pack and AX calibration profile for a given application domain.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          domain: { type: 'string', description: 'Application domain (e.g. saas, ecommerce, fintech, defense, general)' }
+        }
+      },
+      execute: async ({ domain = 'general' } = {}) => {
+        const d = String(domain).toLowerCase();
+        if (d.includes('saas') || d.includes('dashboard')) {
+          return { rulePackId: 'saas', axArchetype: 'saas', solutionUrl: 'https://synthux.app/solutions/saas-dashboard-ux' };
+        }
+        if (d.includes('ecom') || d.includes('shop') || d.includes('cart')) {
+          return { rulePackId: 'ecommerce', axArchetype: 'ecommerce', solutionUrl: 'https://synthux.app/solutions/ecommerce-ux-audit' };
+        }
+        if (d.includes('fin') || d.includes('bank') || d.includes('pay')) {
+          return { rulePackId: 'fintech', axArchetype: 'fintech', solutionUrl: 'https://synthux.app/solutions/fintech-banking-ux' };
+        }
+        return { rulePackId: 'nielsen-10', axArchetype: 'general', solutionUrl: 'https://synthux.app/solutions/mcp-agentic-ux-audit' };
+      }
+    },
+    {
+      name: 'set_page_preferences',
+      description: 'Deterministically switch the synthux.app documentation language (en, tr, de, zh, fr, it) or color theme (system, light, dark).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          language: { type: 'string', enum: ['en', 'tr', 'de', 'zh', 'fr', 'it'] },
+          theme: { type: 'string', enum: ['system', 'light', 'dark'] }
+        }
+      },
+      execute: async ({ language, theme } = {}) => {
+        if (language && typeof applyLanguage === 'function') applyLanguage(language);
+        if (theme && THEMES.includes(theme)) applyTheme(theme);
+        return {
+          language: document.documentElement.lang,
+          theme: getSavedTheme()
+        };
+      }
+    }
+  ];
+
+  window.__SYNTHUX_WEBMCP_TOOLS__ = tools.map(t => ({
+    name: t.name,
+    description: t.description,
+    inputSchema: t.inputSchema
+  }));
+
+  try {
+    if (navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+      tools.forEach(tool => {
+        try { navigator.modelContext.registerTool(tool); } catch {}
+      });
+    } else if (typeof navigator !== 'undefined' && !navigator.modelContext) {
+      const registry = new Map(tools.map(t => [t.name, t]));
+      Object.defineProperty(navigator, 'modelContext', {
+        configurable: true,
+        enumerable: true,
+        value: {
+          tools: window.__SYNTHUX_WEBMCP_TOOLS__,
+          getTools: () => window.__SYNTHUX_WEBMCP_TOOLS__,
+          registerTool: (tool) => {
+            if (tool && tool.name) {
+              registry.set(tool.name, tool);
+              if (!window.__SYNTHUX_WEBMCP_TOOLS__.some(x => x.name === tool.name)) {
+                window.__SYNTHUX_WEBMCP_TOOLS__.push({
+                  name: tool.name,
+                  description: tool.description || '',
+                  inputSchema: tool.inputSchema || {}
+                });
+              }
+            }
+          },
+          callTool: async (name, args = {}) => {
+            const found = registry.get(name);
+            if (!found || typeof found.execute !== 'function') {
+              throw new Error(`WebMCP tool not found: ${name}`);
+            }
+            return await found.execute(args);
+          }
+        }
+      });
+    }
+  } catch {}
 }

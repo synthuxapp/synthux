@@ -34,6 +34,7 @@ import {
   deleteCustomProfile
 } from './profiles.js';
 import { runAccessibilityChecks } from './accessibility.js';
+import { runAxAudit } from './ax-engine.js';
 import { generateReport } from './report-generator.js';
 import { captureScreenshot, captureAnnotatedScreenshot } from './screenshot.js';
 import { FlowManager } from './flow-manager.js';
@@ -290,6 +291,9 @@ export class MCPBridge {
         case 'RUN_WCAG_AUDIT':
           return await this._handleRunWcagAudit(params);
 
+        case 'RUN_AX_AUDIT':
+          return await this._handleRunAxAudit(params);
+
         case 'START_ANALYSIS':
           return await this._handleStartAnalysis(params);
 
@@ -527,6 +531,88 @@ export class MCPBridge {
     };
   }
 
+  async _handleRunAxAudit(params = {}) {
+    const tab = await this._resolveTargetTab(params);
+    if (!tab?.id) return { error: 'No target web tab found for AX audit.' };
+
+    const rulePackId = params.rulePackId || 'nielsen-10';
+    const pageData = await this.handlers.scanPage(tab.id);
+    const accessibilityResults = runAccessibilityChecks(pageData);
+    const axResults = runAxAudit(pageData, { rulePackId, url: tab.url });
+
+    if (params.showXray && axResults.xrayTargets && this.handlers.relayOverlayMessage) {
+      try {
+        await this.handlers.relayOverlayMessage('SHOW_AX_XRAY', { xray: axResults.xrayTargets }, tab.id);
+      } catch {}
+    }
+
+    let report = null;
+    if (params.saveToPanel !== false) {
+      const activeBusinessContext = params.businessContext || await getActiveBusinessContext();
+      const allDepartments = await getAllDepartments();
+      const businessAlignment = activeBusinessContext
+        ? buildDeterministicBusinessAlignment(activeBusinessContext, pageData, allDepartments)
+        : null;
+
+      report = generateReport({
+        url: tab.url,
+        title: tab.title,
+        timestamp: new Date().toISOString(),
+        model: 'AX 6-Metric Engine (MCP)',
+        mode: 'ax-only',
+        provider: 'mcp',
+        rulePackId,
+        rulePackName: `Agent Experience (AX) Audit — ${axResults.archetypeLabel}`,
+        rulePackShortName: 'Instant AX',
+        ruleCount: axResults.totalMetrics,
+        overallScore: axResults.score,
+        profileResults: {
+          'ai-agent': {
+            profile: {
+              id: 'ai-agent',
+              icon: '',
+              name: { en: 'AI Browser Agent' },
+              description: { en: 'AXTree + Spatial Coordinate Hit-Test Engine' }
+            },
+            score: axResults.score,
+            evaluations: (axResults.metrics || []).map(m => ({
+              heuristicId: m.id,
+              heuristicName: { en: `${m.code}: ${m.name}` },
+              score: m.score,
+              summary: `${m.valueFormatted} (Target ${m.thresholdFormatted}) — ${m.summary}`,
+              issues: m.issues || [],
+              positives: m.status === 'pass' ? [`${m.code} passed: ${m.summary}`] : []
+            }))
+          }
+        },
+        accessibilityResults,
+        axResults,
+        businessContext: activeBusinessContext || null,
+        businessAlignment,
+        issues: axResults.issues || [],
+        screenshot: null,
+        annotatedScreenshot: null,
+        costSummary: {
+          isLocal: true,
+          totalTokens: axResults.tokenSimulation?.estimatedAxTokens || 0,
+          totalCost: 0,
+          formatted: `Free Audit · ~${(axResults.tokenSimulation?.estimatedAxTokens || 0).toLocaleString()} AX tokens/step`
+        }
+      });
+
+      if (this.handlers.saveCompletedReport) {
+        await this.handlers.saveCompletedReport(report);
+      }
+    }
+
+    return {
+      success: true,
+      tab: { id: tab.id, url: tab.url, title: tab.title },
+      axResults,
+      aiFixPrompt: report ? report.aiFixPrompt : generateAiFixPrompt({ url: tab.url, title: tab.title, overallScore: axResults.score, axResults, issues: axResults.issues })
+    };
+  }
+
   async _handleStartAnalysis(params = {}) {
     if (params.url) {
       await this._handleOpenAndWaitTab({ url: params.url, active: true });
@@ -553,6 +639,7 @@ export class MCPBridge {
     const pageData = await this.handlers.scanPage(tab.id);
     const wcag = await this._handleRunWcagAudit({ tabId: tab.id });
     const accessibilityResults = wcag.accessibilityResults || runAccessibilityChecks(pageData);
+    const axResults = runAxAudit(pageData, { rulePackId, url: tab.url });
 
     let screenshot = null;
     if (params.includeScreenshot !== false) {
@@ -611,6 +698,7 @@ export class MCPBridge {
       discoveryQuestions,
       pageData,
       accessibilityResults,
+      axResults,
       screenshot: params.includeScreenshot ? screenshot : null,
       screenshotAvailable: !!screenshot,
       evaluationTasks
@@ -637,6 +725,7 @@ export class MCPBridge {
     const pageData = await this.handlers.scanPage(tab.id);
     const wcag = await this._handleRunWcagAudit({ tabId: tab.id });
     const accessibilityResults = wcag.accessibilityResults || runAccessibilityChecks(pageData);
+    const axResults = runAxAudit(pageData, { rulePackId, url: tab.url });
 
     const rawEvaluations = Array.isArray(params.evaluations) ? params.evaluations : [];
     const profileGroups = new Map();
@@ -738,6 +827,7 @@ export class MCPBridge {
       overallScore,
       profileResults,
       accessibilityResults,
+      axResults,
       businessContext: activeBusinessContext || null,
       businessAlignment,
       issues: allIssues,
@@ -825,11 +915,19 @@ export class MCPBridge {
       return { success: true, screenshot: dataUrl };
     }
 
+    if (action === 'ax_xray' && !params.xray) {
+      const pageData = await this.handlers.scanPage(tab.id);
+      const axResults = runAxAudit(pageData, { rulePackId: params.rulePackId || 'nielsen-10', url: tab.url });
+      return await this.handlers.relayOverlayMessage('SHOW_AX_XRAY', { xray: axResults.xrayTargets }, tab.id);
+    }
+
     const typeMap = {
       highlight: 'HIGHLIGHT_ELEMENT',
       clear_highlight: 'CLEAR_HIGHLIGHT',
       heatmap: 'SHOW_HEATMAP',
       clear_heatmap: 'CLEAR_HEATMAP',
+      ax_xray: 'SHOW_AX_XRAY',
+      clear_ax_xray: 'CLEAR_AX_XRAY',
       clear_all: 'CLEAR_OVERLAYS'
     };
 

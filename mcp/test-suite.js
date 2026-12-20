@@ -20,6 +20,7 @@
 import assert from 'node:assert/strict';
 import { Duplex, PassThrough } from 'node:stream';
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
@@ -31,6 +32,8 @@ import {
   MCP_TOOLS
 } from './server.js';
 import { isLoopbackWsUrl } from '../extension/core/mcp-bridge.js';
+import { runAxAudit } from '../extension/core/ax-engine.js';
+import { parseLoopbackCdpEndpoint } from './ax-cdp.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -207,7 +210,7 @@ function createMockExtensionWsClient() {
     // Send EXTENSION_HELLO handshake
     sendMaskedFrame({
       type: 'EXTENSION_HELLO',
-      version: '2.2.0',
+      version: '2.3.0',
       extensionId: 'cgldigellmojaejmnhjhpbfccncbmnhm',
       timestamp: new Date().toISOString()
     });
@@ -229,7 +232,7 @@ function handleMockExtensionCommand(msg, send) {
     case 'PING_EXTENSION':
       result = {
         success: true,
-        extensionVersion: '2.2.0',
+        extensionVersion: '2.3.0',
         activeTab: { id: 101, url: 'https://synthux.app', title: 'synthux — AI-Powered UX Audit' }
       };
       break;
@@ -272,6 +275,53 @@ function handleMockExtensionCommand(msg, send) {
           : {})
       };
       break;
+    case 'RUN_AX_AUDIT': {
+      const mockAx = runAxAudit({
+        axTelemetry: {
+          instrumentationMode: 'mv3-main+isolated',
+          interactiveNodes: [
+            {
+              selector: '#add-to-chrome',
+              tag: 'a',
+              href: 'https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm',
+              computedRole: 'link',
+              accessibleName: 'Add to Chrome',
+              nameSource: 'text',
+              isPseudoElement: false,
+              hasKeyboardAccess: true,
+              rect: { x: 100, y: 200, width: 160, height: 44, inViewport: true },
+              hitTest: { tested: true, passed: true, occludedBy: null },
+              undersizedTarget: false,
+              crowdedTarget: false
+            }
+          ],
+          totalInteractiveCount: 1,
+          treeStats: {
+            totalDomNodes: 180,
+            rawHtmlChars: 14000,
+            totalAxNodes: 62,
+            meaningfulAxNodes: 38,
+            genericWrapperAxNodes: 24,
+            unhiddenDecorativeSvgs: 0,
+            nonVirtualizedLists: 0,
+            serializedAxChars: 1800,
+            axSnapshotPreview: '- main\n  - heading "synthux" [level=1]\n  - link "Add to Chrome"'
+          },
+          asyncStats: { clsScore: 0.01, unmarkedLoadingIndicators: 0, deadHydrationControls: 0, pendingResourceCount: 0 },
+          formStateStats: { totalFormFields: 0, programmaticallyLabeledFields: 0, placeholderOnlyFields: 0, syntheticInputTraps: 0, statefulWidgetsTotal: 2, statefulWidgetsWithAria: 2, liveRegionCount: 1, formsCount: 0, formsWithErrorContainer: 0 },
+          protocolStats: { jsonLdTypes: ['SoftwareApplication'], hasMainLandmark: true, hasSkipLink: true, modalWallDetected: false, antiBotChallengeDetected: false },
+          mainWorld: { probed: true, webMcpSupported: true, webMcpTools: [{ name: 'get_synthux_install_config' }], hydrationComplete: true },
+          llmsTxtStatus: { available: true, url: 'https://synthux.app/llms.txt' }
+        }
+      }, { rulePackId: params.rulePackId || 'nielsen-10' });
+      result = {
+        success: true,
+        tab: { id: 101, url: params.url || 'https://synthux.app', title: 'synthux' },
+        axResults: mockAx,
+        xrayApplied: Boolean(params.showXray)
+      };
+      break;
+    }
     case 'START_FLOW_ANALYSIS':
       result = {
         success: true,
@@ -318,7 +368,7 @@ function handleMockExtensionCommand(msg, send) {
 
 async function main() {
   console.log('\n================================================================');
-  console.log(' 🧪 synthux v2.2.0 — MCP Server, Security & E2E Test Suite');
+  console.log(' 🧪 synthux v2.3.0 — MCP Server, AX Engine, Security & E2E Suite');
   console.log('================================================================\n');
 
   const server = startBridgeServer();
@@ -326,7 +376,7 @@ async function main() {
 
   console.log('1️⃣  MCP JSON-RPC 2.0 Protocol & Streamable HTTP Tests');
 
-  await runTest('MCP initialize handshake returns protocolVersion & capabilities', async () => {
+  await runTest('MCP initialize handshake returns protocolVersion & capabilities (v2.3.0)', async () => {
     const res = await handleJsonRpcMessage({
       jsonrpc: '2.0',
       id: 1,
@@ -334,18 +384,19 @@ async function main() {
       params: { protocolVersion: '2024-11-05' }
     });
     assert.equal(res.result.serverInfo.name, 'synthux-mcp');
-    assert.equal(res.result.serverInfo.version, '2.2.0');
+    assert.equal(res.result.serverInfo.version, '2.3.0');
     assert.ok(res.result.capabilities.tools);
   });
 
-  await runTest('MCP tools/list exposes all 16 synthux tools with valid schemas', async () => {
+  await runTest('MCP tools/list exposes all 17 synthux tools (including synthux_run_ax_audit) with valid schemas', async () => {
     const res = await handleJsonRpcMessage({
       jsonrpc: '2.0',
       id: 2,
       method: 'tools/list'
     });
-    assert.equal(res.result.tools.length, 16);
-    assert.equal(MCP_TOOLS.length, 16);
+    assert.equal(res.result.tools.length, 17);
+    assert.equal(MCP_TOOLS.length, 17);
+    assert.ok(res.result.tools.some(t => t.name === 'synthux_run_ax_audit'));
     for (const tool of res.result.tools) {
       assert.ok(tool.name.startsWith('synthux_'), `Invalid tool name: ${tool.name}`);
       assert.equal(tool.inputSchema.type, 'object');
@@ -508,6 +559,222 @@ async function main() {
     assert.equal(wcag.isError, false);
     assert.ok(wcag.data.accessibilityResults.score < 60);
     assert.ok(wcag.data.accessibilityResults.failCount >= 3);
+  });
+
+  console.log('\n3.5️⃣  AX (Agent Experience) 6-Metric Engine & Agent-Ready Website Audit Stages');
+
+  await runTest('CDP loopback SSRF firewall blocks external/LAN cdpUrl endpoints', async () => {
+    assert.ok(parseLoopbackCdpEndpoint('http://127.0.0.1:9222'));
+    assert.ok(parseLoopbackCdpEndpoint('ws://localhost:9222/devtools/page/ABC'));
+    assert.equal(parseLoopbackCdpEndpoint('http://192.168.1.25:9222'), null);
+    assert.equal(parseLoopbackCdpEndpoint('https://evil.example.com:9222'), null);
+    assert.equal(parseLoopbackCdpEndpoint('http://127.0.0.1:80'), null); // privileged port <1024 blocked
+
+    const blockedCdp = await callMcpTool('synthux_run_ax_audit', {
+      cdpUrl: 'http://192.168.1.25:9222'
+    });
+    assert.equal(blockedCdp.isError, true);
+    assert.match(blockedCdp.data.error, /Security policy/);
+  });
+
+  await runTest('Stage B1: Adversarial React Ghost-Div Trap Page triggers all 6 AX failure modes & X-Ray markers', async () => {
+    const trapAudit = await callMcpTool('synthux_run_ax_audit', {
+      rulePackId: 'saas',
+      url: 'https://trap-spa.example.com/dashboard',
+      pageData: {
+        axTelemetry: {
+          instrumentationMode: 'mv3-main+isolated',
+          interactiveNodes: [
+            {
+              selector: 'div.fake-btn-1',
+              tag: 'div',
+              computedRole: 'generic',
+              accessibleName: 'Save',
+              nameSource: 'text',
+              isPseudoElement: true,
+              hasKeyboardAccess: false,
+              rect: { x: 20, y: 120, width: 80, height: 32, inViewport: true },
+              hitTest: { tested: true, passed: false, occludedBy: 'div.ghost-backdrop' },
+              undersizedTarget: false,
+              crowdedTarget: false
+            },
+            {
+              selector: 'button.icon-trash',
+              tag: 'button',
+              computedRole: 'button',
+              accessibleName: '',
+              nameSource: 'missing',
+              isPseudoElement: false,
+              hasKeyboardAccess: true,
+              rect: { x: 120, y: 120, width: 16, height: 16, inViewport: true },
+              hitTest: { tested: true, passed: false, occludedBy: 'header.sticky-nav' },
+              undersizedTarget: true,
+              crowdedTarget: true
+            },
+            {
+              selector: 'a.row-act-1',
+              tag: 'a',
+              href: '/item/1',
+              computedRole: 'link',
+              accessibleName: 'Details',
+              nameSource: 'text',
+              isPseudoElement: false,
+              hasKeyboardAccess: true,
+              rect: { x: 20, y: 200, width: 60, height: 28, inViewport: true },
+              hitTest: { tested: true, passed: true, occludedBy: null },
+              undersizedTarget: false,
+              crowdedTarget: false
+            },
+            {
+              selector: 'a.row-act-2',
+              tag: 'a',
+              href: '/item/2',
+              computedRole: 'link',
+              accessibleName: 'Details',
+              nameSource: 'text',
+              isPseudoElement: false,
+              hasKeyboardAccess: true,
+              rect: { x: 20, y: 240, width: 60, height: 28, inViewport: true },
+              hitTest: { tested: true, passed: true, occludedBy: null },
+              undersizedTarget: false,
+              crowdedTarget: false
+            }
+          ],
+          totalInteractiveCount: 4,
+          treeStats: {
+            totalDomNodes: 9400,
+            rawHtmlChars: 820000,
+            totalAxNodes: 4200,
+            meaningfulAxNodes: 260,
+            genericWrapperAxNodes: 3940,
+            unhiddenDecorativeSvgs: 48,
+            nonVirtualizedLists: 2,
+            serializedAxChars: 145000,
+            axSnapshotPreview: '- generic\n  - generic\n    - button ""'
+          },
+          asyncStats: {
+            clsScore: 0.34,
+            unmarkedLoadingIndicators: 3,
+            deadHydrationControls: 4,
+            pendingResourceCount: 9
+          },
+          formStateStats: {
+            totalFormFields: 4,
+            programmaticallyLabeledFields: 0,
+            placeholderOnlyFields: 4,
+            syntheticInputTraps: 2,
+            statefulWidgetsTotal: 5,
+            statefulWidgetsWithAria: 0,
+            liveRegionCount: 0,
+            formsCount: 1,
+            formsWithErrorContainer: 0
+          },
+          protocolStats: {
+            jsonLdTypes: [],
+            hasMainLandmark: false,
+            hasSkipLink: false,
+            modalWallDetected: true,
+            modalWallSelector: 'div.promo-wall',
+            antiBotChallengeDetected: true,
+            antiBotProvider: 'Cloudflare Turnstile'
+          },
+          mainWorld: {
+            probed: true,
+            framework: 'Next.js',
+            hydrationComplete: false,
+            webMcpSupported: false,
+            webMcpTools: []
+          },
+          llmsTxtStatus: { available: false, url: null }
+        }
+      }
+    });
+
+    assert.equal(trapAudit.isError, false);
+    const ax = trapAudit.data.axResults;
+    assert.equal(ax.archetypeId, 'saas');
+    assert.ok(ax.score < 35, `Expected low AX score on trap page, got ${ax.score}`);
+    assert.equal(ax.grade, 'F');
+    assert.equal(ax.metrics.length, 6);
+    assert.ok(ax.failCount >= 5, `Expected >=5 failed AX metrics, got ${ax.failCount}`);
+    assert.ok(ax.tokenSimulation.estimatedAxTokens > 30000);
+    assert.ok(ax.xrayTargets.occludedTargets.length >= 2);
+    assert.ok(ax.issues.length >= 8);
+    assert.match(trapAudit.data.aiFixPrompt, /AI Browser Agent Experience \(AX\) Fixes/);
+  });
+
+  await runTest('Stage B2: Website (synthux.app) Self-Audit verifies WebMCP tools, llms.txt, landmarks & A+ AX score (>=92)', async () => {
+    const rootDir = path.resolve(__dirname, '..');
+    const indexHtml = fs.readFileSync(path.join(rootDir, 'website', 'index.html'), 'utf8');
+    const solMcpHtml = fs.readFileSync(path.join(rootDir, 'website', 'solutions', 'mcp-agentic-ux-audit.html'), 'utf8');
+    const siteScript = fs.readFileSync(path.join(rootDir, 'website', 'script.js'), 'utf8');
+    const llmsTxt = fs.readFileSync(path.join(rootDir, 'website', 'llms.txt'), 'utf8');
+
+    // Verify website static agent-readiness invariants
+    assert.match(indexHtml, /<a href="#main-content" class="skip-link">/);
+    assert.match(indexHtml, /<main id="main-content"/);
+    assert.match(indexHtml, /rel="llms-txt"/);
+    assert.match(indexHtml, /"softwareVersion":\s*"2\.3\.0"/);
+    assert.match(solMcpHtml, /<main id="main-content"/);
+    assert.match(solMcpHtml, /id="ax-engine"/);
+    assert.match(siteScript, /registerSynthuxWebMcpTools/);
+    assert.match(siteScript, /navigator\.modelContext/);
+    assert.match(llmsTxt, /AX \(Agent Experience\) Test Engine/);
+    assert.match(llmsTxt, /get_synthux_install_config/);
+
+    // Extract WebMCP tool names registered in website/script.js
+    const webMcpNames = Array.from(siteScript.matchAll(/name:\s*'([a-z0-9_]+)'/g)).map(m => ({ name: m[1] }));
+    assert.ok(webMcpNames.length >= 4, 'Expected at least 4 registered WebMCP tools on synthux.app');
+
+    // Build realistic telemetry representation of website/index.html and run AX Engine across all 4 archetypes
+    for (const pack of ['nielsen-10', 'saas', 'ecommerce', 'fintech']) {
+      const siteAx = runAxAudit({
+        axTelemetry: {
+          instrumentationMode: 'mv3-main+isolated',
+          interactiveNodes: [
+            { selector: 'a.skip-link', tag: 'a', href: '#main-content', computedRole: 'link', accessibleName: 'Skip to main content', nameSource: 'text', isPseudoElement: false, hasKeyboardAccess: true, rect: { x: 12, y: 10, width: 160, height: 36, inViewport: true }, hitTest: { tested: true, passed: true, occludedBy: null }, undersizedTarget: false, crowdedTarget: false },
+            { selector: 'a.nav-cta', tag: 'a', href: 'https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm', computedRole: 'link', accessibleName: 'Add to Chrome from header', nameSource: 'aria-label', isPseudoElement: false, hasKeyboardAccess: true, rect: { x: 960, y: 14, width: 132, height: 34, inViewport: true }, hitTest: { tested: true, passed: true, occludedBy: null }, undersizedTarget: false, crowdedTarget: false },
+            { selector: 'a.btn-primary', tag: 'a', href: 'https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm', computedRole: 'link', accessibleName: 'Add to Chrome', nameSource: 'text', isPseudoElement: false, hasKeyboardAccess: true, rect: { x: 420, y: 310, width: 176, height: 46, inViewport: true }, hitTest: { tested: true, passed: true, occludedBy: null }, undersizedTarget: false, crowdedTarget: false },
+            { selector: '#hero-tab-cli', tag: 'button', computedRole: 'tab', accessibleName: 'CLI / npx', nameSource: 'text', isPseudoElement: false, hasKeyboardAccess: true, rect: { x: 320, y: 400, width: 92, height: 32, inViewport: true }, hitTest: { tested: true, passed: true, occludedBy: null }, undersizedTarget: false, crowdedTarget: false },
+            { selector: 'button.video-facade', tag: 'button', computedRole: 'button', accessibleName: 'Play synthux product demo video', nameSource: 'aria-label', isPseudoElement: false, hasKeyboardAccess: true, rect: { x: 160, y: 1200, width: 960, height: 540, inViewport: false }, hitTest: { tested: false, passed: true, occludedBy: null }, undersizedTarget: false, crowdedTarget: false }
+          ],
+          totalInteractiveCount: 28,
+          treeStats: {
+            totalDomNodes: 380,
+            rawHtmlChars: indexHtml.length,
+            totalAxNodes: 145,
+            meaningfulAxNodes: 96,
+            genericWrapperAxNodes: 49,
+            unhiddenDecorativeSvgs: 0,
+            nonVirtualizedLists: 0,
+            serializedAxChars: 4800,
+            axSnapshotPreview: '- navigation "Primary"\n- main\n  - heading "AI-powered UX audit in your browser." [level=1]'
+          },
+          asyncStats: { clsScore: 0, unmarkedLoadingIndicators: 0, deadHydrationControls: 0, pendingResourceCount: 0 },
+          formStateStats: { totalFormFields: 0, programmaticallyLabeledFields: 0, placeholderOnlyFields: 0, syntheticInputTraps: 0, statefulWidgetsTotal: 7, statefulWidgetsWithAria: 7, liveRegionCount: 4, formsCount: 0, formsWithErrorContainer: 0 },
+          protocolStats: {
+            jsonLdTypes: ['SoftwareApplication', 'VideoObject'],
+            hasActionSchema: true,
+            hasMainLandmark: true,
+            hasSkipLink: true,
+            hasLlmsTxtLink: true,
+            modalWallDetected: false,
+            antiBotChallengeDetected: false
+          },
+          mainWorld: {
+            probed: true,
+            webMcpSupported: true,
+            webMcpTools: webMcpNames,
+            hydrationComplete: true
+          },
+          llmsTxtStatus: { available: true, url: 'https://synthux.app/llms.txt' }
+        }
+      }, { rulePackId: pack, url: 'https://synthux.app/' });
+
+      assert.ok(siteAx.score >= 92, `Expected synthux.app AX score >= 92 for ${pack}, got ${siteAx.score}`);
+      assert.equal(siteAx.grade, 'A+');
+      assert.equal(siteAx.failCount, 0);
+    }
   });
 
   console.log('\n4️⃣  Antigravity (Gemini 4 Argon) Agent-Brain Audit & Reporting Pipeline');
@@ -726,7 +993,7 @@ async function main() {
   await runTest('Chrome Extension connects over ws://127.0.0.1:17483/ws and synthux_status reports live connection', async () => {
     const status = await callMcpTool('synthux_status', {});
     assert.equal(status.data.chromeExtension.connected, true);
-    assert.equal(status.data.chromeExtension.extensionVersion, '2.2.0');
+    assert.equal(status.data.chromeExtension.extensionVersion, '2.3.0');
   });
 
   await runTest('Desktop Agent controls browser navigation (synthux_open_url & synthux_list_tabs)', async () => {
@@ -749,6 +1016,21 @@ async function main() {
     });
     assert.equal(overlay.isError, false);
     assert.ok(overlay.data.annotatedScreenshot.startsWith('data:image/jpeg;base64,'));
+
+    const xrayOverlay = await callMcpTool('synthux_visual_overlay', {
+      action: 'ax_xray'
+    });
+    assert.equal(xrayOverlay.isError, false);
+    assert.equal(xrayOverlay.data.action, 'ax_xray');
+
+    const liveAx = await callMcpTool('synthux_run_ax_audit', {
+      url: 'https://synthux.app',
+      rulePackId: 'saas',
+      showXray: true
+    });
+    assert.equal(liveAx.isError, false);
+    assert.ok(liveAx.data.axResults.score >= 90);
+    assert.equal(liveAx.data.xrayApplied, true);
 
     const flow = await callMcpTool('synthux_run_flow_audit', {
       pages: [

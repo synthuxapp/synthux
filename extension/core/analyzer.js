@@ -11,6 +11,7 @@ import { AIClient } from './ai-client.js';
 import { loadHeuristics, selectHeuristics, buildPrompt, parseEvaluation, calculateOverallScore } from './heuristics.js';
 import { getProfile, getProfileAsync, PROFILES } from './profiles.js';
 import { runAccessibilityChecks } from './accessibility.js';
+import { runAxAudit } from './ax-engine.js';
 import { generateReport } from './report-generator.js';
 import { calculateCost, aggregateCosts } from './cost-calculator.js';
 import { checkVisionSupport } from './providers.js';
@@ -65,9 +66,10 @@ export class Analyzer {
     const activeBusinessContext = this.businessContext || await getActiveBusinessContext();
     const allDepartments = await getAllDepartments();
     
-    // Step 2: Run deterministic accessibility checks
-    this.reportProgress('accessibility', 20, 'Running accessibility checks...');
+    // Step 2: Run deterministic accessibility & Agent Experience (AX) checks
+    this.reportProgress('accessibility', 20, 'Running accessibility & AX engineering checks...');
     const accessibilityResults = runAccessibilityChecks(pageData);
+    const axResults = runAxAudit(pageData, { rulePackId: rules.id || this.rulePackId, url });
 
     // Merge axe-core results if available
     if (pageData.axeResults) {
@@ -158,6 +160,7 @@ export class Analyzer {
           }
         },
         accessibilityResults,
+        axResults,
         businessContext: activeBusinessContext || null,
         businessAlignment,
         issues: instantIssues,
@@ -168,6 +171,70 @@ export class Analyzer {
 
       this.reportProgress('complete', 100, 'Instant WCAG audit complete!');
       return instantReport;
+    }
+
+    // Instant AX (Agent Experience) 6-Metric Deterministic Audit Mode (No AI wait — completes in ~1s)
+    if (this.mode === 'ax-only') {
+      const axIssues = axResults.issues || [];
+      const businessAlignment = activeBusinessContext
+        ? buildDeterministicBusinessAlignment(activeBusinessContext, pageData, allDepartments)
+        : null;
+
+      let annotatedScreenshot = null;
+      if (axIssues.length > 0 && tabId) {
+        try {
+          annotatedScreenshot = await captureAnnotatedScreenshot(tabId, axIssues);
+        } catch {}
+      }
+
+      const instantAxReport = generateReport({
+        url,
+        title,
+        timestamp,
+        model: 'AX 6-Metric Engine',
+        mode: 'ax-only',
+        provider: 'local',
+        rulePackId: rules.id || this.rulePackId,
+        rulePackName: `Agent Experience (AX) Audit — ${axResults.archetypeLabel}`,
+        rulePackShortName: 'Instant AX',
+        ruleCount: axResults.totalMetrics,
+        overallScore: axResults.score,
+        profileResults: {
+          'ai-agent': {
+            profile: {
+              id: 'ai-agent',
+              icon: '',
+              name: { en: 'AI Browser Agent' },
+              description: { en: 'AXTree + Spatial Coordinate Hit-Test Engine' }
+            },
+            score: axResults.score,
+            evaluations: (axResults.metrics || []).map(m => ({
+              heuristicId: m.id,
+              heuristicName: { en: `${m.code}: ${m.name}` },
+              score: m.score,
+              summary: `${m.valueFormatted} (Target ${m.thresholdFormatted}) — ${m.summary}`,
+              issues: m.issues || [],
+              positives: m.status === 'pass' ? [`${m.code} passed: ${m.summary}`] : []
+            }))
+          }
+        },
+        accessibilityResults,
+        axResults,
+        businessContext: activeBusinessContext || null,
+        businessAlignment,
+        issues: axIssues,
+        screenshot,
+        annotatedScreenshot,
+        costSummary: {
+          isLocal: true,
+          totalTokens: axResults.tokenSimulation?.estimatedAxTokens || 0,
+          totalCost: 0,
+          formatted: `Free Audit · ~${(axResults.tokenSimulation?.estimatedAxTokens || 0).toLocaleString()} AX tokens/step`
+        }
+      });
+
+      this.reportProgress('complete', 100, 'Instant AX audit complete!');
+      return instantAxReport;
     }
 
     // Step 3: Run AI evaluation for each profile
@@ -419,6 +486,7 @@ export class Analyzer {
       overallScore,
       profileResults,
       accessibilityResults,
+      axResults,
       businessContext: activeBusinessContext || null,
       businessAlignment,
       issues: sortedIssues,

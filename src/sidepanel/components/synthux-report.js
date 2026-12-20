@@ -24,6 +24,9 @@ export class SynthuxReport extends LitElement {
     activeFilter: { type: String },
     copiedFix: { type: String },
     heatmapActive: { type: Boolean },
+    axXrayActive: { type: Boolean },
+    expandedAxMetric: { type: String },
+    copiedAxSnap: { type: Boolean },
     historySearch: { type: String },
     compareMode: { type: Boolean },
     compareIds: { type: Array },
@@ -273,6 +276,86 @@ export class SynthuxReport extends LitElement {
     .heatmap-switch.active::after {
       transform: translateX(16px);
       background: #ef4444;
+    }
+
+    .heatmap-switch.xray.active {
+      background: rgba(59, 130, 246, 0.28);
+    }
+
+    .heatmap-switch.xray.active::after {
+      transform: translateX(16px);
+      background: #3b82f6;
+    }
+
+    .overlay-toggles-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 0 0 14px;
+    }
+
+    .overlay-toggle-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ax-card {
+      background: var(--sx-bg-card, #1c1c1f);
+      border: 1px solid rgba(59, 130, 246, 0.24);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .ax-token-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(59, 130, 246, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 10px;
+      color: var(--sx-text-secondary, #b4b4bc);
+    }
+
+    .ax-metric-row {
+      border-top: 1px solid var(--sx-border, rgba(255, 255, 255, 0.04));
+    }
+
+    .ax-metric-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background 150ms ease;
+    }
+
+    .ax-metric-head:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .ax-code-pill {
+      font-size: 9px;
+      font-weight: 700;
+      font-family: 'SF Mono', Monaco, monospace;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--sx-text-secondary, #b4b4bc);
+      flex-shrink: 0;
+    }
+
+    .ax-metric-body {
+      padding: 6px 12px 10px 26px;
+      font-size: 11px;
+      color: var(--sx-text-tertiary, #8a8a96);
+      background: rgba(0, 0, 0, 0.16);
     }
 
     .severity-dot {
@@ -873,6 +956,9 @@ export class SynthuxReport extends LitElement {
     this.activeFilter = 'all';
     this.copiedFix = '';
     this.heatmapActive = false;
+    this.axXrayActive = false;
+    this.expandedAxMetric = '';
+    this.copiedAxSnap = false;
     this.historySearch = '';
     this.compareMode = false;
     this.compareIds = [];
@@ -883,9 +969,11 @@ export class SynthuxReport extends LitElement {
   updated(changedProperties) {
     if (changedProperties.has('report') && this.report) {
       const profileIds = Object.keys(this.report.profileResults || {});
-      if (profileIds.length > 0 && !this.activeProfile) {
+      if (profileIds.length > 0 && (!this.activeProfile || !this.report.profileResults[this.activeProfile])) {
         this.activeProfile = profileIds[0];
       }
+      this.axXrayActive = false;
+      this.heatmapActive = false;
     }
   }
 
@@ -944,6 +1032,94 @@ export class SynthuxReport extends LitElement {
         payload: {}
       }).catch(() => {});
     }
+  }
+
+  _toggleAxXray() {
+    if (!this.report?.axResults?.xrayTargets) return;
+    this.axXrayActive = !this.axXrayActive;
+
+    if (this.axXrayActive) {
+      chrome.runtime.sendMessage({
+        type: 'SHOW_AX_XRAY',
+        payload: { xray: this.report.axResults.xrayTargets }
+      }).catch(() => {});
+    } else {
+      chrome.runtime.sendMessage({
+        type: 'CLEAR_AX_XRAY',
+        payload: {}
+      }).catch(() => {});
+    }
+  }
+
+  _copyAxSnapshot(text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      this.copiedAxSnap = true;
+      setTimeout(() => { this.copiedAxSnap = false; }, 2000);
+    });
+  }
+
+  _renderAxSection(r) {
+    const ax = r.axResults;
+    if (!ax) return '';
+    const ts = ax.tokenSimulation || {};
+    const sonnetCost = ts.stepCostEstimates?.claudeSonnet?.formattedStep || '';
+
+    return html`
+      <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>Agent Experience (AX) Audit</span>
+        <span style="font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--sx-accent,#3b82f6);">${ax.archetypeLabel}</span>
+      </div>
+      <div class="ax-card">
+        <div class="a11y-header">
+          <span class="a11y-title">${ax.passCount} pass · ${ax.warnCount} warn · ${ax.failCount} fail</span>
+          <span class="a11y-score-badge ${this._getScoreClass(ax.score)}">${ax.score}/100 (${ax.grade})</span>
+        </div>
+        <div class="ax-token-bar">
+          <span><strong>~${(ts.estimatedAxTokens || 0).toLocaleString()}</strong> AX tok/step</span>
+          <span>SNR <strong>${Math.round((ts.snr || 0) * 100)}%</strong> (${ts.meaningfulAxNodes || 0}/${ts.totalAxNodes || 0})</span>
+          ${sonnetCost ? html`<span>Est. <strong>${sonnetCost}</strong>/step</span>` : ''}
+        </div>
+        ${(ax.metrics || []).map(m => {
+          const isOpen = this.expandedAxMetric === m.id;
+          return html`
+            <div class="ax-metric-row">
+              <div class="ax-metric-head" @click="${() => { this.expandedAxMetric = isOpen ? '' : m.id; }}">
+                <span class="check-dot ${m.status}"></span>
+                <span class="ax-code-pill">${m.code}</span>
+                <span class="a11y-name" style="font-size:11px;">${m.shortName || m.name}</span>
+                <span class="a11y-message" title="${m.valueFormatted} (Target ${m.thresholdFormatted})">${m.valueFormatted}</span>
+              </div>
+              ${isOpen ? html`
+                <div class="ax-metric-body">
+                  <div style="margin-bottom:5px;line-height:1.4;color:var(--sx-text-secondary,#b4b4bc);">${m.summary} <span style="opacity:0.7;">(Weight: ${m.weightPercent}% · Score: ${m.score}/100)</span></div>
+                  ${(m.issues || []).map(iss => html`
+                    <div style="padding:5px 0;border-top:1px solid rgba(255,255,255,0.05);"
+                      @mouseenter="${() => this._highlightIssue(iss)}"
+                      @mouseleave="${() => this._clearHighlight()}">
+                      <div style="color:var(--sx-text-primary,#ededf0);line-height:1.35;">${iss.description}</div>
+                      ${iss.element ? html`<div class="issue-element">${iss.element}</div>` : ''}
+                      ${iss.recommendation ? html`<div class="issue-recommendation">→ ${iss.recommendation}</div>` : ''}
+                    </div>
+                  `)}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        })}
+        ${ax.axSnapshotPreview ? html`
+          <details style="border-top:1px solid rgba(255,255,255,0.05);padding:7px 12px;">
+            <summary style="font-size:10px;font-weight:600;color:var(--sx-accent,#3b82f6);cursor:pointer;user-select:none;">View AXTree Agent Snapshot Preview</summary>
+            <div style="display:flex;justify-content:flex-end;margin-top:5px;">
+              <button type="button" class="code-fix-copy ${this.copiedAxSnap ? 'copied' : ''}" @click="${() => this._copyAxSnapshot(ax.axSnapshotPreview)}">
+                ${this.copiedAxSnap ? 'Copied ✓' : 'Copy AXTree'}
+              </button>
+            </div>
+            <pre class="code-fix-pre" style="margin-top:4px;max-height:140px;overflow-y:auto;font-size:10px;">${ax.axSnapshotPreview}</pre>
+          </details>
+        ` : ''}
+      </div>
+    `;
   }
 
   disconnectedCallback() {
@@ -1128,7 +1304,7 @@ export class SynthuxReport extends LitElement {
       <div class="overall-section">
         <synthux-score value="${r.overallScore || 0}" label="Overall UX Score" size="lg"></synthux-score>
         <div class="report-meta">
-          ${this._shortenUrl(r.url)}${r.model ? html`<br>${r.model} · ` : ''}${r.mode === 'deep' ? 'Deep' : r.mode === 'custom' ? 'Custom' : r.mode === 'wcag-only' ? 'Instant WCAG' : 'Quick'}${r.rulePackShortName || r.rulePackName ? html` · <span style="color: var(--sx-accent, #3b82f6); font-weight: 500;">${r.rulePackShortName || r.rulePackName}</span>` : ''}
+          ${this._shortenUrl(r.url)}${r.model ? html`<br>${r.model} · ` : ''}${r.mode === 'deep' ? 'Deep' : r.mode === 'custom' ? 'Custom' : r.mode === 'wcag-only' ? 'Instant WCAG' : r.mode === 'ax-only' ? 'Instant AX' : 'Quick'}${r.rulePackShortName || r.rulePackName ? html` · <span style="color: var(--sx-accent, #3b82f6); font-weight: 500;">${r.rulePackShortName || r.rulePackName}</span>` : ''}
           ${r.timestamp ? html` · ${new Date(r.timestamp).toLocaleString()}` : ''}
           ${r.costSummary ? html`<br><span style="color: ${r.costSummary.isLocal ? 'var(--sx-success, #22c55e)' : 'var(--sx-warning, #eab308)'}">${r.costSummary.formatted}</span>` : ''}
         </div>
@@ -1146,6 +1322,12 @@ export class SynthuxReport extends LitElement {
             <div class="kpi-lbl">WCAG 2.2</div>
           </div>
         ` : ''}
+        ${r.axResults ? html`
+          <div class="kpi-card" title="Agent Experience (AX) Score (${r.axResults.grade})">
+            <div class="kpi-val ${this._getScoreClass(r.axResults.score || 0)}">${r.axResults.score || 0}</div>
+            <div class="kpi-lbl">AX Score</div>
+          </div>
+        ` : ''}
         ${r.businessAlignment ? html`
           <div class="kpi-card">
             <div class="kpi-val ${this._getScoreClass(r.businessAlignment.goalAlignmentScore || 0)}">${r.businessAlignment.goalAlignmentScore || 0}</div>
@@ -1158,12 +1340,33 @@ export class SynthuxReport extends LitElement {
         </div>
       </div>
 
-      <div class="heatmap-toggle">
-        <span class="heatmap-label">Heatmap</span>
-        <button class="heatmap-switch ${this.heatmapActive ? 'active' : ''}" 
-          @click="${this._toggleHeatmap}" 
-          title="${this.heatmapActive ? 'Heatmap is ON — click to hide' : 'Show issue heatmap on page'}">
-        </button>
+      <div class="overlay-toggles-row">
+        <div class="overlay-toggle-item">
+          <span class="heatmap-label">Heatmap</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked="${Boolean(this.heatmapActive)}"
+            aria-label="Toggle Issue Heatmap on page"
+            class="heatmap-switch ${this.heatmapActive ? 'active' : ''}"
+            @click="${this._toggleHeatmap}"
+            title="${this.heatmapActive ? 'Heatmap is ON — click to hide' : 'Show issue heatmap on page'}">
+          </button>
+        </div>
+        ${r.axResults?.xrayTargets ? html`
+          <div class="overlay-toggle-item">
+            <span class="heatmap-label">Agent X-Ray</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="${Boolean(this.axXrayActive)}"
+              aria-label="Toggle Agent Vision AX X-Ray overlay on page"
+              class="heatmap-switch xray ${this.axXrayActive ? 'active' : ''}"
+              @click="${this._toggleAxXray}"
+              title="${this.axXrayActive ? 'Agent X-Ray is ON — click to hide' : 'Show Set-of-Marks, Blind Spots & Ghost Layers on page'}">
+            </button>
+          </div>
+        ` : ''}
       </div>
 
       ${this._renderBusinessAlignmentSection(r)}
@@ -1257,6 +1460,8 @@ export class SynthuxReport extends LitElement {
           `})}
         </div>
       ` : ''}
+
+      ${this._renderAxSection(r)}
 
       ${r.accessibilityResults ? html`
         <div class="section-header">Accessibility Audit</div>

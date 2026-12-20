@@ -708,6 +708,10 @@ export function compareReports(baseReport, targetReport) {
   const targetGoal = targetReport.businessAlignment?.goalAlignmentScore ?? null;
   const goalAlignmentDelta = (baseGoal !== null && targetGoal !== null) ? (targetGoal - baseGoal) : null;
 
+  const baseAx = baseReport.axResults?.score ?? null;
+  const targetAx = targetReport.axResults?.score ?? null;
+  const axScoreDelta = (baseAx !== null && targetAx !== null) ? (targetAx - baseAx) : null;
+
   const baseIssues = collectUniqueIssues(baseReport);
   const targetIssues = collectUniqueIssues(targetReport);
 
@@ -758,6 +762,9 @@ export function compareReports(baseReport, targetReport) {
   if (accessibilityScoreDelta !== null) {
     mdLines.push(`| **Accessibility (WCAG)** | ${baseA11y}/100 | ${targetA11y}/100 | **${sign(accessibilityScoreDelta)}** |`);
   }
+  if (axScoreDelta !== null) {
+    mdLines.push(`| **Agent Experience (AX)** | ${baseAx}/100 | ${targetAx}/100 | **${sign(axScoreDelta)}** |`);
+  }
   if (goalAlignmentDelta !== null) {
     mdLines.push(`| **Business Goal Alignment** | ${baseGoal}/100 | ${targetGoal}/100 | **${sign(goalAlignmentDelta)}** |`);
   }
@@ -801,6 +808,9 @@ export function compareReports(baseReport, targetReport) {
       baseA11y,
       targetA11y,
       accessibilityScoreDelta,
+      baseAx,
+      targetAx,
+      axScoreDelta,
       baseGoal,
       targetGoal,
       goalAlignmentDelta
@@ -867,6 +877,15 @@ export function generateAiFixPrompt(report) {
     report.accessibilityResults.wcagViolations.slice(0, 6).forEach(v => {
       const targets = (v.nodes || []).slice(0, 2).map(n => n.target).join(', ');
       lines.push(`- **[${(v.impact || 'serious').toUpperCase()}] ${v.help}**: ${v.description}${targets ? ` (Targets: \`${targets}\`)` : ''}`);
+    });
+  }
+
+  if (report.axResults?.issues?.length > 0) {
+    lines.push('');
+    lines.push(`### AI Browser Agent Experience (AX) Fixes (Current AX Score: ${report.axResults.score}/100 · ~${(report.axResults.tokenSimulation?.estimatedAxTokens || 0).toLocaleString()} AX tokens/step)`);
+    report.axResults.issues.slice(0, 6).forEach(axIss => {
+      lines.push(`- **[${(axIss.severity || 'moderate').toUpperCase()}] (${axIss.heuristic || 'AX'})** ${axIss.description}${axIss.element ? ` (Selector: \`${axIss.element}\`)` : ''}`);
+      if (axIss.recommendation) lines.push(`  - **Fix:** ${axIss.recommendation}`);
     });
   }
 

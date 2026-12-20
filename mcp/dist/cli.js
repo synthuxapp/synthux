@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 // mcp/server.js
-import http from "node:http";
-import crypto from "node:crypto";
+import http2 from "node:http";
+import crypto2 from "node:crypto";
 import readline from "node:readline";
 import fs from "node:fs";
 import os from "node:os";
@@ -686,6 +686,9 @@ function compareReports(baseReport, targetReport) {
   const baseGoal = baseReport.businessAlignment?.goalAlignmentScore ?? null;
   const targetGoal = targetReport.businessAlignment?.goalAlignmentScore ?? null;
   const goalAlignmentDelta = baseGoal !== null && targetGoal !== null ? targetGoal - baseGoal : null;
+  const baseAx = baseReport.axResults?.score ?? null;
+  const targetAx = targetReport.axResults?.score ?? null;
+  const axScoreDelta = baseAx !== null && targetAx !== null ? targetAx - baseAx : null;
   const baseIssues = collectUniqueIssues(baseReport);
   const targetIssues = collectUniqueIssues(targetReport);
   const baseMap = new Map(baseIssues.map((i) => [normalizeIssueKey(i), i]));
@@ -728,6 +731,9 @@ function compareReports(baseReport, targetReport) {
   if (accessibilityScoreDelta !== null) {
     mdLines.push(`| **Accessibility (WCAG)** | ${baseA11y}/100 | ${targetA11y}/100 | **${sign(accessibilityScoreDelta)}** |`);
   }
+  if (axScoreDelta !== null) {
+    mdLines.push(`| **Agent Experience (AX)** | ${baseAx}/100 | ${targetAx}/100 | **${sign(axScoreDelta)}** |`);
+  }
   if (goalAlignmentDelta !== null) {
     mdLines.push(`| **Business Goal Alignment** | ${baseGoal}/100 | ${targetGoal}/100 | **${sign(goalAlignmentDelta)}** |`);
   }
@@ -767,6 +773,9 @@ function compareReports(baseReport, targetReport) {
       baseA11y,
       targetA11y,
       accessibilityScoreDelta,
+      baseAx,
+      targetAx,
+      axScoreDelta,
       baseGoal,
       targetGoal,
       goalAlignmentDelta
@@ -825,6 +834,14 @@ ${issue.codeFix.after}
     report.accessibilityResults.wcagViolations.slice(0, 6).forEach((v) => {
       const targets = (v.nodes || []).slice(0, 2).map((n) => n.target).join(", ");
       lines.push(`- **[${(v.impact || "serious").toUpperCase()}] ${v.help}**: ${v.description}${targets ? ` (Targets: \`${targets}\`)` : ""}`);
+    });
+  }
+  if (report.axResults?.issues?.length > 0) {
+    lines.push("");
+    lines.push(`### AI Browser Agent Experience (AX) Fixes (Current AX Score: ${report.axResults.score}/100 \xB7 ~${(report.axResults.tokenSimulation?.estimatedAxTokens || 0).toLocaleString()} AX tokens/step)`);
+    report.axResults.issues.slice(0, 6).forEach((axIss) => {
+      lines.push(`- **[${(axIss.severity || "moderate").toUpperCase()}] (${axIss.heuristic || "AX"})** ${axIss.description}${axIss.element ? ` (Selector: \`${axIss.element}\`)` : ""}`);
+      if (axIss.recommendation) lines.push(`  - **Fix:** ${axIss.recommendation}`);
     });
   }
   return lines.join("\n");
@@ -1619,6 +1636,966 @@ function checkInteractiveLabels(pageData) {
   };
 }
 
+// extension/core/ax-engine.js
+var AX_CALIBRATION_PROFILES = {
+  "nielsen-10": {
+    id: "general",
+    label: "General Web Application",
+    weights: {
+      ax1: 0.22,
+      ax2: 0.18,
+      ax3: 0.2,
+      ax4: 0.16,
+      ax5: 0.14,
+      ax6: 0.1
+    },
+    thresholds: {
+      groundingPass: 0.94,
+      groundingWarn: 0.8,
+      tokenPass: 6e3,
+      tokenWarn: 18e3,
+      snrPass: 0.32,
+      snrWarn: 0.15,
+      hitTestPass: 0.97,
+      hitTestWarn: 0.88,
+      clsPass: 0.1,
+      clsWarn: 0.25,
+      statePass: 0.88,
+      stateWarn: 0.68
+    }
+  },
+  saas: {
+    id: "saas",
+    label: "SaaS & Data Dashboard",
+    weights: {
+      ax1: 0.2,
+      ax2: 0.24,
+      ax3: 0.16,
+      ax4: 0.2,
+      ax5: 0.14,
+      ax6: 0.06
+    },
+    thresholds: {
+      groundingPass: 0.95,
+      groundingWarn: 0.82,
+      tokenPass: 1e4,
+      tokenWarn: 24e3,
+      snrPass: 0.35,
+      snrWarn: 0.18,
+      hitTestPass: 0.96,
+      hitTestWarn: 0.88,
+      clsPass: 0.08,
+      clsWarn: 0.2,
+      statePass: 0.9,
+      stateWarn: 0.72
+    }
+  },
+  ecommerce: {
+    id: "ecommerce",
+    label: "E-Commerce & Checkout",
+    weights: {
+      ax1: 0.2,
+      ax2: 0.16,
+      ax3: 0.24,
+      ax4: 0.14,
+      ax5: 0.12,
+      ax6: 0.14
+    },
+    thresholds: {
+      groundingPass: 0.94,
+      groundingWarn: 0.8,
+      tokenPass: 7500,
+      tokenWarn: 2e4,
+      snrPass: 0.3,
+      snrWarn: 0.15,
+      hitTestPass: 0.98,
+      hitTestWarn: 0.9,
+      clsPass: 0.1,
+      clsWarn: 0.22,
+      statePass: 0.88,
+      stateWarn: 0.7
+    }
+  },
+  fintech: {
+    id: "fintech",
+    label: "Fintech, Banking & Payments",
+    weights: {
+      ax1: 0.22,
+      ax2: 0.14,
+      ax3: 0.18,
+      ax4: 0.16,
+      ax5: 0.22,
+      ax6: 0.08
+    },
+    thresholds: {
+      groundingPass: 0.96,
+      groundingWarn: 0.85,
+      tokenPass: 5e3,
+      tokenWarn: 14e3,
+      snrPass: 0.35,
+      snrWarn: 0.18,
+      hitTestPass: 0.98,
+      hitTestWarn: 0.92,
+      clsPass: 0.05,
+      clsWarn: 0.15,
+      statePass: 0.92,
+      stateWarn: 0.75
+    }
+  }
+};
+var AGENT_MODEL_PRICING_PER_1M = {
+  claudeSonnet: { label: "Claude Sonnet 4.6 (Computer Use)", usdPer1M: 3, visionOverheadTokens: 1450 },
+  gpt41: { label: "OpenAI GPT-4.1 (Operator / CUA)", usdPer1M: 2, visionOverheadTokens: 1100 },
+  geminiPro: { label: "Gemini 2.5 Pro (Browser Agent)", usdPer1M: 1.25, visionOverheadTokens: 258 },
+  geminiFlash: { label: "Gemini 2.5 Flash (Fast Agent)", usdPer1M: 0.3, visionOverheadTokens: 258 }
+};
+function resolveAxCalibration(rulePackId = "nielsen-10") {
+  const key = String(rulePackId || "nielsen-10").toLowerCase();
+  if (key.includes("saas")) return AX_CALIBRATION_PROFILES.saas;
+  if (key.includes("ecom")) return AX_CALIBRATION_PROFILES.ecommerce;
+  if (key.includes("fin") || key.includes("bank")) return AX_CALIBRATION_PROFILES.fintech;
+  return AX_CALIBRATION_PROFILES["nielsen-10"];
+}
+function clampScore(val) {
+  return Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+}
+function getAxGrade(score) {
+  if (score >= 92) return "A+";
+  if (score >= 85) return "A";
+  if (score >= 75) return "B";
+  if (score >= 60) return "C";
+  if (score >= 45) return "D";
+  return "F";
+}
+function formatUsd(amount) {
+  if (amount < 5e-4) return "<$0.001";
+  if (amount < 0.01) return `$${amount.toFixed(4)}`;
+  return `$${amount.toFixed(3)}`;
+}
+function normalizeAxTelemetry(pageData = {}) {
+  if (pageData.axTelemetry && typeof pageData.axTelemetry === "object") {
+    return {
+      ...pageData.axTelemetry,
+      mainWorld: {
+        ...pageData.axTelemetry.mainWorld || {},
+        ...pageData.mainWorldSignals || {}
+      },
+      llmsTxtStatus: pageData.llmsTxtStatus || pageData.axTelemetry.llmsTxtStatus || null
+    };
+  }
+  const totalInteractive = pageData.accessibility?.totalInteractiveElements || (pageData.content?.ctas?.length || 0) + (pageData.content?.totalLinks || 0);
+  const unlabeled = pageData.accessibility?.unlabeledInteractives || [];
+  const ctas = pageData.content?.ctas || [];
+  const forms = pageData.structure?.forms || [];
+  const headings = pageData.structure?.headings || [];
+  const landmarks = pageData.structure?.landmarks || [];
+  const domSize = pageData.performance?.domSize || Math.max(60, totalInteractive * 6);
+  const htmlSize = pageData.performance?.htmlSize || domSize * 110;
+  const interactiveNodes = [];
+  ctas.forEach((cta, idx) => {
+    const hasName = Boolean(cta.text && cta.text.trim());
+    interactiveNodes.push({
+      selector: `${cta.tag || "button"}:nth-of-type(${idx + 1})`,
+      tag: cta.tag || "button",
+      computedRole: cta.tag === "a" ? "link" : "button",
+      accessibleName: (cta.text || "").trim(),
+      nameSource: hasName ? "text" : "missing",
+      isPseudoElement: cta.tag === "div" || cta.tag === "span",
+      hasKeyboardAccess: cta.tag !== "div" && cta.tag !== "span",
+      hasClickHandler: true,
+      rect: { x: 24, y: 80 + idx * 44, width: 140, height: 38, inViewport: idx < 12 },
+      hitTest: { tested: true, passed: true, occludedBy: null },
+      undersizedTarget: false,
+      crowdedTarget: false,
+      needsStateAttr: false,
+      hasStateAttr: true
+    });
+  });
+  unlabeled.forEach((u, idx) => {
+    interactiveNodes.push({
+      selector: u.element || `${u.tag || "button"}[data-unlabeled="${idx}"]`,
+      tag: u.tag || "button",
+      computedRole: u.tag === "a" ? "link" : "button",
+      accessibleName: "",
+      nameSource: "missing",
+      isPseudoElement: u.tag === "div" || u.tag === "span",
+      hasKeyboardAccess: u.tag !== "div" && u.tag !== "span",
+      hasClickHandler: true,
+      rect: { x: 24, y: 200 + idx * 36, width: 32, height: 32, inViewport: true },
+      hitTest: { tested: true, passed: true, occludedBy: null },
+      undersizedTarget: false,
+      crowdedTarget: false,
+      needsStateAttr: false,
+      hasStateAttr: true
+    });
+  });
+  const meaningfulAxNodes = Math.max(
+    1,
+    totalInteractive + headings.length + landmarks.length + (pageData.content?.imageCount || 0) - (pageData.content?.imagesWithoutAlt || 0)
+  );
+  const totalAxNodes = Math.max(meaningfulAxNodes, Math.round(domSize * 0.58));
+  const estimatedAxChars = totalAxNodes * 42;
+  const snapshotLines = [];
+  landmarks.slice(0, 5).forEach((lm) => {
+    snapshotLines.push(`- ${lm.role}${lm.label ? ` "${lm.label}"` : ""}`);
+  });
+  headings.slice(0, 6).forEach((h) => {
+    snapshotLines.push(`  - heading "${h.text}" [level=${h.level}]`);
+  });
+  interactiveNodes.slice(0, 12).forEach((node, idx) => {
+    snapshotLines.push(`  - ${node.computedRole || "generic"} "${node.accessibleName || ""}" [ref=@e${idx + 1}]`);
+  });
+  const totalFields = forms.reduce((sum, f) => sum + (f.fields?.length || 0), 0);
+  const labeledFields = forms.reduce((sum, f) => sum + (f.fields || []).filter((fl) => Boolean(fl.label)).length, 0);
+  const formsWithError = forms.filter((f) => f.hasErrorDisplay).length;
+  return {
+    instrumentationMode: "dom-synthesized",
+    interactiveNodes,
+    totalInteractiveCount: Math.max(totalInteractive, interactiveNodes.length),
+    treeStats: {
+      totalDomNodes: domSize,
+      rawHtmlChars: htmlSize,
+      totalAxNodes,
+      meaningfulAxNodes,
+      genericWrapperAxNodes: Math.max(0, totalAxNodes - meaningfulAxNodes),
+      unhiddenDecorativeSvgs: 0,
+      nonVirtualizedLists: 0,
+      serializedAxChars: estimatedAxChars,
+      axSnapshotPreview: snapshotLines.join("\n")
+    },
+    asyncStats: {
+      clsScore: 0,
+      unmarkedLoadingIndicators: pageData.performance?.loadingState?.hasSkeletons && !pageData.performance?.loadingState?.hasProgressBars ? 1 : 0,
+      totalLoadingIndicators: pageData.performance?.loadingState?.hasLoadingIndicators ? 1 : 0,
+      deadHydrationControls: 0,
+      pendingResourceCount: 0,
+      hydrationDetected: false
+    },
+    formStateStats: {
+      totalFormFields: totalFields,
+      programmaticallyLabeledFields: labeledFields,
+      placeholderOnlyFields: forms.reduce((sum, f) => sum + (f.fields || []).filter((fl) => !fl.label && fl.placeholder).length, 0),
+      autocompleteCoveredFields: totalFields,
+      syntheticInputTraps: 0,
+      statefulWidgetsTotal: 0,
+      statefulWidgetsWithAria: 0,
+      liveRegionCount: formsWithError,
+      formsCount: forms.length,
+      formsWithErrorContainer: formsWithError
+    },
+    protocolStats: {
+      jsonLdTypes: [],
+      hasActionSchema: false,
+      declarativeAgentTools: 0,
+      hasSkipLink: Boolean(pageData.navigation?.skipLinks || pageData.accessibility?.hasSkipNav),
+      hasMainLandmark: landmarks.some((l) => l.role === "main"),
+      modalWallDetected: false,
+      modalWallSelector: null,
+      crossOriginIframeCount: pageData.performance?.iframeCount || 0,
+      unlabeledIframeCount: 0,
+      antiBotChallengeDetected: false,
+      antiBotProvider: null
+    },
+    mainWorld: pageData.mainWorldSignals || {
+      webMcpSupported: false,
+      webMcpTools: [],
+      framework: null,
+      hydrationComplete: true
+    },
+    llmsTxtStatus: pageData.llmsTxtStatus || null
+  };
+}
+function runAxAudit(pageData = {}, options = {}) {
+  const rulePackId = options.rulePackId || "nielsen-10";
+  const calibration = resolveAxCalibration(rulePackId);
+  const t = normalizeAxTelemetry(pageData);
+  const th = calibration.thresholds;
+  const w = calibration.weights;
+  const nodes = Array.isArray(t.interactiveNodes) ? t.interactiveNodes : [];
+  const totalInteractive = Math.max(nodes.length, Number(t.totalInteractiveCount) || 0);
+  const unnamedNodes = nodes.filter((n) => !n.accessibleName || n.nameSource === "missing");
+  const weakNamedNodes = nodes.filter((n) => n.nameSource === "placeholder-only" || n.nameSource === "title-only");
+  const pseudoDivTraps = nodes.filter((n) => n.isPseudoElement && (!n.computedRole || n.computedRole === "generic" || n.computedRole === "none" || n.computedRole === "presentation" || !n.hasKeyboardAccess));
+  const suppressedRoleNodes = nodes.filter((n) => n.roleSuppressed || n.ariaHiddenInteractive);
+  const signatureCounts = /* @__PURE__ */ new Map();
+  nodes.forEach((n) => {
+    const name = (n.accessibleName || "").trim().toLowerCase();
+    const role = (n.computedRole || "generic").toLowerCase();
+    if (!name || role === "generic") return;
+    const sig = `${role}::${name}`;
+    const prev = signatureCounts.get(sig) || { count: 0, role, name: n.accessibleName.trim(), selectors: [], targets: /* @__PURE__ */ new Set() };
+    prev.count += 1;
+    if (prev.selectors.length < 4 && n.selector) prev.selectors.push(n.selector);
+    prev.targets.add(n.href || n.selector || String(prev.count));
+    signatureCounts.set(sig, prev);
+  });
+  const ambiguousLocators = [];
+  let ambiguousInstanceCount = 0;
+  for (const entry of signatureCounts.values()) {
+    if (entry.count > 1 && entry.targets.size > 1) {
+      ambiguousLocators.push({
+        role: entry.role,
+        name: entry.name,
+        count: entry.count,
+        selectors: entry.selectors
+      });
+      ambiguousInstanceCount += entry.count - 1;
+    }
+  }
+  const defectiveGroundingSet = /* @__PURE__ */ new Set();
+  unnamedNodes.forEach((n) => defectiveGroundingSet.add(n.selector));
+  pseudoDivTraps.forEach((n) => defectiveGroundingSet.add(n.selector));
+  suppressedRoleNodes.forEach((n) => defectiveGroundingSet.add(n.selector));
+  const groundedCount = totalInteractive > 0 ? Math.max(0, totalInteractive - defectiveGroundingSet.size) : 1;
+  const groundingRatio = totalInteractive > 0 ? groundedCount / totalInteractive : 1;
+  const ambiguityPenalty = totalInteractive > 0 ? Math.min(0.25, ambiguousInstanceCount / totalInteractive * 0.6) : 0;
+  const weakNamePenalty = totalInteractive > 0 ? Math.min(0.1, weakNamedNodes.length / totalInteractive * 0.3) : 0;
+  const effectiveGroundingRatio = Math.max(0, groundingRatio - ambiguityPenalty - weakNamePenalty);
+  const ax1Score = clampScore(effectiveGroundingRatio * 100);
+  const ax1Status = effectiveGroundingRatio >= th.groundingPass ? "pass" : effectiveGroundingRatio >= th.groundingWarn ? "warning" : "fail";
+  const ax1Issues = [];
+  if (pseudoDivTraps.length > 0) {
+    const sample = pseudoDivTraps[0];
+    ax1Issues.push({
+      metricId: "ax-1",
+      severity: pseudoDivTraps.length >= 3 ? "critical" : "moderate",
+      priority: "high",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${pseudoDivTraps.length} clickable non-semantic container(s) (<${sample.tag}>) lack interactive ARIA role or keyboard focusability \u2014 invisible as actionable controls in Playwright MCP / AXTree.`,
+      element: sample.selector,
+      recommendation: `Replace clickable <${sample.tag}> wrappers with native <button type="button"> or <a href="..."> elements.`,
+      codeFix: {
+        language: "html",
+        before: `<${sample.tag} class="btn" onClick={handleAction}>${sample.accessibleName || "Action"}</${sample.tag}>`,
+        after: `<button type="button" class="btn" onClick={handleAction}>${sample.accessibleName || "Action"}</button>`
+      }
+    });
+  }
+  if (unnamedNodes.length > 0) {
+    const sample = unnamedNodes[0];
+    ax1Issues.push({
+      metricId: "ax-1",
+      severity: "critical",
+      priority: "high",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${unnamedNodes.length} interactive control(s) expose an empty accessible name (name: "") in the Accessibility Tree, preventing semantic agent targeting.`,
+      element: sample.selector,
+      recommendation: "Add a concise, action-oriented aria-label or visible text label to every icon button, link, and form input.",
+      codeFix: {
+        language: "html",
+        before: `<${sample.tag || "button"} class="icon-btn"><svg>...</svg></${sample.tag || "button"}>`,
+        after: `<${sample.tag || "button"} type="button" class="icon-btn" aria-label="Open menu"><svg aria-hidden="true">...</svg></${sample.tag || "button"}>`
+      }
+    });
+  }
+  if (ambiguousLocators.length > 0) {
+    const topAmb = ambiguousLocators[0];
+    ax1Issues.push({
+      metricId: "ax-1",
+      severity: "moderate",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${ambiguousLocators.length} ambiguous role+name locator collision(s) detected (e.g. ${topAmb.count} distinct ${topAmb.role}s named "${topAmb.name}"), forcing agents to guess indices.`,
+      element: topAmb.selectors[0] || "",
+      recommendation: `Disambiguate repeated "${topAmb.name}" controls using contextual aria-label or visually-hidden subject text (e.g. "${topAmb.name} Pro Plan").`,
+      codeFix: {
+        language: "html",
+        before: `<button type="button">${topAmb.name}</button>`,
+        after: `<button type="button" aria-label="${topAmb.name} \u2014 Item Name">${topAmb.name}</button>`
+      }
+    });
+  }
+  const ts = t.treeStats || {};
+  const totalDomNodes = Math.max(1, Number(ts.totalDomNodes) || 1);
+  const totalAxNodes = Math.max(1, Number(ts.totalAxNodes) || 1);
+  const meaningfulAxNodes = Math.min(totalAxNodes, Math.max(1, Number(ts.meaningfulAxNodes) || 1));
+  const serializedAxChars = Math.max(120, Number(ts.serializedAxChars) || totalAxNodes * 40);
+  const rawHtmlChars = Math.max(serializedAxChars, Number(ts.rawHtmlChars) || totalDomNodes * 105);
+  const estimatedAxTokens = Math.max(25, Math.round(serializedAxChars / 3.8));
+  const estimatedRawHtmlTokens = Math.max(estimatedAxTokens, Math.round(rawHtmlChars / 3.8));
+  const snr = Number((meaningfulAxNodes / totalAxNodes).toFixed(3));
+  const unhiddenSvgs = Number(ts.unhiddenDecorativeSvgs) || 0;
+  const nonVirtualizedLists = Number(ts.nonVirtualizedLists) || 0;
+  let tokenSubScore = 100;
+  if (estimatedAxTokens > th.tokenPass) {
+    const excessRatio = (estimatedAxTokens - th.tokenPass) / Math.max(1, th.tokenWarn - th.tokenPass);
+    tokenSubScore = Math.max(15, Math.round(100 - excessRatio * 50));
+  }
+  let snrSubScore = 100;
+  if (snr < th.snrPass) {
+    const deficit = (th.snrPass - snr) / Math.max(0.05, th.snrPass - th.snrWarn);
+    snrSubScore = Math.max(15, Math.round(100 - deficit * 45));
+  }
+  const svgPenalty = Math.min(20, unhiddenSvgs > 5 ? Math.round((unhiddenSvgs - 5) * 0.8) : 0);
+  const listPenalty = Math.min(20, nonVirtualizedLists * 10);
+  const ax2Score = clampScore(tokenSubScore * 0.55 + snrSubScore * 0.45 - svgPenalty - listPenalty);
+  const ax2Status = estimatedAxTokens <= th.tokenPass && snr >= th.snrPass && nonVirtualizedLists === 0 ? "pass" : estimatedAxTokens <= th.tokenWarn && snr >= th.snrWarn ? "warning" : "fail";
+  const stepCostEstimates = {};
+  for (const [key, modelCfg] of Object.entries(AGENT_MODEL_PRICING_PER_1M)) {
+    const stepInputTokens = estimatedAxTokens + modelCfg.visionOverheadTokens;
+    const stepUsd = stepInputTokens / 1e6 * modelCfg.usdPer1M;
+    stepCostEstimates[key] = {
+      label: modelCfg.label,
+      tokensPerStep: stepInputTokens,
+      usdPerStep: stepUsd,
+      formattedStep: formatUsd(stepUsd),
+      formatted10Steps: formatUsd(stepUsd * 10)
+    };
+  }
+  const ax2Issues = [];
+  if (estimatedAxTokens > th.tokenPass) {
+    ax2Issues.push({
+      metricId: "ax-2",
+      severity: estimatedAxTokens > th.tokenWarn ? "critical" : "moderate",
+      priority: estimatedAxTokens > th.tokenWarn ? "high" : "medium",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `AXTree snapshot consumes ~${estimatedAxTokens.toLocaleString()} tokens (${totalAxNodes.toLocaleString()} AX nodes, SNR ${Math.round(snr * 100)}%), inflating multi-step agent context latency and cost.`,
+      element: "body",
+      recommendation: 'Prune redundant wrapper <div> nodes, mark decorative SVGs/backdrops with aria-hidden="true", and apply inert/hidden to offscreen drawers or virtualize long lists.'
+    });
+  }
+  if (unhiddenSvgs > 5) {
+    ax2Issues.push({
+      metricId: "ax-2",
+      severity: unhiddenSvgs > 20 ? "moderate" : "minor",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${unhiddenSvgs} decorative inline <svg> elements lack aria-hidden="true", leaking noisy vector nodes into the Accessibility Tree.`,
+      element: ts.sampleUnhiddenSvgSelector || 'svg:not([aria-hidden="true"])',
+      recommendation: 'Add aria-hidden="true" focusable="false" to purely decorative inline <svg> icons.',
+      codeFix: {
+        language: "html",
+        before: '<svg viewBox="0 0 24 24"><path d="..."/></svg>',
+        after: '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="..."/></svg>'
+      }
+    });
+  }
+  if (nonVirtualizedLists > 0) {
+    ax2Issues.push({
+      metricId: "ax-2",
+      severity: "moderate",
+      priority: "medium",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `${nonVirtualizedLists} large unvirtualized list/grid container(s) (>75 simultaneous repeated items) detected, causing heavy AXTree context bloat.`,
+      element: ts.sampleLargeListSelector || "ul, tbody",
+      recommendation: "Use pagination, windowed list virtualization, or content-visibility / collapsed disclosure for large item collections."
+    });
+  }
+  const testedNodes = nodes.filter((n) => n.hitTest?.tested);
+  const occludedNodes = testedNodes.filter((n) => !n.hitTest.passed);
+  const undersizedNodes = nodes.filter((n) => n.rect?.inViewport && n.undersizedTarget);
+  const crowdedNodes = nodes.filter((n) => n.rect?.inViewport && n.crowdedTarget);
+  const hitTestPassRatio = testedNodes.length > 0 ? (testedNodes.length - occludedNodes.length) / testedNodes.length : 1;
+  const viewportCount = Math.max(1, testedNodes.length);
+  const undersizedPenalty = Math.min(22, Math.round(undersizedNodes.length / viewportCount * 35));
+  const crowdedPenalty = Math.min(15, Math.round(crowdedNodes.length / viewportCount * 25));
+  const ax3Score = clampScore(hitTestPassRatio * 100 - undersizedPenalty - crowdedPenalty);
+  const ax3Status = hitTestPassRatio >= th.hitTestPass && undersizedPenalty <= 5 ? "pass" : hitTestPassRatio >= th.hitTestWarn && undersizedPenalty <= 15 ? "warning" : "fail";
+  const ax3Issues = [];
+  if (occludedNodes.length > 0) {
+    const sample = occludedNodes[0];
+    const blocker = sample.hitTest?.occludedBy || "overlapping overlay";
+    ax3Issues.push({
+      metricId: "ax-3",
+      severity: "critical",
+      priority: "high",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${occludedNodes.length} visible interactive element(s) fail center-coordinate hit-testing due to overlapping layer (${blocker}) \u2014 Vision & Playwright click actions will be intercepted.`,
+      element: sample.selector,
+      recommendation: `Set pointer-events: none on decorative/transparent overlays (${blocker}), adjust sticky header scroll-margin-top / z-index stacking, or mark background content inert while a modal is open.`,
+      codeFix: {
+        language: "css",
+        before: `${blocker} {
+  position: fixed;
+  opacity: 0;
+  pointer-events: auto;
+}`,
+        after: `${blocker} {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}`
+      }
+    });
+  }
+  if (undersizedNodes.length > 0) {
+    const sample = undersizedNodes[0];
+    const wPx = Math.round(sample.rect?.width || 0);
+    const hPx = Math.round(sample.rect?.height || 0);
+    ax3Issues.push({
+      metricId: "ax-3",
+      severity: undersizedNodes.length > 4 ? "moderate" : "minor",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${undersizedNodes.length} interactive target(s) are smaller than 24\xD724 CSS px (e.g. ${wPx}\xD7${hPx}px on ${sample.selector}), increasing VLM coordinate misclick rates and violating WCAG 2.5.8.`,
+      element: sample.selector,
+      recommendation: "Enforce min-inline-size: 24px; min-block-size: 24px (ideally 32\xD732px+) via padding on interactive targets.",
+      codeFix: {
+        language: "css",
+        before: `${sample.selector} { width: ${wPx}px; height: ${hPx}px; }`,
+        after: `${sample.selector} { min-inline-size: 28px; min-block-size: 28px; padding: 6px; }`
+      }
+    });
+  }
+  const as = t.asyncStats || {};
+  const clsScore = Number(as.clsScore) || 0;
+  const unmarkedLoaders = Number(as.unmarkedLoadingIndicators) || 0;
+  const deadHydrationControls = Number(as.deadHydrationControls) || 0;
+  const pendingResources = Number(as.pendingResourceCount) || 0;
+  const hydrationIncomplete = t.mainWorld?.hydrationComplete === false;
+  let ax4Raw = 100;
+  if (clsScore > th.clsPass) {
+    ax4Raw -= clsScore > th.clsWarn ? 30 : 15;
+  }
+  if (unmarkedLoaders > 0) {
+    ax4Raw -= Math.min(25, unmarkedLoaders * 12);
+  }
+  if (deadHydrationControls > 0) {
+    ax4Raw -= Math.min(35, deadHydrationControls * 10);
+  }
+  if (hydrationIncomplete) {
+    ax4Raw -= 20;
+  }
+  if (pendingResources > 6) {
+    ax4Raw -= 10;
+  }
+  const ax4Score = clampScore(ax4Raw);
+  const ax4Status = ax4Score >= 85 ? "pass" : ax4Score >= 65 ? "warning" : "fail";
+  const ax4Issues = [];
+  if (deadHydrationControls > 0 || hydrationIncomplete) {
+    ax4Issues.push({
+      metricId: "ax-4",
+      severity: "critical",
+      priority: "high",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `${deadHydrationControls} visually clickable non-native element(s) have cursor:pointer styling but no bound click/keyboard handler (SSR hydration gap or dead interactive trap).`,
+      element: as.sampleDeadControlSelector || '[style*="cursor: pointer"]',
+      recommendation: 'Use native <button>/<a href> controls or disable/mark controls with aria-busy="true" until client hydration attaches event listeners.'
+    });
+  }
+  if (unmarkedLoaders > 0) {
+    ax4Issues.push({
+      metricId: "ax-4",
+      severity: "moderate",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${unmarkedLoaders} visual loading/skeleton element(s) lack machine-readable busy semantics (aria-busy="true" or role="progressbar"), causing agents to act on incomplete async state.`,
+      element: as.sampleUnmarkedLoaderSelector || '[class*="skeleton"], [class*="spinner"]',
+      recommendation: 'Add aria-busy="true" to async data containers while fetching and expose <progress> or role="progressbar" on loading indicators.',
+      codeFix: {
+        language: "html",
+        before: '<div class="results-panel"><div class="skeleton-card"></div></div>',
+        after: '<div class="results-panel" aria-busy="true"><div class="skeleton-card" role="progressbar" aria-label="Loading results"></div></div>'
+      }
+    });
+  }
+  if (clsScore > th.clsPass) {
+    ax4Issues.push({
+      metricId: "ax-4",
+      severity: clsScore > th.clsWarn ? "critical" : "moderate",
+      priority: "high",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `Cumulative Layout Shift (CLS: ${clsScore.toFixed(3)}) shifts target coordinates between screenshot capture and agent click dispatch.`,
+      element: "main, body",
+      recommendation: "Reserve explicit width/height or aspect-ratio on images, embeds, and async banners to keep bounding-box coordinates stable."
+    });
+  }
+  const fs2 = t.formStateStats || {};
+  const totalFields = Number(fs2.totalFormFields) || 0;
+  const labeledFields = Number(fs2.programmaticallyLabeledFields) || 0;
+  const placeholderOnlyFields = Number(fs2.placeholderOnlyFields) || 0;
+  const syntheticInputTraps = Number(fs2.syntheticInputTraps) || 0;
+  const statefulTotal = Number(fs2.statefulWidgetsTotal) || 0;
+  const statefulWithAria = Number(fs2.statefulWidgetsWithAria) || 0;
+  const liveRegionCount = Number(fs2.liveRegionCount) || 0;
+  const formsCount = Number(fs2.formsCount) || 0;
+  const formsWithError = Number(fs2.formsWithErrorContainer) || 0;
+  const fieldLabelRatio = totalFields > 0 ? labeledFields / totalFields : 1;
+  const widgetStateRatio = statefulTotal > 0 ? statefulWithAria / statefulTotal : 1;
+  const formFeedbackRatio = formsCount > 0 ? Math.min(1, (formsWithError + (liveRegionCount > 0 ? 1 : 0)) / formsCount) : 1;
+  let ax5Combined = fieldLabelRatio * 0.45 + widgetStateRatio * 0.35 + formFeedbackRatio * 0.2;
+  if (syntheticInputTraps > 0) {
+    ax5Combined -= Math.min(0.3, syntheticInputTraps * 0.1);
+  }
+  if (placeholderOnlyFields > 0 && totalFields > 0) {
+    ax5Combined -= Math.min(0.15, placeholderOnlyFields / totalFields * 0.25);
+  }
+  const ax5Ratio = Math.max(0, Math.min(1, ax5Combined));
+  const ax5Score = clampScore(ax5Ratio * 100);
+  const ax5Status = ax5Ratio >= th.statePass ? "pass" : ax5Ratio >= th.stateWarn ? "warning" : "fail";
+  const ax5Issues = [];
+  if (statefulTotal > statefulWithAria) {
+    const missingCount = statefulTotal - statefulWithAria;
+    ax5Issues.push({
+      metricId: "ax-5",
+      severity: "moderate",
+      priority: "high",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${missingCount} stateful toggle/dropdown/tab control(s) omit ARIA state attributes (aria-expanded, aria-selected, aria-checked), leaving agents blind to whether an action succeeded.`,
+      element: fs2.sampleStatefulMissingSelector || 'button[class*="dropdown"], [role="tab"]',
+      recommendation: 'Synchronize aria-expanded="true|false", aria-selected, or aria-checked on every disclosure, menu trigger, tab, and custom switch.',
+      codeFix: {
+        language: "html",
+        before: '<button type="button" class="dropdown-trigger">Options</button>',
+        after: '<button type="button" class="dropdown-trigger" aria-expanded="false" aria-haspopup="menu" aria-controls="options-menu">Options</button>'
+      }
+    });
+  }
+  if (totalFields > labeledFields || placeholderOnlyFields > 0) {
+    const unlabeledFieldCount = Math.max(totalFields - labeledFields, placeholderOnlyFields);
+    ax5Issues.push({
+      metricId: "ax-5",
+      severity: "critical",
+      priority: "high",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${unlabeledFieldCount} form input(s) lack programmatic <label for="..."> association (or rely solely on disappearing placeholder text).`,
+      element: fs2.sampleUnlabeledFieldSelector || "input, select, textarea",
+      recommendation: 'Bind every input to an explicit <label for="id">, include autocomplete purpose tokens, and expose validation errors via aria-invalid + aria-describedby.',
+      codeFix: {
+        language: "html",
+        before: '<input type="email" placeholder="Work email">',
+        after: '<label for="work-email">Work email</label>\n<input id="work-email" name="email" type="email" autocomplete="email" required>'
+      }
+    });
+  }
+  if (formsCount > 0 && formsWithError === 0 && liveRegionCount === 0) {
+    ax5Issues.push({
+      metricId: "ax-5",
+      severity: "minor",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `${formsCount} form(s) have no semantic live status/alert container (role="alert", role="status", or aria-live), risking silent validation failures or hallucinated agent completion.`,
+      element: "form",
+      recommendation: 'Provide a persistent <div role="status" aria-live="polite"> or field-linked aria-errormessage region for deterministic post-submit feedback.'
+    });
+  }
+  if (syntheticInputTraps > 0) {
+    ax5Issues.push({
+      metricId: "ax-5",
+      severity: "moderate",
+      priority: "medium",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `${syntheticInputTraps} custom synthetic input/select widget(s) replace native form controls without full combobox/textbox semantics, breaking programmatic fill actions.`,
+      element: fs2.sampleSyntheticSelector || '[contenteditable="true"]',
+      recommendation: "Prefer native <input>, <textarea>, and <select> elements, or implement full WAI-ARIA combobox/listbox keyboard & value contracts."
+    });
+  }
+  const ps = t.protocolStats || {};
+  const mw = t.mainWorld || {};
+  const webMcpTools = Array.isArray(mw.webMcpTools) ? mw.webMcpTools : [];
+  const hasWebMcp = webMcpTools.length > 0 || (Number(ps.declarativeAgentTools) || 0) > 0;
+  const hasLlmsTxt = t.llmsTxtStatus?.available === true || Boolean(ps.hasLlmsTxtLink);
+  const jsonLdTypes = Array.isArray(ps.jsonLdTypes) ? ps.jsonLdTypes : [];
+  const hasStructuredData = jsonLdTypes.length > 0;
+  const hasSemanticLandmarks = Boolean(ps.hasMainLandmark) && Boolean(ps.hasSkipLink);
+  const modalWall = Boolean(ps.modalWallDetected);
+  const antiBot = Boolean(ps.antiBotChallengeDetected);
+  const unlabeledIframes = Number(ps.unlabeledIframeCount) || 0;
+  let ax6Raw = 62;
+  if (hasSemanticLandmarks) ax6Raw += 10;
+  else if (ps.hasMainLandmark) ax6Raw += 5;
+  if (hasStructuredData) ax6Raw += 10;
+  if (hasLlmsTxt) ax6Raw += 10;
+  if (hasWebMcp) ax6Raw += 12;
+  if (modalWall) ax6Raw -= 35;
+  if (antiBot) ax6Raw -= 25;
+  if (unlabeledIframes > 0) ax6Raw -= Math.min(18, unlabeledIframes * 9);
+  const ax6Score = clampScore(ax6Raw);
+  const ax6Status = !modalWall && !antiBot && ax6Score >= 78 ? "pass" : !modalWall && ax6Score >= 55 ? "warning" : "fail";
+  const ax6Issues = [];
+  if (modalWall) {
+    ax6Issues.push({
+      metricId: "ax-6",
+      severity: "critical",
+      priority: "high",
+      fixEffort: "medium",
+      isQuickWin: false,
+      description: `Full-viewport overlay wall (${ps.modalWallSelector || "modal backdrop"}) blocks autonomous navigation without native <dialog> inert isolation.`,
+      element: ps.modalWallSelector || "body",
+      recommendation: 'Use native <dialog> with clear "Close" / "Reject non-essential" buttons so agents can deterministically dismiss interstitials.'
+    });
+  }
+  if (antiBot) {
+    ax6Issues.push({
+      metricId: "ax-6",
+      severity: "moderate",
+      priority: "medium",
+      fixEffort: "hard",
+      isQuickWin: false,
+      description: `Anti-bot / CAPTCHA challenge widget detected (${ps.antiBotProvider || "challenge iframe"}). Autonomous user-authorized agents will halt on this route unless WebMCP or authenticated agent tokens are supported.`,
+      element: 'iframe[title*="challenge" i], .cf-turnstile, .g-recaptcha',
+      recommendation: "For legitimate user-delegated agent workflows, expose authenticated API/WebMCP actions or Signed Agent / Web Bot Auth verification."
+    });
+  }
+  if (!ps.hasMainLandmark || !ps.hasSkipLink) {
+    ax6Issues.push({
+      metricId: "ax-6",
+      severity: "minor",
+      priority: "medium",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: `Missing ${!ps.hasMainLandmark ? "<main> landmark" : "skip-to-content link"} slows down initial AXTree region scoping.`,
+      element: "body",
+      recommendation: 'Wrap primary page content in a single <main id="main-content"> landmark and provide a <a href="#main-content" class="skip-link">Skip to main content</a> link.'
+    });
+  }
+  if (!hasLlmsTxt && !hasWebMcp) {
+    ax6Issues.push({
+      metricId: "ax-6",
+      severity: "minor",
+      priority: "low",
+      fixEffort: "easy",
+      isQuickWin: true,
+      description: "No /llms.txt discovery index or WebMCP (navigator.modelContext) client tools registered \u2014 agents must rely strictly on UI scraping instead of structured capability calls.",
+      element: "head",
+      recommendation: "Publish a concise /llms.txt index at the domain root and register high-value interactive actions via navigator.modelContext.registerTool (WebMCP)."
+    });
+  }
+  const metrics = [
+    {
+      id: "ax-1-semantic-grounding",
+      code: "AX-1",
+      name: "Semantic Grounding & Locator Uniqueness",
+      shortName: "Semantic Grounding",
+      weight: w.ax1,
+      weightPercent: Math.round(w.ax1 * 100),
+      score: ax1Score,
+      status: ax1Status,
+      valueFormatted: `${Math.round(effectiveGroundingRatio * 100)}% grounded`,
+      thresholdFormatted: `>= ${Math.round(th.groundingPass * 100)}%`,
+      summary: `${groundedCount}/${totalInteractive} interactive controls grounded \xB7 ${pseudoDivTraps.length} <div> traps \xB7 ${unnamedNodes.length} unnamed \xB7 ${ambiguousLocators.length} ambiguous collisions`,
+      details: {
+        totalInteractive,
+        groundedCount,
+        unnamedCount: unnamedNodes.length,
+        pseudoDivTrapCount: pseudoDivTraps.length,
+        weakNamedCount: weakNamedNodes.length,
+        ambiguousLocatorGroups: ambiguousLocators.slice(0, 8)
+      },
+      issues: ax1Issues
+    },
+    {
+      id: "ax-2-token-snr",
+      code: "AX-2",
+      name: "AXTree Signal-to-Noise Ratio & Token Cost",
+      shortName: "AXTree Token & SNR",
+      weight: w.ax2,
+      weightPercent: Math.round(w.ax2 * 100),
+      score: ax2Score,
+      status: ax2Status,
+      valueFormatted: `~${estimatedAxTokens.toLocaleString()} tok \xB7 ${Math.round(snr * 100)}% SNR`,
+      thresholdFormatted: `<= ${th.tokenPass.toLocaleString()} tok`,
+      summary: `~${estimatedAxTokens.toLocaleString()} AX tokens (vs ~${estimatedRawHtmlTokens.toLocaleString()} raw HTML tokens) \xB7 ${meaningfulAxNodes}/${totalAxNodes} meaningful AX nodes \xB7 ${unhiddenSvgs} unhidden SVGs`,
+      details: {
+        totalDomNodes,
+        totalAxNodes,
+        meaningfulAxNodes,
+        snr,
+        estimatedAxTokens,
+        estimatedRawHtmlTokens,
+        unhiddenDecorativeSvgs: unhiddenSvgs,
+        nonVirtualizedLists
+      },
+      issues: ax2Issues
+    },
+    {
+      id: "ax-3-spatial-hit-test",
+      code: "AX-3",
+      name: "Spatial Hit-Test Integrity & Ghost Layers",
+      shortName: "Hit-Test & Occlusion",
+      weight: w.ax3,
+      weightPercent: Math.round(w.ax3 * 100),
+      score: ax3Score,
+      status: ax3Status,
+      valueFormatted: `${Math.round(hitTestPassRatio * 100)}% unobstructed`,
+      thresholdFormatted: `>= ${Math.round(th.hitTestPass * 100)}%`,
+      summary: `${testedNodes.length - occludedNodes.length}/${testedNodes.length} viewport targets pass center hit-test \xB7 ${occludedNodes.length} occluded \xB7 ${undersizedNodes.length} <24px targets`,
+      details: {
+        testedViewportTargets: testedNodes.length,
+        occludedCount: occludedNodes.length,
+        undersizedCount: undersizedNodes.length,
+        crowdedCount: crowdedNodes.length,
+        occludedSamples: occludedNodes.slice(0, 8).map((n) => ({
+          target: n.selector,
+          name: n.accessibleName,
+          occludedBy: n.hitTest?.occludedBy
+        }))
+      },
+      issues: ax3Issues
+    },
+    {
+      id: "ax-4-hydration-async",
+      code: "AX-4",
+      name: "Hydration Readiness & Async State Traps",
+      shortName: "Hydration & Async",
+      weight: w.ax4,
+      weightPercent: Math.round(w.ax4 * 100),
+      score: ax4Score,
+      status: ax4Status,
+      valueFormatted: `CLS ${clsScore.toFixed(3)} \xB7 ${deadHydrationControls} dead`,
+      thresholdFormatted: `CLS <= ${th.clsPass.toFixed(2)}`,
+      summary: `${mw.framework ? `Framework: ${mw.framework} \xB7 ` : ""}${deadHydrationControls} unhydrated/dead click traps \xB7 ${unmarkedLoaders} unmarked async loaders \xB7 CLS ${clsScore.toFixed(3)}`,
+      details: {
+        framework: mw.framework || null,
+        hydrationComplete: mw.hydrationComplete !== false,
+        clsScore,
+        deadHydrationControls,
+        unmarkedLoadingIndicators: unmarkedLoaders,
+        pendingResourceCount: pendingResources
+      },
+      issues: ax4Issues
+    },
+    {
+      id: "ax-5-state-feedback",
+      code: "AX-5",
+      name: "Deterministic Action Feedback & State",
+      shortName: "State & Feedback",
+      weight: w.ax5,
+      weightPercent: Math.round(w.ax5 * 100),
+      score: ax5Score,
+      status: ax5Status,
+      valueFormatted: `${Math.round(ax5Ratio * 100)}% observable`,
+      thresholdFormatted: `>= ${Math.round(th.statePass * 100)}%`,
+      summary: `${labeledFields}/${totalFields} labeled inputs \xB7 ${statefulWithAria}/${statefulTotal} ARIA-stateful widgets \xB7 ${liveRegionCount} live feedback region(s)`,
+      details: {
+        totalFields,
+        labeledFields,
+        placeholderOnlyFields,
+        syntheticInputTraps,
+        statefulWidgetsTotal: statefulTotal,
+        statefulWidgetsWithAria: statefulWithAria,
+        liveRegionCount
+      },
+      issues: ax5Issues
+    },
+    {
+      id: "ax-6-agentic-protocol",
+      code: "AX-6",
+      name: "Agentic Protocol (WebMCP / llms.txt) & Friction",
+      shortName: "WebMCP & Protocols",
+      weight: w.ax6,
+      weightPercent: Math.round(w.ax6 * 100),
+      score: ax6Score,
+      status: ax6Status,
+      valueFormatted: [
+        hasWebMcp ? `WebMCP (${webMcpTools.length || ps.declarativeAgentTools})` : null,
+        hasLlmsTxt ? "llms.txt" : null,
+        hasStructuredData ? "JSON-LD" : null
+      ].filter(Boolean).join(" + ") || (modalWall || antiBot ? "Blocker detected" : "UI-only"),
+      thresholdFormatted: "No blockers + Protocol",
+      summary: `WebMCP: ${hasWebMcp ? `Yes (${webMcpTools.length || ps.declarativeAgentTools} tools)` : "No"} \xB7 /llms.txt: ${hasLlmsTxt ? "Yes" : "No"} \xB7 JSON-LD: ${jsonLdTypes.length > 0 ? jsonLdTypes.join(", ") : "None"}${modalWall ? " \xB7 Modal wall!" : ""}`,
+      details: {
+        hasWebMcp,
+        webMcpTools,
+        hasLlmsTxt,
+        llmsTxtUrl: t.llmsTxtStatus?.url || null,
+        jsonLdTypes,
+        hasMainLandmark: Boolean(ps.hasMainLandmark),
+        hasSkipLink: Boolean(ps.hasSkipLink),
+        modalWallDetected: modalWall,
+        antiBotChallengeDetected: antiBot
+      },
+      issues: ax6Issues
+    }
+  ];
+  const weightedSum = metrics.reduce((acc, m) => acc + m.score * m.weight, 0);
+  const overallAxScore = clampScore(weightedSum);
+  const passCount = metrics.filter((m) => m.status === "pass").length;
+  const warnCount = metrics.filter((m) => m.status === "warning").length;
+  const failCount = metrics.filter((m) => m.status === "fail").length;
+  const allAxIssues = metrics.flatMap(
+    (m) => m.issues.map((iss) => ({
+      ...iss,
+      heuristic: `${m.code}: ${m.shortName}`,
+      profile: "AI Browser Agent (AX Engine)"
+    }))
+  );
+  const somMarks = [];
+  const blindSpots = [];
+  const occludedTargets = [];
+  nodes.forEach((n) => {
+    if (!n.selector) return;
+    const isOccluded = n.hitTest?.tested && !n.hitTest.passed;
+    const isBlind = !n.accessibleName || n.nameSource === "missing" || n.isPseudoElement && (!n.computedRole || n.computedRole === "generic" || !n.hasKeyboardAccess);
+    if (isOccluded && occludedTargets.length < 35) {
+      occludedTargets.push({
+        selector: n.selector,
+        role: n.computedRole || n.tag,
+        name: n.accessibleName || "(unnamed)",
+        occludedBy: n.hitTest?.occludedBy || "overlay"
+      });
+    } else if (isBlind && blindSpots.length < 40) {
+      blindSpots.push({
+        selector: n.selector,
+        tag: n.tag,
+        reason: !n.accessibleName ? "Empty accessible name" : `<${n.tag}> without role/keyboard`
+      });
+    } else if (!isBlind && !isOccluded && somMarks.length < 55) {
+      somMarks.push({
+        ref: `@e${somMarks.length + 1}`,
+        selector: n.selector,
+        role: n.computedRole || n.tag,
+        name: (n.accessibleName || "").slice(0, 34)
+      });
+    }
+  });
+  const positives = [];
+  if (ax1Status === "pass") positives.push(`High semantic grounding (${Math.round(effectiveGroundingRatio * 100)}%) \u2014 agents can reliably locate interactive elements via role and name.`);
+  if (ax2Status === "pass") positives.push(`Lean AXTree footprint (~${estimatedAxTokens.toLocaleString()} tokens, ${Math.round(snr * 100)}% SNR) \u2014 fast, low-cost LLM context consumption.`);
+  if (ax3Status === "pass") positives.push(`Clean spatial hit-testing (${Math.round(hitTestPassRatio * 100)}%) \u2014 zero ghost-layer click interceptions across viewport controls.`);
+  if (hasWebMcp) positives.push(`Native W3C WebMCP tools registered (${webMcpTools.map((tl) => tl.name || tl).join(", ") || ps.declarativeAgentTools}) for direct deterministic agent execution.`);
+  if (hasLlmsTxt) positives.push("Machine-readable /llms.txt discovery index is published at the domain root.");
+  if (hasStructuredData) positives.push(`Structured JSON-LD (${jsonLdTypes.slice(0, 4).join(", ")}) aids instant entity comprehension.`);
+  return {
+    score: overallAxScore,
+    grade: getAxGrade(overallAxScore),
+    instrumentationMode: t.instrumentationMode || "mv3-hybrid",
+    archetypeId: calibration.id,
+    archetypeLabel: calibration.label,
+    passCount,
+    warnCount,
+    failCount,
+    totalMetrics: metrics.length,
+    metrics,
+    tokenSimulation: {
+      totalDomNodes,
+      totalAxNodes,
+      meaningfulAxNodes,
+      snr,
+      estimatedAxTokens,
+      estimatedRawHtmlTokens,
+      htmlCompressionPercent: estimatedRawHtmlTokens > 0 ? Math.max(0, Math.round((1 - estimatedAxTokens / estimatedRawHtmlTokens) * 100)) : 0,
+      stepCostEstimates
+    },
+    axSnapshotPreview: ts.axSnapshotPreview || "",
+    xrayTargets: {
+      score: overallAxScore,
+      grade: getAxGrade(overallAxScore),
+      estimatedAxTokens,
+      somMarks,
+      blindSpots,
+      occludedTargets
+    },
+    issues: allAxIssues,
+    positives
+  };
+}
+
 // extension/core/report-generator.js
 function generateReport(data) {
   const {
@@ -1635,6 +2612,7 @@ function generateReport(data) {
     overallScore,
     profileResults,
     accessibilityResults,
+    axResults = null,
     businessContext = null,
     businessAlignment = null,
     issues,
@@ -1643,7 +2621,7 @@ function generateReport(data) {
     costSummary
   } = data;
   const reportObj = {
-    version: "2.2.0",
+    version: "2.3.0",
     url,
     title,
     timestamp,
@@ -1657,6 +2635,7 @@ function generateReport(data) {
     overallScore,
     profileResults,
     accessibilityResults,
+    axResults: axResults || null,
     businessContext,
     businessAlignment,
     issues,
@@ -1681,6 +2660,7 @@ function generateMarkdown(data) {
     overallScore,
     profileResults = {},
     accessibilityResults,
+    axResults = null,
     issues = []
   } = data;
   const lines = [];
@@ -1696,7 +2676,7 @@ function generateMarkdown(data) {
   lines.push(`| **Page Title** | ${title || "N/A"} |`);
   lines.push(`| **Date** | ${new Date(timestamp).toLocaleString()} |`);
   lines.push(`| **Rule Pack** | **${rulePackName}** |`);
-  const modeLabel = mode === "deep" ? `\u{1F52C} Deep (${ruleCount} rules)` : mode === "custom" ? "\u{1F3AF} Custom Selection" : `\u26A1 Quick (${Math.min(3, ruleCount)} rules)`;
+  const modeLabel = mode === "deep" ? `\u{1F52C} Deep (${ruleCount} rules)` : mode === "custom" ? "\u{1F3AF} Custom Selection" : mode === "wcag-only" ? "\u26A1 Instant WCAG (1s)" : mode === "ax-only" ? "\u{1F916} Instant AX (1s)" : `\u26A1 Quick (${Math.min(3, ruleCount)} rules)`;
   lines.push(`| **Analysis Mode** | ${modeLabel} |`);
   lines.push(`| **AI Engine** | \`${model}\` (${data.provider || "ollama"}${data.screenshot ? " \xB7 Vision" : ""}) |`);
   if (data.costSummary) {
@@ -1710,6 +2690,10 @@ function generateMarkdown(data) {
   lines.push(`| **Overall UX Score** | **${overallScore}/100** ${getScoreEmoji(overallScore)} | \`${renderScoreBar(overallScore)}\` (${getScoreGrade(overallScore)}) |`);
   if (accessibilityResults) {
     lines.push(`| **Accessibility (WCAG)** | **${accessibilityResults.score}/100** ${getScoreEmoji(accessibilityResults.score)} | \`${renderScoreBar(accessibilityResults.score)}\` (${accessibilityResults.wcagViolations?.length || 0} WCAG violations) |`);
+  }
+  if (axResults) {
+    const axTok = axResults.tokenSimulation?.estimatedAxTokens || 0;
+    lines.push(`| **\u{1F916} Agent Experience (AX)** | **${axResults.score}/100** ${getScoreEmoji(axResults.score)} | \`${renderScoreBar(axResults.score)}\` (Grade **${axResults.grade}** \xB7 ~${axTok.toLocaleString()} AX tokens/step) |`);
   }
   if (data.businessAlignment) {
     const ba = data.businessAlignment;
@@ -1908,6 +2892,38 @@ function generateMarkdown(data) {
       lines.push("");
     }
   }
+  if (axResults) {
+    const escapeCell = (str) => String(str || "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+    lines.push("---");
+    lines.push("");
+    lines.push(`## \u{1F916} Agent Experience (AX) Engineering Audit \u2014 ${axResults.score}/100 (${axResults.grade})`);
+    lines.push("");
+    lines.push(`- **Calibration Archetype:** ${axResults.archetypeLabel} (\`${axResults.instrumentationMode}\`)`);
+    if (axResults.tokenSimulation) {
+      const ts = axResults.tokenSimulation;
+      const sonnetCost = ts.stepCostEstimates?.claudeSonnet?.formattedStep || "N/A";
+      const gptCost = ts.stepCostEstimates?.gpt41?.formattedStep || "N/A";
+      lines.push(`- **AXTree Footprint:** ~**${ts.estimatedAxTokens.toLocaleString()} tokens/step** (${ts.htmlCompressionPercent}% smaller than raw HTML) \xB7 **SNR:** ${Math.round((ts.snr || 0) * 100)}% (${ts.meaningfulAxNodes}/${ts.totalAxNodes} meaningful AX nodes)`);
+      lines.push(`- **Estimated Agent Cost:** Claude Computer Use: **${sonnetCost}/step** \xB7 OpenAI Operator (GPT-4.1): **${gptCost}/step**`);
+    }
+    lines.push("");
+    lines.push("| Metric | Weight | Score | Status | Measured Value | Target |");
+    lines.push("|:---|:---:|:---:|:---:|:---|:---|");
+    (axResults.metrics || []).forEach((m) => {
+      const stBadge = m.status === "pass" ? "\u2705 PASS" : m.status === "warning" ? "\u26A0\uFE0F WARN" : "\u274C FAIL";
+      lines.push(`| **${escapeCell(m.code)}: ${escapeCell(m.name)}** | ${m.weightPercent}% | **${m.score}/100** | ${stBadge} | ${escapeCell(m.valueFormatted)} | ${escapeCell(m.thresholdFormatted)} |`);
+    });
+    lines.push("");
+    if ((axResults.issues || []).length > 0) {
+      lines.push("### \u{1F6E0}\uFE0F AX Engineering Remediations");
+      lines.push("");
+      axResults.issues.forEach((iss) => {
+        lines.push(`- **[${(iss.severity || "moderate").toUpperCase()}] (${iss.heuristic})** ${iss.description}${iss.element ? ` (\`${iss.element}\`)` : ""}`);
+        if (iss.recommendation) lines.push(`  - **Fix:** ${iss.recommendation}`);
+      });
+      lines.push("");
+    }
+  }
   if (issues.length > 0) {
     lines.push("---");
     lines.push("");
@@ -1940,12 +2956,12 @@ function generateMarkdown(data) {
   }
   lines.push("---");
   lines.push("");
-  lines.push("*Generated by [synthux v2.2](https://synthux.app) \u2014 Open Source AI-Powered UX Audit.*");
+  lines.push("*Generated by [synthux v2.3](https://synthux.app) \u2014 Open Source AI-Powered UX, WCAG & Agent Experience (AX) Audit.*");
   return lines.join("\n");
 }
 function generateJSON(data) {
   return {
-    version: "2.2.0",
+    version: "2.3.0",
     url: data.url,
     title: data.title,
     timestamp: data.timestamp,
@@ -1954,6 +2970,21 @@ function generateJSON(data) {
     rulePackId: data.rulePackId || "nielsen-10",
     rulePackName: data.rulePackName || "Nielsen's 10 Usability Heuristics",
     overallScore: data.overallScore,
+    ax: data.axResults ? {
+      score: data.axResults.score,
+      grade: data.axResults.grade,
+      archetype: data.axResults.archetypeId,
+      tokenSimulation: data.axResults.tokenSimulation,
+      metrics: (data.axResults.metrics || []).map((m) => ({
+        id: m.id,
+        code: m.code,
+        name: m.name,
+        weightPercent: m.weightPercent,
+        score: m.score,
+        status: m.status,
+        value: m.valueFormatted
+      }))
+    } : null,
     businessAlignment: data.businessAlignment || null,
     profiles: Object.fromEntries(
       Object.entries(data.profileResults || {}).map(([id, pr]) => [
@@ -2894,6 +3925,379 @@ var AIClient = class {
   }
 };
 
+// mcp/ax-cdp.js
+import http from "node:http";
+import crypto from "node:crypto";
+var LOOPBACK_HOSTS = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]"]);
+function parseLoopbackCdpEndpoint(rawEndpoint) {
+  if (!rawEndpoint || typeof rawEndpoint !== "string") return null;
+  try {
+    const u = new URL(rawEndpoint.trim());
+    if (u.protocol !== "http:" && u.protocol !== "ws:") return null;
+    if (!LOOPBACK_HOSTS.has(u.hostname)) return null;
+    if (!u.port) return null;
+    const port = Number(u.port);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) return null;
+    return {
+      protocol: u.protocol,
+      hostname: u.hostname === "localhost" ? "127.0.0.1" : u.hostname,
+      port,
+      wsPath: u.protocol === "ws:" ? u.pathname + u.search : null
+    };
+  } catch {
+    return null;
+  }
+}
+function fetchLoopbackJsonList(hostname, port) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(
+      {
+        hostname,
+        port,
+        path: "/json/list",
+        timeout: 2500
+      },
+      (res) => {
+        if (res.statusCode !== 200) {
+          res.resume();
+          reject(new Error(`CDP /json/list returned HTTP ${res.statusCode}`));
+          return;
+        }
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => {
+          if (body.length < 512e3) body += chunk;
+        });
+        res.on("end", () => {
+          try {
+            resolve(JSON.parse(body));
+          } catch (err) {
+            reject(new Error(`Invalid JSON from CDP /json/list: ${err.message}`));
+          }
+        });
+      }
+    );
+    req.on("timeout", () => {
+      req.destroy();
+      reject(new Error("CDP /json/list timed out"));
+    });
+    req.on("error", reject);
+  });
+}
+var CdpSession = class {
+  constructor(wsUrl) {
+    this.wsUrl = wsUrl;
+    this.ws = null;
+    this.seq = 1;
+    this.pending = /* @__PURE__ */ new Map();
+  }
+  async connect() {
+    if (typeof globalThis.WebSocket !== "function") {
+      throw new Error("Global WebSocket client requires Node.js 21+ for direct CDP mode.");
+    }
+    const parsed = parseLoopbackCdpEndpoint(this.wsUrl);
+    if (!parsed || parsed.protocol !== "ws:") {
+      throw new Error("Security policy: Direct CDP WebSocket URL must target local loopback (ws://127.0.0.1:<port>/...).");
+    }
+    const safeWsUrl = `ws://${parsed.hostname}:${parsed.port}${parsed.wsPath || "/"}`;
+    await new Promise((resolve, reject) => {
+      const ws = new globalThis.WebSocket(safeWsUrl);
+      const timer = setTimeout(() => {
+        try {
+          ws.close();
+        } catch {
+        }
+        reject(new Error("CDP WebSocket connection timed out"));
+      }, 3e3);
+      ws.addEventListener("open", () => {
+        clearTimeout(timer);
+        this.ws = ws;
+        resolve();
+      });
+      ws.addEventListener("error", () => {
+        clearTimeout(timer);
+        reject(new Error("Failed to open CDP WebSocket connection"));
+      });
+      ws.addEventListener("message", (ev) => {
+        try {
+          const msg = JSON.parse(typeof ev.data === "string" ? ev.data : String(ev.data));
+          if (msg.id && this.pending.has(msg.id)) {
+            const { resolve: resFn, reject: rejFn, t } = this.pending.get(msg.id);
+            clearTimeout(t);
+            this.pending.delete(msg.id);
+            if (msg.error) rejFn(new Error(msg.error.message || "CDP command error"));
+            else resFn(msg.result || {});
+          }
+        } catch {
+        }
+      });
+    });
+  }
+  send(method, params = {}, timeoutMs = 5e3) {
+    return new Promise((resolve, reject) => {
+      if (!this.ws) {
+        reject(new Error("CDP session not connected"));
+        return;
+      }
+      const id = this.seq++;
+      const t = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`CDP ${method} timed out`));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, t });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  close() {
+    for (const { reject, t } of this.pending.values()) {
+      clearTimeout(t);
+      reject(new Error("CDP session closed"));
+    }
+    this.pending.clear();
+    if (this.ws) {
+      try {
+        this.ws.close();
+      } catch {
+      }
+      this.ws = null;
+    }
+  }
+};
+var CDP_PAGE_PROBE_SCRIPT = `(() => {
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 800;
+  const buildSel = (el) => {
+    if (!el || el.nodeType !== 1) return '';
+    if (el.id && window.CSS && CSS.escape) return '#' + CSS.escape(el.id);
+    return el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+  };
+
+  const candidates = Array.from(document.querySelectorAll(
+    'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [onclick], [tabindex]:not([tabindex="-1"])'
+  ));
+  document.querySelectorAll('div, span').forEach(el => {
+    try {
+      if (getComputedStyle(el).cursor === 'pointer' && !el.closest('button, a[href], label')) candidates.push(el);
+    } catch {}
+  });
+
+  const uniq = Array.from(new Set(candidates)).filter(el => {
+    const st = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return st.display !== 'none' && st.visibility !== 'hidden' && r.width >= 1 && r.height >= 1;
+  });
+
+  const interactiveNodes = uniq.slice(0, 220).map(el => {
+    const tag = el.tagName.toLowerCase();
+    const r = el.getBoundingClientRect();
+    const role = el.getAttribute('role') || (tag === 'a' ? 'link' : tag === 'button' ? 'button' : tag === 'input' ? 'textbox' : 'generic');
+    const name = (el.getAttribute('aria-label') || el.innerText || el.value || el.getAttribute('alt') || '').trim().slice(0, 100);
+    const inVp = r.bottom > 4 && r.right > 4 && r.top < vh - 4 && r.left < vw - 4;
+    let hitPassed = true;
+    let occludedBy = null;
+    if (inVp) {
+      const cx = Math.min(vw - 2, Math.max(2, r.left + r.width / 2));
+      const cy = Math.min(vh - 2, Math.max(2, r.top + r.height / 2));
+      const topEl = document.elementFromPoint(cx, cy);
+      if (topEl && topEl !== el && !el.contains(topEl) && !(topEl.tagName === 'LABEL' && topEl.contains(el))) {
+        hitPassed = false;
+        occludedBy = buildSel(topEl);
+      }
+    }
+    const isNative = ['button', 'a', 'input', 'select', 'textarea', 'summary'].includes(tag);
+    return {
+      selector: buildSel(el),
+      tag,
+      href: tag === 'a' ? el.getAttribute('href') : null,
+      computedRole: role,
+      accessibleName: name,
+      nameSource: name ? 'computed' : 'missing',
+      isPseudoElement: !isNative,
+      hasKeyboardAccess: isNative || el.tabIndex >= 0,
+      rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height), inViewport: inVp },
+      hitTest: { tested: inVp, passed: hitPassed, occludedBy },
+      undersizedTarget: r.width < 24 || r.height < 24,
+      crowdedTarget: false
+    };
+  });
+
+  const webMcpTools = [];
+  if (navigator.modelContext && Array.isArray(navigator.modelContext.tools)) {
+    navigator.modelContext.tools.slice(0, 20).forEach(t => webMcpTools.push({ name: t.name }));
+  } else if (Array.isArray(window.__SYNTHUX_WEBMCP_TOOLS__)) {
+    window.__SYNTHUX_WEBMCP_TOOLS__.slice(0, 20).forEach(t => webMcpTools.push({ name: t.name }));
+  }
+
+  const jsonLdTypes = [];
+  document.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
+    try {
+      const p = JSON.parse(s.textContent || '{}');
+      if (p['@type']) jsonLdTypes.push(String(p['@type']));
+    } catch {}
+  });
+
+  const inputs = Array.from(document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), select, textarea'));
+  const labeled = inputs.filter(f => f.getAttribute('aria-label') || f.getAttribute('aria-labelledby') || f.closest('label') || (f.id && document.querySelector('label[for="' + CSS.escape(f.id) + '"]'))).length;
+
+  return {
+    url: location.href,
+    title: document.title,
+    domNodes: document.querySelectorAll('*').length,
+    rawHtmlChars: document.documentElement.outerHTML.length,
+    unhiddenSvgs: document.querySelectorAll('svg:not([aria-hidden="true"])').length,
+    interactiveNodes,
+    totalInteractiveCount: uniq.length,
+    totalFormFields: inputs.length,
+    programmaticallyLabeledFields: labeled,
+    liveRegionCount: document.querySelectorAll('[role="alert"], [role="status"], [aria-live]').length,
+    hasMainLandmark: Boolean(document.querySelector('main, [role="main"]')),
+    hasSkipLink: Boolean(document.querySelector('a[href^="#main"], a[href^="#content"], a.skip-link')),
+    jsonLdTypes,
+    webMcpTools
+  };
+})()`;
+async function inspectPageViaCdp(cdpEndpoint, targetUrl = null) {
+  const parsed = parseLoopbackCdpEndpoint(cdpEndpoint);
+  if (!parsed) {
+    throw new Error("Security policy: cdpUrl must be a valid local loopback address (e.g. http://127.0.0.1:9222).");
+  }
+  let wsUrl = parsed.protocol === "ws:" ? `ws://${parsed.hostname}:${parsed.port}${parsed.wsPath || "/"}` : null;
+  let targetMeta = null;
+  if (!wsUrl) {
+    const targets = await fetchLoopbackJsonList(parsed.hostname, parsed.port);
+    const pages = (Array.isArray(targets) ? targets : []).filter((t) => t.type === "page" && t.webSocketDebuggerUrl);
+    if (pages.length === 0) {
+      throw new Error(`No debuggable page tabs found at http://${parsed.hostname}:${parsed.port}/json/list`);
+    }
+    targetMeta = targetUrl ? pages.find((p) => p.url === targetUrl || p.url?.includes(targetUrl)) || pages[0] : pages[0];
+    wsUrl = targetMeta.webSocketDebuggerUrl;
+  }
+  const session = new CdpSession(wsUrl);
+  try {
+    await session.connect();
+    if (targetUrl && targetMeta && targetMeta.url !== targetUrl && (targetUrl.startsWith("http://") || targetUrl.startsWith("https://"))) {
+      await session.send("Page.enable");
+      await session.send("Page.navigate", { url: targetUrl });
+      await new Promise((r) => setTimeout(r, 900));
+    }
+    await session.send("Accessibility.enable").catch(() => {
+    });
+    const [axTreeRes, probeRes] = await Promise.all([
+      session.send("Accessibility.getFullAXTree"),
+      session.send("Runtime.evaluate", { expression: CDP_PAGE_PROBE_SCRIPT, returnByValue: true })
+    ]);
+    const axNodes = Array.isArray(axTreeRes?.nodes) ? axTreeRes.nodes : [];
+    const probe = probeRes?.result?.value || {};
+    const MEANINGFUL_CDP_ROLES = /* @__PURE__ */ new Set([
+      "button",
+      "link",
+      "textbox",
+      "searchbox",
+      "combobox",
+      "listbox",
+      "checkbox",
+      "switch",
+      "radio",
+      "tab",
+      "menuitem",
+      "slider",
+      "spinbutton",
+      "heading",
+      "navigation",
+      "main",
+      "banner",
+      "contentinfo",
+      "complementary",
+      "dialog",
+      "alert",
+      "status",
+      "image",
+      "img",
+      "StaticText"
+    ]);
+    let exposedAxNodes = 0;
+    let meaningfulAxNodes = 0;
+    let serializedAxChars = 0;
+    const previewLines = [];
+    for (const node of axNodes) {
+      if (node.ignored) continue;
+      const role = node.role?.value || "generic";
+      const name = node.name?.value ? String(node.name.value).trim() : "";
+      if (role === "InlineTextBox") continue;
+      exposedAxNodes++;
+      if (MEANINGFUL_CDP_ROLES.has(role)) {
+        meaningfulAxNodes++;
+        if (role !== "StaticText") {
+          const line = `- ${role}${name ? ` "${name.slice(0, 64)}"` : ""}`;
+          serializedAxChars += line.length + 4;
+          if (previewLines.length < 45) previewLines.push(line);
+        } else {
+          serializedAxChars += Math.min(140, name.length + 8);
+        }
+      } else {
+        serializedAxChars += 16;
+      }
+    }
+    return {
+      sessionId: crypto.randomUUID(),
+      url: probe.url || targetMeta?.url || targetUrl || "",
+      title: probe.title || targetMeta?.title || "",
+      pageData: {
+        meta: { title: probe.title || "", url: probe.url || "" },
+        axTelemetry: {
+          instrumentationMode: "cdp-native (Accessibility.getFullAXTree)",
+          interactiveNodes: probe.interactiveNodes || [],
+          totalInteractiveCount: probe.totalInteractiveCount || 0,
+          treeStats: {
+            totalDomNodes: probe.domNodes || exposedAxNodes,
+            rawHtmlChars: probe.rawHtmlChars || serializedAxChars * 3,
+            totalAxNodes: Math.max(1, exposedAxNodes),
+            meaningfulAxNodes: Math.max(1, meaningfulAxNodes),
+            genericWrapperAxNodes: Math.max(0, exposedAxNodes - meaningfulAxNodes),
+            unhiddenDecorativeSvgs: probe.unhiddenSvgs || 0,
+            nonVirtualizedLists: 0,
+            serializedAxChars: Math.max(80, serializedAxChars),
+            axSnapshotPreview: previewLines.join("\n")
+          },
+          asyncStats: {
+            clsScore: 0,
+            unmarkedLoadingIndicators: 0,
+            deadHydrationControls: 0,
+            pendingResourceCount: 0
+          },
+          formStateStats: {
+            totalFormFields: probe.totalFormFields || 0,
+            programmaticallyLabeledFields: probe.programmaticallyLabeledFields || 0,
+            placeholderOnlyFields: 0,
+            syntheticInputTraps: 0,
+            statefulWidgetsTotal: 0,
+            statefulWidgetsWithAria: 0,
+            liveRegionCount: probe.liveRegionCount || 0,
+            formsCount: 0,
+            formsWithErrorContainer: 0
+          },
+          protocolStats: {
+            jsonLdTypes: probe.jsonLdTypes || [],
+            hasMainLandmark: Boolean(probe.hasMainLandmark),
+            hasSkipLink: Boolean(probe.hasSkipLink),
+            declarativeAgentTools: 0,
+            modalWallDetected: false,
+            antiBotChallengeDetected: false
+          },
+          mainWorld: {
+            probed: true,
+            webMcpSupported: (probe.webMcpTools || []).length > 0,
+            webMcpTools: probe.webMcpTools || [],
+            hydrationComplete: true
+          }
+        }
+      }
+    };
+  } finally {
+    session.close();
+  }
+}
+
 // mcp/server.js
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path.dirname(__filename);
@@ -2909,7 +4313,7 @@ var PORT = Number(process.env.SYNTHUX_MCP_PORT || 17483);
 var REQUIRED_TOKEN = (process.env.SYNTHUX_MCP_TOKEN || "").trim();
 var SERVER_INFO = {
   name: "synthux-mcp",
-  version: "2.2.0"
+  version: "2.3.0"
 };
 var PROTOCOL_VERSION = "2024-11-05";
 var localState = {
@@ -3239,7 +4643,7 @@ function sendExtensionCommand(command, params = {}, timeoutMs = 12e4) {
   if (!activeExtensionClient || !activeExtensionClient.authenticated) {
     return Promise.reject(new Error("Chrome extension is not connected to MCP Bridge. Ensure the synthux extension is loaded in Chrome and MCP Bridge is enabled in Settings."));
   }
-  const id = `cmd_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
+  const id = `cmd_${Date.now()}_${crypto2.randomUUID().slice(0, 8)}`;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       pendingCommands.delete(id);
@@ -3305,6 +4709,38 @@ var MCP_TOOLS = [
         url: { type: "string", description: "Optional URL to open before running WCAG 2.2 AA audit" },
         tabId: { type: "number", description: "Optional Chrome tab ID" },
         pageData: { type: "object", description: "Optional pre-extracted pageData for offline/headless testing" }
+      }
+    }
+  },
+  {
+    name: "synthux_run_ax_audit",
+    description: "Run the 6-metric AX (Agent Experience) Test Engine for autonomous browser agents (Playwright MCP, Browser-Use, Claude Computer Use, OpenAI Operator). Measures AX-1 Semantic Grounding & Locator Uniqueness, AX-2 AXTree Signal-to-Noise Ratio & Token Cost, AX-3 Spatial Hit-Test Integrity & Ghost Layer Occlusion, AX-4 Hydration & Async State Traps, AX-5 Deterministic Action Feedback & State Observability, and AX-6 Agentic Protocol Readiness (WebMCP navigator.modelContext, /llms.txt, Schema.org) & Friction.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", description: "Optional URL to open/navigate before running the AX audit" },
+        tabId: { type: "number", description: "Optional Chrome tab ID" },
+        rulePackId: {
+          type: "string",
+          description: 'Calibration archetype: "nielsen-10" (General), "saas", "ecommerce", or "fintech"',
+          default: "nielsen-10"
+        },
+        showXray: {
+          type: "boolean",
+          description: "Render live Agent Vision (AX X-Ray) Set-of-Marks, Blind Spots & Ghost Layers overlay on the Chrome tab (default: false)"
+        },
+        saveToPanel: {
+          type: "boolean",
+          description: "Sync the Instant AX v2.3 report to the Chrome Side Panel UI (default: true)"
+        },
+        cdpUrl: {
+          type: "string",
+          description: 'Optional local loopback CDP endpoint (e.g. "http://127.0.0.1:9222") for direct Chrome DevTools Protocol Accessibility.getFullAXTree inspection without extension connection'
+        },
+        pageData: {
+          type: "object",
+          description: "Optional pre-extracted pageData / axTelemetry for offline deterministic evaluation"
+        }
       }
     }
   },
@@ -3477,13 +4913,13 @@ var MCP_TOOLS = [
   },
   {
     name: "synthux_visual_overlay",
-    description: "Control live visual overlays on the active Chrome tab: highlight specific problematic CSS selectors, show/hide the severity Issue Heatmap, clear overlays, or capture an Annotated Visual Audit screenshot.",
+    description: "Control live visual overlays on the active Chrome tab: highlight specific problematic CSS selectors, show/hide the severity Issue Heatmap, show/hide Agent Vision (AX X-Ray) Set-of-Marks & Ghost Layers, clear overlays, or capture an Annotated Visual Audit screenshot.",
     inputSchema: {
       type: "object",
       properties: {
         action: {
           type: "string",
-          enum: ["highlight", "clear_highlight", "heatmap", "clear_heatmap", "clear_all", "annotated_screenshot", "full_screenshot"],
+          enum: ["highlight", "clear_highlight", "heatmap", "clear_heatmap", "ax_xray", "clear_ax_xray", "clear_all", "annotated_screenshot", "full_screenshot"],
           description: "Visual overlay action to execute in Chrome"
         },
         tabId: { type: "number" },
@@ -3770,6 +5206,49 @@ async function executeToolCall(name, args = {}) {
         accessibilityResults
       };
     }
+    case "synthux_run_ax_audit": {
+      const rulePackId = args.rulePackId || "nielsen-10";
+      if (args.cdpUrl) {
+        const cdpCapture = await inspectPageViaCdp(args.cdpUrl, args.url || null);
+        const axResults2 = runAxAudit(cdpCapture.pageData, { rulePackId, url: cdpCapture.url });
+        return {
+          success: true,
+          mode: "cdp-direct",
+          url: cdpCapture.url,
+          title: cdpCapture.title,
+          axResults: axResults2,
+          aiFixPrompt: generateAiFixPrompt({
+            url: cdpCapture.url,
+            title: cdpCapture.title,
+            overallScore: axResults2.score,
+            axResults: axResults2,
+            issues: axResults2.issues
+          })
+        };
+      }
+      if (extConnected && !args.pageData) {
+        return await sendExtensionCommand("RUN_AX_AUDIT", args, 3e4);
+      }
+      const pageData = args.pageData || {
+        meta: { title: args.title || "Sample Page", lang: "en" },
+        structure: { headings: [{ level: 1, text: "Main Heading" }], landmarks: [{ role: "main" }], forms: [] },
+        navigation: { navCount: 1, skipLinks: true },
+        content: { images: [], ctas: [{ tag: "button", text: "Continue" }] },
+        accessibility: { hasLangAttr: true, contrastResults: [], tabOrderIssues: [], unlabeledInteractives: [], totalInteractiveElements: 1 }
+      };
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || "" });
+      return {
+        success: true,
+        mode: "standalone-engine",
+        axResults,
+        aiFixPrompt: generateAiFixPrompt({
+          url: args.url || pageData.meta?.title || "Audited Page",
+          overallScore: axResults.score,
+          axResults,
+          issues: axResults.issues
+        })
+      };
+    }
     case "synthux_run_ux_audit": {
       if (extConnected) {
         return await sendExtensionCommand("START_ANALYSIS", args, 3e5);
@@ -3793,6 +5272,7 @@ async function executeToolCall(name, args = {}) {
       };
       const rules = loadRulePackFromDisk(rulePackId);
       const accessibilityResults = runAccessibilityChecks(pageData);
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || "" });
       const evaluationTasks = [];
       let businessContext = args.businessContext || null;
       if (!businessContext) {
@@ -3838,6 +5318,7 @@ async function executeToolCall(name, args = {}) {
           currentContext: businessContext
         }),
         accessibilityResults,
+        axResults,
         evaluationTasks
       };
     }
@@ -3856,6 +5337,7 @@ async function executeToolCall(name, args = {}) {
         accessibility: { hasLangAttr: true, contrastResults: [], tabOrderIssues: [], unlabeledInteractives: [] }
       };
       const accessibilityResults = runAccessibilityChecks(pageData);
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || "" });
       let businessContext = args.businessContext || null;
       if (!businessContext) {
         businessContext = await getActiveBusinessContext();
@@ -3936,6 +5418,7 @@ async function executeToolCall(name, args = {}) {
         overallScore,
         profileResults,
         accessibilityResults,
+        axResults,
         issues: allIssues,
         businessContext,
         businessAlignment,
@@ -3945,7 +5428,7 @@ async function executeToolCall(name, args = {}) {
       });
       localState.lastReport = report;
       localState.reportHistory.unshift({
-        id: `mcp-${Date.now()}-${Math.floor(Math.random() * 1e3)}`,
+        id: `mcp-${Date.now()}-${crypto2.randomUUID().slice(0, 8)}`,
         url: report.url,
         title: report.title,
         score: report.overallScore,
@@ -4881,7 +6364,7 @@ function handleWebSocketUpgrade(req, socket) {
     socket.destroy();
     return;
   }
-  const acceptKey = crypto.createHash("sha1").update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+  const acceptKey = crypto2.createHash("sha1").update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
   socket.write(
     `HTTP/1.1 101 Switching Protocols\r
 Upgrade: websocket\r
@@ -4931,7 +6414,7 @@ Sec-WebSocket-Accept: ${acceptKey}\r
   };
 }
 function startBridgeServer(listenOptions = { port: PORT, host: LOOPBACK_HOST }) {
-  const server = http.createServer(handleHttpRequest);
+  const server = http2.createServer(handleHttpRequest);
   server.on("upgrade", handleWebSocketUpgrade);
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") {

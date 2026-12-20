@@ -268,6 +268,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case 'CLEAR_HIGHLIGHT':
     case 'SHOW_HEATMAP':
     case 'CLEAR_HEATMAP':
+    case 'SHOW_AX_XRAY':
+    case 'CLEAR_AX_XRAY':
     case 'CLEAR_OVERLAYS':
       relayOverlayMessage(type, payload).then(sendResponse);
       return true;
@@ -519,23 +521,216 @@ function handleCancelAnalysis() {
   });
 }
 
-// ─── Page Scanning ───────────────────────────────────────────────────────────
+// ─── Page Scanning & MAIN-World AX Signal Probe ──────────────────────────────
+
+/**
+ * Self-contained static probe executed in the page's MAIN world via chrome.scripting.
+ * Zero DOM mutations, zero external code: reads React/Vue event attachments,
+ * W3C WebMCP (navigator.modelContext) registered tools, hydration state, and /llms.txt.
+ */
+async function probeMainWorldAgentSignals() {
+  const buildSel = (el) => {
+    if (!el || el.nodeType !== 1) return '';
+    if (el.id && typeof CSS !== 'undefined' && CSS.escape) {
+      const idSel = `#${CSS.escape(el.id)}`;
+      try {
+        if (document.querySelectorAll(idSel).length === 1) return idSel;
+      } catch {}
+    }
+    const parts = [];
+    let curr = el;
+    let depth = 0;
+    while (curr && curr.nodeType === 1 && curr !== document.documentElement && depth < 5) {
+      let part = curr.tagName.toLowerCase();
+      if (curr.id && typeof CSS !== 'undefined' && CSS.escape) {
+        parts.unshift(`#${CSS.escape(curr.id)}`);
+        break;
+      }
+      if (curr.classList && curr.classList.length > 0) {
+        const cls = Array.from(curr.classList)
+          .filter(c => c && c.length < 36 && !c.startsWith('__synthux'))
+          .slice(0, 2)
+          .map(c => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(c) : c.replace(/[^a-zA-Z0-9_-]/g, '')));
+        if (cls.length > 0) part += `.${cls.join('.')}`;
+      }
+      const p = curr.parentElement;
+      if (p) {
+        const sibs = Array.from(p.children).filter(ch => ch.tagName === curr.tagName);
+        if (sibs.length > 1) part += `:nth-of-type(${sibs.indexOf(curr) + 1})`;
+      }
+      parts.unshift(part);
+      const cand = parts.join(' > ');
+      try {
+        if (document.querySelectorAll(cand).length === 1) return cand;
+      } catch {}
+      curr = p;
+      depth++;
+    }
+    return parts.join(' > ');
+  };
+
+  let framework = null;
+  let hydrationComplete = true;
+  if (window.__NEXT_DATA__ || window.__next_f) {
+    framework = 'Next.js';
+  } else if (window.__NUXT__) {
+    framework = 'Nuxt';
+  } else if (window.__remixContext) {
+    framework = 'Remix';
+  }
+
+  const frameworkHandlerSelectors = [];
+  const all = document.querySelectorAll('div, span, li, svg, img');
+  const limit = Math.min(all.length, 1500);
+  let sawReactFiber = false;
+
+  for (let i = 0; i < limit; i++) {
+    const el = all[i];
+    const keys = Object.keys(el);
+    let hasBoundClick = typeof el.onclick === 'function';
+
+    for (let k = 0; k < keys.length; k++) {
+      const key = keys[k];
+      if (key.startsWith('__reactProps$') || key.startsWith('__reactEventHandlers$')) {
+        sawReactFiber = true;
+        const props = el[key];
+        if (props && (typeof props.onClick === 'function' || typeof props.onMouseDown === 'function' || typeof props.onPointerDown === 'function')) {
+          hasBoundClick = true;
+        }
+      } else if (key.startsWith('__reactFiber$')) {
+        sawReactFiber = true;
+      } else if (key === '__vei' && el.__vei && (el.__vei.onClick || el.__vei.onMousedown)) {
+        if (!framework) framework = 'Vue';
+        hasBoundClick = true;
+      }
+    }
+
+    if (hasBoundClick && frameworkHandlerSelectors.length < 150) {
+      const sel = buildSel(el);
+      if (sel) frameworkHandlerSelectors.push(sel);
+    }
+  }
+
+  if (!framework && sawReactFiber) framework = 'React';
+  if (framework === 'Next.js' && !sawReactFiber && document.getElementById('__next')) {
+    hydrationComplete = false;
+  }
+
+  // Detect W3C WebMCP (navigator.modelContext) or synthux declarative tool registry
+  const webMcpTools = [];
+  let webMcpSupported = false;
+  try {
+    const mc = navigator.modelContext;
+    if (mc && typeof mc === 'object') {
+      webMcpSupported = true;
+      const list = Array.isArray(mc.tools)
+        ? mc.tools
+        : (typeof mc.getTools === 'function' ? mc.getTools() : []);
+      if (Array.isArray(list)) {
+        list.slice(0, 25).forEach(t => {
+          if (t && (t.name || typeof t === 'string')) {
+            webMcpTools.push({
+              name: String(t.name || t),
+              description: t.description ? String(t.description).slice(0, 120) : ''
+            });
+          }
+        });
+      }
+    }
+    if (Array.isArray(window.__SYNTHUX_WEBMCP_TOOLS__)) {
+      webMcpSupported = true;
+      window.__SYNTHUX_WEBMCP_TOOLS__.slice(0, 25).forEach(t => {
+        if (t?.name && !webMcpTools.some(x => x.name === t.name)) {
+          webMcpTools.push({
+            name: String(t.name),
+            description: t.description ? String(t.description).slice(0, 120) : ''
+          });
+        }
+      });
+    }
+  } catch {}
+
+  // Same-origin /llms.txt check (verifies genuine plain-text/markdown index, rejecting HTML SPA 404 shells)
+  let llmsTxtStatus = { available: false, url: null };
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1400);
+      const resp = await fetch('/llms.txt', { method: 'GET', signal: ctrl.signal, credentials: 'omit' });
+      clearTimeout(timer);
+      if (resp.ok) {
+        const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+        const sample = (await resp.text()).slice(0, 300).trim();
+        const looksLikeHtml = sample.toLowerCase().startsWith('<!doctype html') || sample.toLowerCase().startsWith('<html');
+        if (!looksLikeHtml && sample.length > 10 && (ctype.includes('text/') || ctype.includes('markdown') || ctype === '')) {
+          llmsTxtStatus = {
+            available: true,
+            url: `${window.location.origin}/llms.txt`
+          };
+        }
+      }
+    } catch {}
+  }
+
+  let clsScore = 0;
+  let pendingResourceCount = 0;
+  try {
+    const ls = performance.getEntriesByType('layout-shift') || [];
+    for (const e of ls) {
+      if (!e.hadRecentInput) clsScore += Number(e.value) || 0;
+    }
+    const now = performance.now();
+    const res = performance.getEntriesByType('resource') || [];
+    pendingResourceCount = res.filter(r => !r.responseEnd || (now - r.responseEnd) < 250).length;
+  } catch {}
+
+  return {
+    probed: true,
+    framework,
+    hydrationComplete,
+    frameworkHandlerSelectors,
+    webMcpSupported,
+    webMcpTools,
+    llmsTxtStatus,
+    clsScore: Number(clsScore.toFixed(4)),
+    pendingResourceCount
+  };
+}
 
 async function scanPage(tabId) {
-  // Inject content script
+  // Step 1: Run non-mutating MAIN-world agent signal probe (best-effort)
+  let mainWorldSignals = null;
+  try {
+    const probeResults = await chrome.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      func: probeMainWorldAgentSignals
+    });
+    mainWorldSignals = probeResults?.[0]?.result || null;
+  } catch {
+    mainWorldSignals = null;
+  }
+
+  // Step 2: Inject content script in ISOLATED world
   await chrome.scripting.executeScript({
     target: { tabId },
     files: ['content/content-script.js']
   });
 
-  // Request DOM data from content script
+  // Step 3: Request DOM + AX telemetry data from content script
   return new Promise((resolve, reject) => {
-    chrome.tabs.sendMessage(tabId, { type: 'EXTRACT_DOM' }, (response) => {
+    chrome.tabs.sendMessage(tabId, { type: 'EXTRACT_DOM', mainWorldSignals }, (response) => {
       if (chrome.runtime.lastError) {
         reject(new Error(chrome.runtime.lastError.message));
       } else if (response?.error) {
         reject(new Error(response.error));
       } else {
+        if (mainWorldSignals?.llmsTxtStatus) {
+          response.llmsTxtStatus = mainWorldSignals.llmsTxtStatus;
+          if (response.axTelemetry) {
+            response.axTelemetry.llmsTxtStatus = mainWorldSignals.llmsTxtStatus;
+          }
+        }
         resolve(response);
       }
     });
@@ -582,6 +777,7 @@ async function addToHistory(report) {
       title: report.title || '',
       score: report.overallScore || 0,
       wcagScore: report.accessibilityResults?.score ?? null,
+      axScore: report.axResults?.score ?? null,
       goalScore: report.businessAlignment?.goalAlignmentScore ?? null,
       contextName: report.businessAlignment?.contextName || null,
       rulePackShortName: report.rulePackShortName || report.rulePackId || 'Nielsen 10',

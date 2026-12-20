@@ -16,14 +16,14 @@ const translations = {
     feature1Desc: 'Audit pages against your conversion goals, non-negotiable must-haves, usage metrics, and custom department lenses.',
     feature2Title: 'Flow Builder',
     feature2Desc: 'Map multi-page user journeys on a visual canvas, import open tabs, and evaluate funnel drop-offs across steps.',
-    feature3Title: 'MCP Agent Bridge',
-    feature3Desc: 'Connect Antigravity, Claude Code, Cursor, or Codex via npx synthux-mcp to automate audits, flows, and code fixes.',
+    feature3Title: 'AX Engine & MCP Bridge',
+    feature3Desc: 'Measure 6 Agent Experience (AX) metrics for AI browser agents and connect Antigravity, Claude Code, Cursor, or Codex via 17 MCP tools.',
     feature4Title: 'Local & Cloud AI',
     feature4Desc: 'Run offline with Ollama, Apple Intelligence, or Chrome Built-in AI, or connect your own Gemini, OpenAI, or Claude key.',
     feature5Title: 'Rule Packs & Personas',
     feature5Desc: 'Evaluate with Nielsen\'s 10, E-Commerce, SaaS, Fintech, or custom JSON packs across built-in and custom user personas.',
-    feature6Title: 'WCAG, Overlays & Reports',
-    feature6Desc: '1-second axe-core WCAG 2.2 AA scan, live page Heatmap and Highlight, Before/After report diff, and PDF/Markdown exports.',
+    feature6Title: 'Instant AX, WCAG & X-Ray',
+    feature6Desc: '1-second AX & axe-core WCAG 2.2 AA scans, live Agent Vision X-Ray and Issue Heatmap, Before/After diff, and PDF/Markdown exports.',
     compareTitle: 'Local vs Cloud vs MCP Agent',
     compareSubtitle: 'Choose the AI workflow that fits your security, speed, and tooling requirements.',
     compareCol1Title: 'Local AI',
@@ -118,14 +118,14 @@ const translations = {
     feature1Desc: 'Sayfaları dönüşüm hedefleriniz, olmazsa olmazlar (Must-Haves), metrikler ve özel departman kriterlerine göre denetleyin.',
     feature2Title: 'Flow Builder',
     feature2Desc: 'Çok sayfalı kullanıcı akışlarını görsel tuvalde haritalayın, açık sekmeleri aktarın ve adım bazlı terk oranlarını inceleyin.',
-    feature3Title: 'MCP Ajan Köprüsü',
-    feature3Desc: 'Antigravity, Claude Code, Cursor veya Codex\'i npx synthux-mcp ile bağlayarak denetimleri ve akışları otomatikleştirin.',
+    feature3Title: 'AX Motoru & MCP Köprüsü',
+    feature3Desc: 'Tarayıcı ajanları için 6 AX mühendislik metriğini ölçün; Antigravity, Claude Code, Cursor veya Codex\'i 17 MCP aracıyla bağlayın.',
     feature4Title: 'Yerel & Bulut AI',
     feature4Desc: 'Ollama, Apple Intelligence veya Chrome AI ile çevrimdışı çalışın ya da kendi Gemini, OpenAI veya Claude anahtarınızı kullanın.',
     feature5Title: 'Kural Paketleri & Personalar',
     feature5Desc: 'Nielsen 10, E-Ticaret, SaaS, Fintech veya özel JSON paketleriyle yerleşik ve özel kullanıcı personaları üzerinden test yapın.',
-    feature6Title: 'WCAG, Katmanlar & Raporlar',
-    feature6Desc: '1 saniyede axe-core WCAG 2.2 AA taraması, canlı Isı Haritası, Öncesi/Sonrası rapor karşılaştırma ve PDF/Markdown çıktıları.',
+    feature6Title: 'Anlık AX, WCAG & X-Ray',
+    feature6Desc: '1 saniyede AX ve axe-core WCAG 2.2 AA taraması, canlı Agent Vision X-Ray ve Isı Haritası, rapor farkı ve PDF/Markdown çıktıları.',
     compareTitle: 'Yerel vs Bulut vs MCP Ajan',
     compareSubtitle: 'G\u00fcvenlik, h\u0131z ve geli\u015ftirme ortam\u0131n\u0131za en uygun AI kurulumunu se\u00e7in.',
     compareCol1Title: 'Yerel AI',
@@ -220,14 +220,14 @@ const translations = {
     feature1Desc: 'Pr\u00fcfen Sie Seiten anhand Ihrer Conversion-Ziele, Must-Haves, Nutzungsmetriken und individuellen Abteilungs-Kriterien.',
     feature2Title: 'Flow Builder',
     feature2Desc: 'Kartieren Sie mehrseitige User Journeys, importieren Sie offene Tabs und analysieren Sie Drop-offs zwischen Schritten.',
-    feature3Title: 'MCP-Agenten-Bridge',
-    feature3Desc: 'Verbinden Sie Antigravity, Claude Code, Cursor oder Codex \u00fcber npx synthux-mcp zur Automatisierung von Audits und Flows.',
+    feature3Title: 'AX-Engine & MCP-Bridge',
+    feature3Desc: 'Messen Sie 6 Agent-Experience-(AX)-Metriken für Browser-Agenten und verbinden Sie Antigravity, Claude Code oder Cursor über 17 MCP-Tools.',
     feature4Title: 'Lokale & Cloud-KI',
     feature4Desc: 'Offline mit Ollama, Apple Intelligence oder Chrome AI arbeiten oder eigene Gemini-, OpenAI- und Claude-Keys nutzen.',
     feature5Title: 'Regelpakete & Personas',
     feature5Desc: 'Analysieren Sie mit Nielsen 10, E-Commerce, SaaS, Fintech oder eigenen JSON-Paketen und benutzerdefinierten Personas.',
-    feature6Title: 'WCAG, Overlays & Berichte',
-    feature6Desc: '1-Sekunden axe-core WCAG 2.2 AA-Scan, Live-Heatmap, Vorher/Nachher-Berichtsvergleich sowie PDF- und Markdown-Export.',
+    feature6Title: 'Instant AX, WCAG & X-Ray',
+    feature6Desc: '1-Sekunden AX- & axe-core WCAG 2.2 AA-Scan, Live Agent Vision X-Ray & Heatmap, Vorher/Nachher-Vergleich sowie PDF/Markdown.',
     compareTitle: 'Lokal vs Cloud vs MCP-Agent',
     compareSubtitle: 'W\u00e4hlen Sie den KI-Workflow f\u00fcr Ihre Sicherheits-, Geschwindigkeits- und Tool-Anforderungen.',
     compareCol1Title: 'Lokale KI',
@@ -322,14 +322,14 @@ const translations = {
     feature1Desc: '\u7ed3\u5408\u8f6c\u5316\u76ee\u6807\u3001\u5fc5\u5907\u8981\u7d20 (Must-Haves)\u3001\u4e1a\u52a1\u6307\u6807\u548c\u81ea\u5b9a\u4e49\u90e8\u95e8\u89c6\u89d2\u8bc4\u4f30\u9875\u9762\u4e0e\u6d41\u7a0b\u3002',
     feature2Title: 'Flow Builder',
     feature2Desc: '\u5728\u53ef\u89c6\u5316\u753b\u5e03\u4e0a\u6620\u5c04\u591a\u9875\u9762\u7528\u6237\u65c5\u7a0b\uff0c\u5bfc\u5165\u6d4f\u89c8\u5668\u6807\u7b7e\u9875\u5e76\u5206\u6790\u8de8\u6b65\u9aa4\u6d41\u5931\u3002',
-    feature3Title: 'MCP \u4ee3\u7406\u6865\u63a5',
-    feature3Desc: '\u901a\u8fc7 npx synthux-mcp \u8fde\u63a5 Antigravity\u3001Claude Code\u3001Cursor \u6216 Codex\uff0c\u81ea\u52a8\u5316\u5ba1\u8ba1\u4e0e\u4ee3\u7801\u4fee\u590d\u3002',
+    feature3Title: 'AX 引擎与 MCP 桥接',
+    feature3Desc: '测量面向浏览器 AI 代理的 6 项 AX 工程指标，并通过 17 个 MCP 工具连接 Antigravity、Claude Code、Cursor 或 Codex。',
     feature4Title: '\u672c\u5730\u4e0e\u4e91\u7aef AI',
     feature4Desc: '\u4f7f\u7528 Ollama\u3001Apple Intelligence \u6216 Chrome \u5185\u7f6e AI \u79bb\u7ebf\u8fd0\u884c\uff0c\u6216\u8fde\u63a5 Gemini\u3001OpenAI\u3001Claude \u5bc6\u94a5\u3002',
     feature5Title: '\u89c4\u5219\u5305\u4e0e\u7528\u6237\u753b\u50cf',
     feature5Desc: '\u5185\u7f6e\u5c3c\u5c14\u68ee 10\u3001\u7535\u5546\u3001SaaS\u3001\u91d1\u878d\u79d1\u6280\u53ca\u81ea\u5b9a\u4e49 JSON \u89c4\u5219\u5305\uff0c\u652f\u6301\u591a\u89d2\u8272\u7528\u6237\u753b\u50cf\u3002',
-    feature6Title: 'WCAG\u3001\u70ed\u529b\u56fe\u4e0e\u62a5\u544a',
-    feature6Desc: '1 \u79d2 axe-core WCAG 2.2 AA \u626b\u63cf\u3001\u5b9e\u65f6\u70ed\u529b\u56fe\u3001\u524d\u540e\u62a5\u544a\u5bf9\u6bd4\u4ee5\u53ca PDF/Markdown \u5bfc\u51fa\u3002',
+    feature6Title: '即时 AX、WCAG 与 X-Ray',
+    feature6Desc: '1 秒完成 AX 与 axe-core WCAG 2.2 AA 扫描、实时代理视觉 X-Ray 与热力图、前后报告对比及 PDF/Markdown 导出。',
     compareTitle: '\u672c\u5730 vs \u4e91\u7aef vs MCP \u4ee3\u7406',
     compareSubtitle: '\u9009\u62e9\u9002\u5408\u60a8\u5b89\u5168\u3001\u901f\u5ea6\u548c\u5de5\u5177\u94fe\u9700\u6c42\u7684 AI \u5de5\u4f5c\u6d41\u3002',
     compareCol1Title: '\u672c\u5730 AI',
@@ -424,14 +424,14 @@ const translations = {
     feature1Desc: 'Auditez vos pages selon vos objectifs de conversion, incontournables (Must-Haves), m\u00e9triques et d\u00e9partements.',
     feature2Title: 'Flow Builder',
     feature2Desc: 'Cartographiez vos parcours multi-pages, importez vos onglets ouverts et analysez les frictions entre chaque \u00e9tape.',
-    feature3Title: 'Pont Agent MCP',
-    feature3Desc: 'Connectez Antigravity, Claude Code, Cursor ou Codex via npx synthux-mcp pour automatiser audits, flux et correctifs.',
+    feature3Title: 'Moteur AX & Pont MCP',
+    feature3Desc: 'Mesurez 6 métriques Agent Experience (AX) pour agents navigateurs et connectez Antigravity, Claude Code ou Cursor via 17 outils MCP.',
     feature4Title: 'IA Locale & Cloud',
     feature4Desc: 'Fonctionnez hors ligne via Ollama, Apple Intelligence ou Chrome AI, ou connectez vos cl\u00e9s Gemini, OpenAI ou Claude.',
     feature5Title: 'Packs de R\u00e8gles & Personas',
     feature5Desc: '\u00c9valuez avec Nielsen 10, E-Commerce, SaaS, Fintech ou vos packs JSON personnalis\u00e9s et personas sur mesure.',
-    feature6Title: 'WCAG, Overlays & Rapports',
-    feature6Desc: 'Scan axe-core WCAG 2.2 AA en 1 seconde, carte thermique en direct, comparaison Avant/Apr\u00e8s et exports PDF/Markdown.',
+    feature6Title: 'AX Instantané, WCAG & X-Ray',
+    feature6Desc: 'Scans AX & axe-core WCAG 2.2 AA en 1 seconde, Agent Vision X-Ray et carte thermique en direct, diff Avant/Après et PDF/Markdown.',
     compareTitle: 'Local vs Cloud vs Agent MCP',
     compareSubtitle: 'Choisissez le flux IA adapt\u00e9 \u00e0 vos besoins de s\u00e9curit\u00e9, de vitesse et d\u2019outils.',
     compareCol1Title: 'IA Locale',
@@ -526,14 +526,14 @@ const translations = {
     feature1Desc: 'Valuta le pagine rispetto a obiettivi di conversione, requisiti Must-Have, metriche d\u2019uso e dipartimenti personalizzati.',
     feature2Title: 'Flow Builder',
     feature2Desc: 'Mappa percorsi utente multi-pagina su canvas, importa le schede aperte e analizza gli abbandoni tra gli step.',
-    feature3Title: 'Bridge Agenti MCP',
-    feature3Desc: 'Collega Antigravity, Claude Code, Cursor o Codex tramite npx synthux-mcp per automatizzare audit, flussi e fix.',
+    feature3Title: 'Motore AX & Bridge MCP',
+    feature3Desc: 'Misura 6 metriche Agent Experience (AX) per agenti browser e collega Antigravity, Claude Code o Cursor tramite 17 strumenti MCP.',
     feature4Title: 'IA Locale & Cloud',
     feature4Desc: 'Esegui offline con Ollama, Apple Intelligence o Chrome AI, oppure usa le tue chiavi Gemini, OpenAI o Claude.',
     feature5Title: 'Pacchetti Regole & Personas',
     feature5Desc: 'Analizza con Nielsen 10, E-Commerce, SaaS, Fintech o pacchetti JSON personalizzati e personas utente su misura.',
-    feature6Title: 'WCAG, Overlay & Report',
-    feature6Desc: 'Scansione axe-core WCAG 2.2 AA in 1 secondo, mappa di calore live, confronto Prima/Dopo ed export PDF/Markdown.',
+    feature6Title: 'AX Istantaneo, WCAG & X-Ray',
+    feature6Desc: 'Scansione AX e axe-core WCAG 2.2 AA in 1 secondo, Agent Vision X-Ray e mappa di calore live, confronto Prima/Dopo e PDF/Markdown.',
     compareTitle: 'Locale vs Cloud vs Agente MCP',
     compareSubtitle: 'Scegli il flusso IA adatto alle tue esigenze di sicurezza, velocit\u00e0 e strumenti.',
     compareCol1Title: 'IA Locale',
@@ -641,9 +641,9 @@ Object.assign(translations.en, {
   sol6Tag: 'Flow Builder · Personas',
   sol6Title: 'Multi-Page Flows & Synthetic Personas',
   sol6Desc: 'Simulate end-to-end user journeys across connected pages through First-Time, Power User, Accessibility, and custom domain personas.',
-  sol7Tag: 'MCP Bridge · 16 Tools',
+  sol7Tag: 'MCP & AX · 17 Tools',
   sol7Title: 'MCP Server & AI Coding Agents',
-  sol7Desc: 'Let Google Antigravity, Claude Code, Cursor, or OpenAI Codex control synthux via Model Context Protocol (npx synthux-mcp) for autonomous UX & WCAG auditing.',
+  sol7Desc: 'Let Google Antigravity, Claude Code, Cursor, or OpenAI Codex control synthux via Model Context Protocol (npx synthux-mcp) for autonomous UX, AX & WCAG auditing.',
   solPersonaBarLabel: 'Built for Key Roles & Synthetic Personas',
   solPillAgents: 'AI Coding Agents (MCP)',
   solPillDefense: 'Defense & C4ISR Engineers',
@@ -655,7 +655,17 @@ Object.assign(translations.en, {
   solBackHome: 'Home',
   solOtherSolutions: 'Other Solutions & Use Cases',
   solInstallCta: 'Add to Chrome — Free',
-  solGithubCta: 'Inspect Source on GitHub'
+  solGithubCta: 'Inspect Source on GitHub',
+  mcpQuickLabel: 'Start with your AI Agent',
+  mcpQuickToolsLink: '17 MCP Tools',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: 'First Prompt',
+  mcpFirstPromptText: 'Audit my active Chrome tab with synthux MCP (AX 6-metric agent score + WCAG 2.2 AA + UX heatmap) and fix the top issues.',
+  mcpCopyBtn: 'Copy',
+  mcpCopiedStatus: 'Copied',
+  mcpCopyFailedStatus: 'Copy failed'
 });
 
 Object.assign(translations.tr, {
@@ -682,9 +692,9 @@ Object.assign(translations.tr, {
   sol6Tag: 'Flow Builder · Personalar',
   sol6Title: 'Çok Sayfalı Akışlar ve Sentetik Personalar',
   sol6Desc: 'Bağlantılı sayfalar arasındaki kullanıcı yolculuklarını İlk Kez Gelen, Uzman Kullanıcı, Erişilebilirlik ve özel sektör personalarıyla simüle edin.',
-  sol7Tag: 'MCP Köprüsü · 16 Araç',
+  sol7Tag: 'MCP & AX · 17 Araç',
   sol7Title: 'MCP Sunucusu ve AI Kodlama Ajanları',
-  sol7Desc: 'Google Antigravity, Claude Code, Cursor veya OpenAI Codex ajanlarının Model Context Protocol (npx synthux-mcp) üzerinden synthux\'ü uçtan uca yönetmesini sağlayın.',
+  sol7Desc: 'Google Antigravity, Claude Code, Cursor veya OpenAI Codex ajanlarının Model Context Protocol (npx synthux-mcp) üzerinden synthux UX, AX ve WCAG denetimlerini yönetmesini sağlayın.',
   solPersonaBarLabel: 'Hedef Roller ve Sentetik Personalar İçin Tasarlandı',
   solPillAgents: 'AI Kodlama Ajanları (MCP)',
   solPillDefense: 'Savunma ve C4ISR Mühendisleri',
@@ -696,7 +706,17 @@ Object.assign(translations.tr, {
   solBackHome: 'Ana Sayfa',
   solOtherSolutions: 'Diğer Çözümler ve Kullanım Senaryoları',
   solInstallCta: 'Chrome\'a Ekle — Ücretsiz',
-  solGithubCta: 'Kaynak Kodunu İncele'
+  solGithubCta: 'Kaynak Kodunu İncele',
+  mcpQuickLabel: 'AI Ajanınızla Başlayın',
+  mcpQuickToolsLink: '17 MCP Aracı',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: 'İlk Komut',
+  mcpFirstPromptText: 'Aktif Chrome sekmemi synthux MCP ile denetle (6 metrikli AX ajan skoru + WCAG 2.2 AA + UX ısı haritası) ve en kritik sorunları düzelt.',
+  mcpCopyBtn: 'Kopyala',
+  mcpCopiedStatus: 'Kopyalandı',
+  mcpCopyFailedStatus: 'Kopyalanamadı'
 });
 
 Object.assign(translations.de, {
@@ -723,7 +743,7 @@ Object.assign(translations.de, {
   sol6Tag: 'Flow Builder · Personas',
   sol6Title: 'Mehrseitige Flows & Synthetische Personas',
   sol6Desc: 'Simulieren Sie Nutzerreisen über verbundene Seiten hinweg mit Erstbesucher-, Power-User-, Barrierefreiheits- und individuellen Personas.',
-  sol7Tag: 'MCP-Bridge · 16 Tools',
+  sol7Tag: 'MCP & AX · 17 Tools',
   sol7Title: 'MCP-Server & KI-Coding-Agenten',
   sol7Desc: 'Lassen Sie Google Antigravity, Claude Code, Cursor oder OpenAI Codex synthux über das Model Context Protocol (npx synthux-mcp) für autonome UX-Audits steuern.',
   solPersonaBarLabel: 'Entwickelt für Schlüsselrollen & Synthetische Personas',
@@ -737,7 +757,17 @@ Object.assign(translations.de, {
   solBackHome: 'Startseite',
   solOtherSolutions: 'Weitere Lösungen & Anwendungsfälle',
   solInstallCta: 'Zu Chrome hinzufügen',
-  solGithubCta: 'Quellcode auf GitHub'
+  solGithubCta: 'Quellcode auf GitHub',
+  mcpQuickLabel: 'Mit KI-Agent starten',
+  mcpQuickToolsLink: '17 MCP-Tools',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: 'Erster Prompt',
+  mcpFirstPromptText: 'Prüfe meinen aktiven Chrome-Tab mit synthux MCP (WCAG 2.2 AA + UX-Heatmap) und behebe die wichtigsten Probleme.',
+  mcpCopyBtn: 'Kopieren',
+  mcpCopiedStatus: 'Kopiert',
+  mcpCopyFailedStatus: 'Fehler'
 });
 
 Object.assign(translations.zh, {
@@ -764,7 +794,7 @@ Object.assign(translations.zh, {
   sol6Tag: '流程构建器 · 用户画像',
   sol6Title: '多页面用户流程与合成用户画像',
   sol6Desc: '通过首次访问者、高级用户、无障碍用户及自定义行业画像模拟跨页面端到端旅程。',
-  sol7Tag: 'MCP 桥接 · 16 个工具',
+  sol7Tag: 'MCP & AX · 17 个工具',
   sol7Title: 'MCP 服务器与 AI 编程代理',
   sol7Desc: '让 Google Antigravity、Claude Code、Cursor 或 OpenAI Codex 通过模型上下文协议 (npx synthux-mcp) 自主控制 synthux 执行 UX 与无障碍审计。',
   solPersonaBarLabel: '专为关键角色与合成画像打造',
@@ -778,7 +808,17 @@ Object.assign(translations.zh, {
   solBackHome: '首页',
   solOtherSolutions: '其他解决方案与应用场景',
   solInstallCta: '添加至 Chrome — 免费',
-  solGithubCta: '在 GitHub 查看源码'
+  solGithubCta: '在 GitHub 查看源码',
+  mcpQuickLabel: '连接 AI 编程代理',
+  mcpQuickToolsLink: '17 个 MCP 工具',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: '首条指令',
+  mcpFirstPromptText: '使用 synthux MCP 审计我当前打开的 Chrome 标签页（WCAG 2.2 AA + UX 热力图）并自动修复主要问题。',
+  mcpCopyBtn: '复制',
+  mcpCopiedStatus: '已复制',
+  mcpCopyFailedStatus: '复制失败'
 });
 
 Object.assign(translations.fr, {
@@ -805,7 +845,7 @@ Object.assign(translations.fr, {
   sol6Tag: 'Flow Builder · Personas',
   sol6Title: 'Parcours Multi-Pages & Personas Synthétiques',
   sol6Desc: 'Simulez des parcours complets via les personas Nouveau Visiteur, Power User, Accessibilité et profils métiers personnalisés.',
-  sol7Tag: 'Pont MCP · 16 Outils',
+  sol7Tag: 'MCP & AX · 17 Outils',
   sol7Title: 'Serveur MCP & Agents IA',
   sol7Desc: 'Laissez Google Antigravity, Claude Code, Cursor ou OpenAI Codex piloter synthux via le Model Context Protocol (npx synthux-mcp) pour des audits UX autonomes.',
   solPersonaBarLabel: 'Conçu pour les Rôles Clés & Personas Synthétiques',
@@ -819,7 +859,17 @@ Object.assign(translations.fr, {
   solBackHome: 'Accueil',
   solOtherSolutions: 'Autres Solutions & Cas d\'Usage',
   solInstallCta: 'Ajouter à Chrome',
-  solGithubCta: 'Voir le code sur GitHub'
+  solGithubCta: 'Voir le code sur GitHub',
+  mcpQuickLabel: 'Démarrer avec votre Agent IA',
+  mcpQuickToolsLink: '17 Outils MCP',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: 'Premier Prompt',
+  mcpFirstPromptText: 'Audite mon onglet Chrome actif avec synthux MCP (WCAG 2.2 AA + carte thermique UX) et corrige les problèmes prioritaires.',
+  mcpCopyBtn: 'Copier',
+  mcpCopiedStatus: 'Copié',
+  mcpCopyFailedStatus: 'Échec'
 });
 
 Object.assign(translations.it, {
@@ -846,7 +896,7 @@ Object.assign(translations.it, {
   sol6Tag: 'Flow Builder · Personas',
   sol6Title: 'Flussi Multi-Pagina e Personas Sintetiche',
   sol6Desc: 'Simula percorsi utente completi attraverso le personas Primo Visitatore, Power User, Accessibilità e profili personalizzati.',
-  sol7Tag: 'Bridge MCP · 16 Strumenti',
+  sol7Tag: 'MCP & AX · 17 Strumenti',
   sol7Title: 'Server MCP & Agenti IA',
   sol7Desc: 'Consenti a Google Antigravity, Claude Code, Cursor o OpenAI Codex di controllare synthux tramite Model Context Protocol (npx synthux-mcp).',
   solPersonaBarLabel: 'Progettato per Ruoli Chiave e Personas Sintetiche',
@@ -860,7 +910,17 @@ Object.assign(translations.it, {
   solBackHome: 'Home',
   solOtherSolutions: 'Altre Soluzioni e Casi d\'Uso',
   solInstallCta: 'Aggiungi a Chrome',
-  solGithubCta: 'Codice su GitHub'
+  solGithubCta: 'Codice su GitHub',
+  mcpQuickLabel: 'Inizia con il tuo Agente IA',
+  mcpQuickToolsLink: '17 Strumenti MCP',
+  mcpTabCli: 'CLI / npx',
+  mcpTabClaude: 'Claude Code',
+  mcpTabConfig: 'Antigravity / Cursor JSON',
+  mcpTabPrompt: 'Primo Prompt',
+  mcpFirstPromptText: 'Analizza la mia scheda Chrome attiva con synthux MCP (WCAG 2.2 AA + mappa di calore UX) e correggi i problemi principali.',
+  mcpCopyBtn: 'Copia',
+  mcpCopiedStatus: 'Copiato',
+  mcpCopyFailedStatus: 'Errore'
 });
 
 function applyLanguage(lang) {
@@ -879,8 +939,14 @@ function applyLanguage(lang) {
 
   // Sync custom lang pickers
   document.querySelectorAll('.lang-picker').forEach(picker => {
+    const labelText = langLabels[lang] || lang.toUpperCase();
     const label = picker.querySelector('.lang-picker__label');
-    if (label) label.textContent = langLabels[lang] || lang.toUpperCase();
+    if (label) label.textContent = labelText;
+    const trigger = picker.querySelector('.lang-picker__trigger');
+    if (trigger) {
+      const loc = picker.id === 'lang-picker-footer' ? 'footer' : 'navigation';
+      trigger.setAttribute('aria-label', `${labelText} — Select language (${loc})`);
+    }
 
     // Mark active item
     picker.querySelectorAll('.lang-picker__menu button').forEach(btn => {
@@ -909,7 +975,11 @@ function toggleLangPicker(id) {
 
   // Close all other pickers first
   document.querySelectorAll('.lang-picker.open').forEach(p => {
-    if (p.id !== id) p.classList.remove('open');
+    if (p.id !== id) {
+      p.classList.remove('open');
+      const tr = p.querySelector('.lang-picker__trigger');
+      if (tr) tr.setAttribute('aria-expanded', 'false');
+    }
   });
 
   // Close desktop Solutions dropdown if open
@@ -919,19 +989,29 @@ function toggleLangPicker(id) {
     if (trigger) trigger.setAttribute('aria-expanded', 'false');
   });
 
-  picker.classList.toggle('open');
+  const isOpen = picker.classList.toggle('open');
+  const ownTrigger = picker.querySelector('.lang-picker__trigger');
+  if (ownTrigger) ownTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
 
 function pickLang(lang) {
   applyLanguage(lang);
   // Close all pickers
-  document.querySelectorAll('.lang-picker.open').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.lang-picker.open').forEach(p => {
+    p.classList.remove('open');
+    const tr = p.querySelector('.lang-picker__trigger');
+    if (tr) tr.setAttribute('aria-expanded', 'false');
+  });
 }
 
 // Close picker on outside click
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.lang-picker')) {
-    document.querySelectorAll('.lang-picker.open').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.lang-picker.open').forEach(p => {
+      p.classList.remove('open');
+      const tr = p.querySelector('.lang-picker__trigger');
+      if (tr) tr.setAttribute('aria-expanded', 'false');
+    });
   }
 });
 

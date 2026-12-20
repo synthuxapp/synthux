@@ -41,8 +41,10 @@ import {
   buildCustomSystemPrompt
 } from '../extension/core/profiles.js';
 import { runAccessibilityChecks } from '../extension/core/accessibility.js';
+import { runAxAudit } from '../extension/core/ax-engine.js';
 import { generateReport } from '../extension/core/report-generator.js';
 import { AIClient } from '../extension/core/ai-client.js';
+import { inspectPageViaCdp } from './ax-cdp.js';
 import {
   BUILT_IN_DEPARTMENTS,
   getBusinessContextState,
@@ -76,7 +78,7 @@ const PORT = Number(process.env.SYNTHUX_MCP_PORT || 17483);
 const REQUIRED_TOKEN = (process.env.SYNTHUX_MCP_TOKEN || '').trim();
 const SERVER_INFO = {
   name: 'synthux-mcp',
-  version: '2.2.0'
+  version: '2.3.0'
 };
 const PROTOCOL_VERSION = '2024-11-05';
 
@@ -517,6 +519,38 @@ export const MCP_TOOLS = [
     }
   },
   {
+    name: 'synthux_run_ax_audit',
+    description: 'Run the 6-metric AX (Agent Experience) Test Engine for autonomous browser agents (Playwright MCP, Browser-Use, Claude Computer Use, OpenAI Operator). Measures AX-1 Semantic Grounding & Locator Uniqueness, AX-2 AXTree Signal-to-Noise Ratio & Token Cost, AX-3 Spatial Hit-Test Integrity & Ghost Layer Occlusion, AX-4 Hydration & Async State Traps, AX-5 Deterministic Action Feedback & State Observability, and AX-6 Agentic Protocol Readiness (WebMCP navigator.modelContext, /llms.txt, Schema.org) & Friction.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Optional URL to open/navigate before running the AX audit' },
+        tabId: { type: 'number', description: 'Optional Chrome tab ID' },
+        rulePackId: {
+          type: 'string',
+          description: 'Calibration archetype: "nielsen-10" (General), "saas", "ecommerce", or "fintech"',
+          default: 'nielsen-10'
+        },
+        showXray: {
+          type: 'boolean',
+          description: 'Render live Agent Vision (AX X-Ray) Set-of-Marks, Blind Spots & Ghost Layers overlay on the Chrome tab (default: false)'
+        },
+        saveToPanel: {
+          type: 'boolean',
+          description: 'Sync the Instant AX v2.3 report to the Chrome Side Panel UI (default: true)'
+        },
+        cdpUrl: {
+          type: 'string',
+          description: 'Optional local loopback CDP endpoint (e.g. "http://127.0.0.1:9222") for direct Chrome DevTools Protocol Accessibility.getFullAXTree inspection without extension connection'
+        },
+        pageData: {
+          type: 'object',
+          description: 'Optional pre-extracted pageData / axTelemetry for offline deterministic evaluation'
+        }
+      }
+    }
+  },
+  {
     name: 'synthux_run_ux_audit',
     description: 'Run a full autonomous synthux UX audit using the selected Sectoral Rule Pack (nielsen-10, ecommerce, saas, fintech, or custom pack), Synthetic Personas, and AI provider (Local Ollama gemma4/qwen3.8/deepseek-r1 or Cloud Gemini/OpenAI/Claude).',
     inputSchema: {
@@ -685,13 +719,13 @@ export const MCP_TOOLS = [
   },
   {
     name: 'synthux_visual_overlay',
-    description: 'Control live visual overlays on the active Chrome tab: highlight specific problematic CSS selectors, show/hide the severity Issue Heatmap, clear overlays, or capture an Annotated Visual Audit screenshot.',
+    description: 'Control live visual overlays on the active Chrome tab: highlight specific problematic CSS selectors, show/hide the severity Issue Heatmap, show/hide Agent Vision (AX X-Ray) Set-of-Marks & Ghost Layers, clear overlays, or capture an Annotated Visual Audit screenshot.',
     inputSchema: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['highlight', 'clear_highlight', 'heatmap', 'clear_heatmap', 'clear_all', 'annotated_screenshot', 'full_screenshot'],
+          enum: ['highlight', 'clear_highlight', 'heatmap', 'clear_heatmap', 'ax_xray', 'clear_ax_xray', 'clear_all', 'annotated_screenshot', 'full_screenshot'],
           description: 'Visual overlay action to execute in Chrome'
         },
         tabId: { type: 'number' },
@@ -994,6 +1028,53 @@ async function executeToolCall(name, args = {}) {
       };
     }
 
+    case 'synthux_run_ax_audit': {
+      const rulePackId = args.rulePackId || 'nielsen-10';
+
+      if (args.cdpUrl) {
+        const cdpCapture = await inspectPageViaCdp(args.cdpUrl, args.url || null);
+        const axResults = runAxAudit(cdpCapture.pageData, { rulePackId, url: cdpCapture.url });
+        return {
+          success: true,
+          mode: 'cdp-direct',
+          url: cdpCapture.url,
+          title: cdpCapture.title,
+          axResults,
+          aiFixPrompt: generateAiFixPrompt({
+            url: cdpCapture.url,
+            title: cdpCapture.title,
+            overallScore: axResults.score,
+            axResults,
+            issues: axResults.issues
+          })
+        };
+      }
+
+      if (extConnected && !args.pageData) {
+        return await sendExtensionCommand('RUN_AX_AUDIT', args, 30000);
+      }
+
+      const pageData = args.pageData || {
+        meta: { title: args.title || 'Sample Page', lang: 'en' },
+        structure: { headings: [{ level: 1, text: 'Main Heading' }], landmarks: [{ role: 'main' }], forms: [] },
+        navigation: { navCount: 1, skipLinks: true },
+        content: { images: [], ctas: [{ tag: 'button', text: 'Continue' }] },
+        accessibility: { hasLangAttr: true, contrastResults: [], tabOrderIssues: [], unlabeledInteractives: [], totalInteractiveElements: 1 }
+      };
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || '' });
+      return {
+        success: true,
+        mode: 'standalone-engine',
+        axResults,
+        aiFixPrompt: generateAiFixPrompt({
+          url: args.url || pageData.meta?.title || 'Audited Page',
+          overallScore: axResults.score,
+          axResults,
+          issues: axResults.issues
+        })
+      };
+    }
+
     case 'synthux_run_ux_audit': {
       if (extConnected) {
         return await sendExtensionCommand('START_ANALYSIS', args, 300000);
@@ -1023,6 +1104,7 @@ async function executeToolCall(name, args = {}) {
 
       const rules = loadRulePackFromDisk(rulePackId);
       const accessibilityResults = runAccessibilityChecks(pageData);
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || '' });
       const evaluationTasks = [];
 
       let businessContext = args.businessContext || null;
@@ -1078,6 +1160,7 @@ async function executeToolCall(name, args = {}) {
           currentContext: businessContext
         }),
         accessibilityResults,
+        axResults,
         evaluationTasks
       };
     }
@@ -1099,6 +1182,7 @@ async function executeToolCall(name, args = {}) {
         accessibility: { hasLangAttr: true, contrastResults: [], tabOrderIssues: [], unlabeledInteractives: [] }
       };
       const accessibilityResults = runAccessibilityChecks(pageData);
+      const axResults = runAxAudit(pageData, { rulePackId, url: args.url || '' });
 
       let businessContext = args.businessContext || null;
       if (!businessContext) {
@@ -1191,6 +1275,7 @@ async function executeToolCall(name, args = {}) {
         overallScore,
         profileResults,
         accessibilityResults,
+        axResults,
         issues: allIssues,
         businessContext,
         businessAlignment,
@@ -1201,7 +1286,7 @@ async function executeToolCall(name, args = {}) {
 
       localState.lastReport = report;
       localState.reportHistory.unshift({
-        id: `mcp-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        id: `mcp-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
         url: report.url,
         title: report.title,
         score: report.overallScore,

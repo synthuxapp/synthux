@@ -4,7 +4,7 @@
     "description": "Eklenti görünen adı"
   },
   "extensionDescription": {
-    "message": "Tarayıcınızda AI destekli UX denetimi. Sektörel kural paketleri, WCAG 2.2 AA, Flow Builder, MCP Agent Köprüsü ve lokal/bulut AI.",
+    "message": "Tarayıcınızda AI destekli UX, WCAG 2.2 AA ve Ajan Deneyimi (AX) denetimi. Kural paketleri, Flow Builder, MCP Köprüsü ve yerel AI.",
     "description": "Chrome Web Store ve eklentiler sayfasında gösterilen açıklama"
   },
   "tabScan": {

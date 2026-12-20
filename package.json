@@ -1,7 +1,7 @@
 {
   "name": "synthux",
-  "version": "2.2.0",
-  "description": "AI-powered UX audit in your browser with Model Context Protocol (MCP) Agent Bridge. Open source.",
+  "version": "2.3.0",
+  "description": "AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser with 17-Tool Model Context Protocol (MCP) Agent Bridge. Open source.",
   "private": false,
   "type": "module",
   "bin": {

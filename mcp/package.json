@@ -1,7 +1,7 @@
 {
   "name": "synthux-mcp",
-  "version": "2.2.0",
-  "description": "Official Model Context Protocol (MCP) server & Chrome extension bridge for synthux — AI-powered UX & WCAG 2.2 AA auditing.",
+  "version": "2.3.0",
+  "description": "Official Model Context Protocol (MCP) server & Chrome extension bridge for synthux — AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) auditing.",
   "type": "module",
   "bin": {
     "synthux-mcp": "dist/cli.js"
@@ -11,6 +11,7 @@
     "dist/",
     "rules/",
     "server.js",
+    "ax-cdp.js",
     "apple-fm-bridge.swift",
     "README.md"
   ],
@@ -31,7 +32,11 @@
     "claude",
     "cursor",
     "codex",
-    "ollama"
+    "ollama",
+    "agent-experience",
+    "ax-audit",
+    "webmcp",
+    "browser-agents"
   ],
   "author": "synthuxapp",
   "license": "MIT",
