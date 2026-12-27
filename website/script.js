@@ -429,7 +429,7 @@ function registerSynthuxWebMcpTools() {
   const tools = [
     {
       name: 'get_synthux_install_config',
-      description: 'Return ready-to-use installation commands and MCP JSON configuration for synthux Chrome Extension and synthux-mcp (v2.3.0, 17 tools).',
+      description: 'Return ready-to-use installation commands and MCP JSON configuration for synthux Chrome Extension and synthux-mcp (v2.3.2, 17 tools).',
       inputSchema: {
         type: 'object',
         properties: {
@@ -456,7 +456,7 @@ function registerSynthuxWebMcpTools() {
           },
           'chrome-web-store': 'https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm'
         };
-        return { version: '2.3.0', toolCount: 17, client, config: configs[client] || configs['mcp-json'] };
+        return { version: '2.3.2', toolCount: 17, client, config: configs[client] || configs['mcp-json'] };
       }
     },
     {
@@ -464,7 +464,7 @@ function registerSynthuxWebMcpTools() {
       description: 'List the 6 concrete Agent Experience (AX) engineering metrics measured by the synthux AX Test Engine for autonomous browser agents.',
       inputSchema: { type: 'object', properties: {} },
       execute: async () => ({
-        engine: 'synthux AX Test Engine v2.3.0',
+        engine: 'synthux AX Test Engine v2.3.2',
         metrics: [
           { code: 'AX-1', name: 'Semantic Grounding & Locator Uniqueness', defaultWeight: 0.22 },
           { code: 'AX-2', name: 'AXTree Signal-to-Noise Ratio (SNR) & Token Cost', defaultWeight: 0.18 },

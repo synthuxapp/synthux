@@ -37,7 +37,7 @@ export function generateReport(data) {
   } = data;
 
   const reportObj = {
-    version: '2.3.0',
+    version: '2.3.2',
     url,
     title,
     timestamp,
@@ -442,7 +442,7 @@ function generateMarkdown(data) {
  */
 function generateJSON(data) {
   return {
-    version: '2.3.0',
+    version: '2.3.2',
     url: data.url,
     title: data.title,
     timestamp: data.timestamp,

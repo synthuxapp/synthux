@@ -1,6 +1,6 @@
 {
   "name": "synthux",
-  "version": "2.3.0",
+  "version": "2.3.2",
   "description": "AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser with 17-Tool Model Context Protocol (MCP) Agent Bridge. Open source.",
   "private": false,
   "type": "module",
@@ -29,6 +29,10 @@
     "ollama",
     "accessibility",
     "wcag",
+    "agent-experience",
+    "ax-audit",
+    "webmcp",
+    "browser-agents",
     "synthetic-users",
     "open-source"
   ],

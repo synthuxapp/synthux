@@ -1,6 +1,6 @@
 # synthux — Complete Technical & Product Reference (`llms-full.txt`)
 
-> Last Updated: 2026-12-20 · Version: Chrome Extension `v2.3.0` / MCP Server `synthux-mcp@2.3.1` · License: MIT (`$0` Free & Open Source)
+> Last Updated: 2026-12-27 · Version: Chrome Extension `v2.3.2` (`synthux: AI UX, WCAG & Agent Experience (AX) Audit`) / MCP Server `synthux-mcp@2.3.2` · License: MIT (`$0` Free & Open Source)
 
 ## 1. Executive Definition
 
@@ -40,7 +40,7 @@ Toggled from the Chrome Side Panel (`Agent X-Ray`) or via MCP (`synthux_visual_o
 - **Inside Chrome (`MV3`):** Computes W3C Accessible Names/Roles, spatial `elementsFromPoint`, and static `MAIN`-world signals with **zero `"debugger"` permission** (no Chrome debugging warning bar, 100% Chrome Web Store compliant).
 - **Optional Headless / Node.js Direct CDP (`mcp/ax-cdp.js`):** `synthux_run_ax_audit({ cdpUrl: "http://127.0.0.1:9222" })` connects strictly over loopback (`127.0.0.1` / `localhost` / `[::1]`) to Chrome's DevTools WebSocket to query raw `Accessibility.getFullAXTree`.
 
-## 4. Model Context Protocol Server (`synthux-mcp@2.3.1` — 17 Tools)
+## 4. Model Context Protocol Server (`synthux-mcp@2.3.2` — 17 Tools)
 
 ### Quick Installation (`mcp_config.json`)
 ```json

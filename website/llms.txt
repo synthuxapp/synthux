@@ -1,10 +1,10 @@
 # synthux
 
-> AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser and via Model Context Protocol (`synthux-mcp`). 100% Free & Open Source (`MIT`, `v2.3.0`).
+> AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in your browser and via Model Context Protocol (`synthux-mcp`). 100% Free & Open Source (`MIT`, `v2.3.2`).
 
 ## What is synthux?
 
-synthux is an open-source Chrome extension (`v2.3.0`) and Model Context Protocol (MCP) server (`synthux-mcp@2.3.1`, 17 tools) that evaluates web pages and multi-page user journeys for both **human users (UX heuristics, Business Goals & WCAG 2.2 AA)** and **autonomous AI browser agents (AX — Agent Experience & WebMCP)**.
+synthux (`synthux: AI UX, WCAG & Agent Experience (AX) Audit`) is an open-source Chrome extension (`v2.3.2`) and Model Context Protocol (MCP) server (`synthux-mcp@2.3.2`, 17 tools) that evaluates web pages and multi-page user journeys for both **human users (UX heuristics, Business Goals & WCAG 2.2 AA)** and **autonomous AI browser agents (AX — Agent Experience & WebMCP)**.
 
 - **Price & License**: `$0` (100% free, open source under MIT License; zero telemetry, zero middleman servers).
 - **Full Single-File Reference**: [https://synthux.app/llms-full.txt](https://synthux.app/llms-full.txt)
@@ -39,7 +39,7 @@ Autonomous browser agents visiting `https://synthux.app` can directly invoke reg
 - `recommend_rule_pack({ domain })`: Maps a product domain (`ax`, `saas`, `ecommerce`, `fintech`, `general`) to its rule pack, AX calibration archetype, and solution guide URL.
 - `set_page_preferences({ language, theme })`: Switches language (`en`, `tr`, `de`, `zh`, `fr`, `it`) or theme (`system`, `light`, `dark`) deterministically.
 
-## 17 MCP Tools (`synthux-mcp@2.3.1`)
+## 17 MCP Tools (`synthux-mcp@2.3.2`)
 
 `synthux_status`, `synthux_open_url`, `synthux_list_tabs`, `synthux_scan_page`, `synthux_run_wcag_audit`, `synthux_run_ax_audit` (Extension Bridge, Direct CDP `cdpUrl`, or standalone engine), `synthux_run_ux_audit`, `synthux_prepare_external_audit`, `synthux_submit_external_audit`, `synthux_run_flow_audit`, `synthux_visual_overlay` (`highlight`, `heatmap`, `ax_xray`, `clear_ax_xray`, `annotated_screenshot`, `full_screenshot`), `synthux_manage_rule_packs`, `synthux_manage_personas`, `synthux_manage_business_context`, `synthux_manage_flows`, `synthux_configure_ai`, `synthux_get_reports`.
 

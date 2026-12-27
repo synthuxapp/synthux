@@ -210,7 +210,7 @@ function createMockExtensionWsClient() {
     // Send EXTENSION_HELLO handshake
     sendMaskedFrame({
       type: 'EXTENSION_HELLO',
-      version: '2.3.0',
+      version: '2.3.2',
       extensionId: 'cgldigellmojaejmnhjhpbfccncbmnhm',
       timestamp: new Date().toISOString()
     });
@@ -232,7 +232,7 @@ function handleMockExtensionCommand(msg, send) {
     case 'PING_EXTENSION':
       result = {
         success: true,
-        extensionVersion: '2.3.0',
+        extensionVersion: '2.3.2',
         activeTab: { id: 101, url: 'https://synthux.app', title: 'synthux — AI-Powered UX Audit' }
       };
       break;
@@ -376,7 +376,7 @@ async function main() {
 
   console.log('1️⃣  MCP JSON-RPC 2.0 Protocol & Streamable HTTP Tests');
 
-  await runTest('MCP initialize handshake returns protocolVersion & capabilities (v2.3.1)', async () => {
+  await runTest('MCP initialize handshake returns protocolVersion & capabilities (v2.3.2)', async () => {
     const res = await handleJsonRpcMessage({
       jsonrpc: '2.0',
       id: 1,
@@ -384,7 +384,7 @@ async function main() {
       params: { protocolVersion: '2024-11-05' }
     });
     assert.equal(res.result.serverInfo.name, 'synthux-mcp');
-    assert.equal(res.result.serverInfo.version, '2.3.1');
+    assert.equal(res.result.serverInfo.version, '2.3.2');
     assert.ok(res.result.capabilities.tools);
   });
 
@@ -703,18 +703,36 @@ async function main() {
     assert.match(trapAudit.data.aiFixPrompt, /AI Browser Agent Experience \(AX\) Fixes/);
   });
 
-  await runTest('Stage B2: Website (synthux.app) Self-Audit verifies WebMCP tools, llms.txt, landmarks & A+ AX score (>=92)', async () => {
+  await runTest('Stage B2: Website (synthux.app) Self-Audit & 6-Surface Version/ASO Parity (>=92 AX score)', async () => {
     const rootDir = path.resolve(__dirname, '..');
+    const manifestJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'extension', 'manifest.json'), 'utf8'));
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    const mcpPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'mcp', 'package.json'), 'utf8'));
+    const enMsg = JSON.parse(fs.readFileSync(path.join(rootDir, 'extension', '_locales', 'en', 'messages.json'), 'utf8'));
+    const trMsg = JSON.parse(fs.readFileSync(path.join(rootDir, 'extension', '_locales', 'tr', 'messages.json'), 'utf8'));
+
+    assert.equal(manifestJson.version, rootPkg.version);
+    assert.equal(manifestJson.version, mcpPkg.version);
+    assert.ok(manifestJson.short_name && manifestJson.short_name.length <= 12);
+    assert.ok(enMsg.extensionName.message.length >= 20 && enMsg.extensionName.message.length <= 75);
+    assert.ok(trMsg.extensionName.message.length >= 20 && trMsg.extensionName.message.length <= 75);
+    assert.ok(enMsg.extensionDescription.message.length <= 132);
+    assert.ok(trMsg.extensionDescription.message.length <= 132);
+
     const indexHtml = fs.readFileSync(path.join(rootDir, 'website', 'index.html'), 'utf8');
     const solMcpHtml = fs.readFileSync(path.join(rootDir, 'website', 'solutions', 'mcp-agentic-ux-audit.html'), 'utf8');
+    const solAxHtml = fs.readFileSync(path.join(rootDir, 'website', 'solutions', 'agent-experience-ax-audit.html'), 'utf8');
     const siteScript = fs.readFileSync(path.join(rootDir, 'website', 'script.js'), 'utf8');
     const llmsTxt = fs.readFileSync(path.join(rootDir, 'website', 'llms.txt'), 'utf8');
+    const llmsFullTxt = fs.readFileSync(path.join(rootDir, 'website', 'llms-full.txt'), 'utf8');
 
     // Verify website static agent-readiness invariants
     assert.match(indexHtml, /<a href="#main-content" class="skip-link">/);
     assert.match(indexHtml, /<main id="main-content"/);
     assert.match(indexHtml, /rel="llms-txt"/);
-    assert.match(indexHtml, /"softwareVersion":\s*"2\.3\.0"/);
+    assert.ok(indexHtml.includes(`"softwareVersion": "${manifestJson.version}"`));
+    assert.ok(solAxHtml.includes(`"softwareVersion": "${manifestJson.version}"`));
+    assert.ok(llmsFullTxt.includes(manifestJson.version));
     assert.match(solMcpHtml, /<main id="main-content"/);
     assert.match(solMcpHtml, /id="ax-engine"/);
     assert.match(siteScript, /registerSynthuxWebMcpTools/);
@@ -993,7 +1011,7 @@ async function main() {
   await runTest('Chrome Extension connects over ws://127.0.0.1:17483/ws and synthux_status reports live connection', async () => {
     const status = await callMcpTool('synthux_status', {});
     assert.equal(status.data.chromeExtension.connected, true);
-    assert.equal(status.data.chromeExtension.extensionVersion, '2.3.0');
+    assert.equal(status.data.chromeExtension.extensionVersion, '2.3.2');
   });
 
   await runTest('Desktop Agent controls browser navigation (synthux_open_url & synthux_list_tabs)', async () => {

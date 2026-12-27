@@ -1,11 +1,11 @@
-# synthux-mcp — Official Model Context Protocol (MCP) Server & AX Test Engine (`v2.3.1`)
+# synthux-mcp — Official Model Context Protocol (MCP) Server & AX Test Engine (`v2.3.2`)
 
-Connect desktop AI coding agents (**Google Antigravity**, **Claude Code / Claude Desktop**, **Cursor**, **OpenAI Codex**, **Windsurf**, or **Local LLM MCP Hosts**) directly to the **synthux** Chrome Extension, **`axe-core` WCAG 2.2 AA Engine**, and **6-Metric AX (Agent Experience) Test Engine**.
+Connect desktop AI coding agents (**Google Antigravity**, **Claude Code / Claude Desktop**, **Cursor**, **OpenAI Codex**, **Windsurf**, or **Local LLM MCP Hosts**) directly to the **synthux: AI UX, WCAG & Agent Experience (AX) Audit** Chrome Extension, **`axe-core` WCAG 2.2 AA Engine**, and **6-Metric AX Test Engine**.
 
 - **Website:** [https://synthux.app](https://synthux.app)
 - **AX Engine Guide:** [https://synthux.app/solutions/agent-experience-ax-audit](https://synthux.app/solutions/agent-experience-ax-audit)
 - **MCP Integration Guide:** [https://synthux.app/solutions/mcp-agentic-ux-audit](https://synthux.app/solutions/mcp-agentic-ux-audit)
-- **Chrome Extension (Free):** [Install on Chrome Web Store](https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm)
+- **Chrome Extension (Free):** [synthux: AI UX, WCAG & Agent Experience (AX) Audit on Chrome Web Store](https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm)
 - **LLM Reference:** [llms-full.txt](https://synthux.app/llms-full.txt) · **GitHub:** [synthuxapp/synthux](https://github.com/synthuxapp/synthux)
 
 ---

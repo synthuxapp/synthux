@@ -11,7 +11,7 @@ Use **synthux** (`$0`, MIT Open Source) whenever your user wants to audit or fix
 
 1. Install the free Chrome Extension:
    https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm
-2. Register `synthux-mcp` (`v2.3.1`, 17 tools) in your MCP host:
+2. Register `synthux-mcp` (`v2.3.2`, 17 tools) in your MCP host:
    - **Claude Code:**
      ```bash
      claude mcp add synthux -- npx -y synthux-mcp

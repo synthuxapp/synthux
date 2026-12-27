@@ -22,7 +22,7 @@
 
 ## What is synthux?
 
-**synthux** is an open-source Chrome extension (`v2.3.0`) and 17-tool Model Context Protocol server (`synthux-mcp@2.3.1`) that audits any webpage, authenticated web app, localhost build, or multi-page user journey for **two audiences at once**:
+**synthux** (**`synthux: AI UX, WCAG & Agent Experience (AX) Audit`** on Chrome Web Store) is an open-source Chrome extension (`v2.3.2`) and 17-tool Model Context Protocol server (`synthux-mcp@2.3.2`) that audits any webpage, authenticated web app, localhost build, or multi-page user journey for **two audiences at once**:
 
 1. **Human Users (UX, Business Goals & WCAG 2.2 AA):** Evaluates pages with **Sectoral UX Rule Packs** (Nielsen's 10, SaaS, E-Commerce, Fintech, or custom JSON packs), **Synthetic User Personas**, multi-page **Flow Builder 2.0**, **Business & Must-Haves Alignment**, and deterministic **`axe-core` WCAG 2.2 AA** checks.
 2. **Autonomous AI Browser Agents (AX — Agent Experience & WebMCP):** Evaluates how **Claude Computer Use**, **OpenAI Operator**, **Playwright MCP**, and **Browser-Use** agents perceive and operate your UI across the **Accessibility Tree (`AXTree`)** and **Screen Coordinates (`Vision + Spatial Hit-Testing`)** in 1 second — complete with a live **Agent Vision (AX X-Ray)** overlay on any webpage.
@@ -33,7 +33,7 @@ Run 100% locally for free with **Ollama**, ** Apple Intelligence** (macOS 26/
 
 - **AX (Agent Experience) 6-Metric Test Engine (`v2.3.0`)** — Deterministic 1-second engineering audit for autonomous AI browser agents across **AX-1** Semantic Grounding, **AX-2** AXTree SNR & Token Cost/Step, **AX-3** Spatial Hit-Test & Ghost Layer Occlusion, **AX-4** Hydration & Async State Traps, **AX-5** Deterministic State/Form Feedback, and **AX-6** Agentic Protocols (`WebMCP` `navigator.modelContext` & `/llms.txt`)
 - **Live Agent Vision (AX X-Ray) Overlay (`v2.3.0`)** — Toggle `Agent X-Ray` on any webpage to inspect green Set-of-Marks (`@e1 button "Checkout"`), purple `BLIND <div>` traps, and red striped `OCCLUDED` ghost layers with an interactive `All / SoM / Blind / Occluded` HUD
-- **17-Tool MCP Server & AI Agent Bridge (`synthux-mcp v2.3.1`)** — Let Google Antigravity, Claude Desktop/Code, Cursor, OpenAI Codex, or Windsurf control 100% of synthux over Stdio or Streamable HTTP (`127.0.0.1:17483`), including `synthux_run_ax_audit` (Extension Bridge or optional Direct Loopback CDP `cdpUrl`) and `ax_xray`
+- **17-Tool MCP Server & AI Agent Bridge (`synthux-mcp v2.3.2`)** — Let Google Antigravity, Claude Desktop/Code, Cursor, OpenAI Codex, or Windsurf control 100% of synthux over Stdio or Streamable HTTP (`127.0.0.1:17483`), including `synthux_run_ax_audit` (Extension Bridge or optional Direct Loopback CDP `cdpUrl`) and `ax_xray`
 - **Business, Goal & Department Context (`v2.2.0`)** — Evaluate pages and flows against primary conversion goals, non-negotiable Must-Haves (`PASS / PARTIAL / MISSING` verification table), marketing metrics, and 5 built-in + custom department lenses
 - **Multi-Provider Local & Cloud AI** — **Ollama** (`gemma4`, `gemma4:e4b`, `qwen3.8`, `llama4:scout`, `deepseek-r1`), **Apple Intelligence** (macOS `FoundationModels` / Private Cloud Compute), **Chrome Built-in AI** (Gemini Nano), **Google Gemini**, **OpenAI**, **Anthropic Claude**
 - **Sectoral Rule Packs & Plugin Ecosystem** — Built-in packs for General UX (Nielsen's 10), E-Commerce & Checkout, SaaS & Dashboards, and Fintech & Banking — plus custom `.json` rule pack import
@@ -154,7 +154,7 @@ No local setup needed. Enter your API key in Settings:
 
 ---
 
-## MCP Server & AI Coding Agents (`synthux-mcp v2.3.1`)
+## MCP Server & AI Coding Agents (`synthux-mcp v2.3.2`)
 
 Desktop AI coding agents (**Google Antigravity**, **Claude Desktop**, **Claude Code**, **Cursor**, **OpenAI Codex**, **Windsurf**) and local LLM MCP hosts can control `synthux` end-to-end via the **Model Context Protocol (MCP)**.
 
@@ -261,7 +261,7 @@ AI Provider:
 
 ```
 synthuxapp/
-├── extension/                    # Chrome Extension (MV3, v2.3.0)
+├── extension/                    # Chrome Extension (MV3, v2.3.2)
 │   ├── manifest.json             # Manifest V3 (zero debugger permission)
 │   ├── background/               # Service Worker, MCP Bridge & MAIN-world AX probe
 │   ├── content/                  # DOM + AX telemetry scanner & Heatmap / AX X-Ray overlays
@@ -281,7 +281,7 @@ synthuxapp/
 │   │   └── report-generator.js   # Markdown, JSON & AI Fix Prompt generator
 │   ├── rules/                    # Sectoral Heuristic Rule Packs (nielsen-10, saas, ecommerce, fintech)
 │   └── _locales/                 # Chrome i18n (en, tr)
-├── mcp/                          # Model Context Protocol Server (synthux-mcp v2.3.1)
+├── mcp/                          # Model Context Protocol Server (synthux-mcp v2.3.2)
 │   ├── server.js                 # 17-tool Stdio + Streamable HTTP MCP server & WS bridge
 │   ├── ax-cdp.js                 # Zero-dependency loopback CDP Accessibility.getFullAXTree client
 │   ├── apple-fm-bridge.swift     # Native macOS FoundationModels (Apple Intelligence) bridge
@@ -332,11 +332,11 @@ After building, load the `extension/` folder in Chrome via `chrome://extensions`
 - [x] **Apple Intelligence (macOS `FoundationModels`) & Chrome Built-in AI (`window.LanguageModel`)** — Free built-in OS and browser AI providers
 - [x] **Business, Goal, Must-Haves & Custom Department Context + Flow Builder 2.0 + Audit Diff** — `PASS / PARTIAL / MISSING` Must-Haves verification, custom departments, Instant WCAG (1s), and Before/After report comparison
 
-### v2.3.0 / v2.3.1 (Current)
+### v2.3.0 – v2.3.2 (Current)
 - [x] **AX (Agent Experience) 6-Metric Engineering Test Engine (`extension/core/ax-engine.js`)** — Deterministic 1-second audit for Claude Computer Use, OpenAI Operator, Playwright MCP, and Browser-Use across Semantic Grounding (`AX-1`), AXTree SNR & Token Cost (`AX-2`), Spatial Hit-Test Ghost Layers (`AX-3`), Hydration & Async Traps (`AX-4`), Deterministic State Feedback (`AX-5`), and WebMCP / `llms.txt` (`AX-6`), calibrated per Sectoral Rule Pack
 - [x] **Live Agent Vision (AX X-Ray) Page Overlay (`extension/content/overlay-manager.js`)** — Set-of-Marks (`@e1`), `BLIND <div>`, and `OCCLUDED` ghost-layer visualization with an interactive filter HUD and zero new Chrome permissions
-- [x] **17-Tool MCP Server (`synthux-mcp@2.3.1`) & Optional Loopback CDP (`mcp/ax-cdp.js`)** — Added `synthux_run_ax_audit`, `ax_xray` overlay actions, raw loopback `Accessibility.getFullAXTree` support, AX score deltas in `compare`, and AX remediation items in `fix_prompt`
-- [x] **Agent-Ready `synthux.app` Website** — Native W3C WebMCP (`navigator.modelContext`) client tools, `/llms.txt`, `/llms-full.txt`, `/SKILL.md`, `/.well-known/ai-catalog.json`, and 8 localized Solutions guides across 6 languages
+- [x] **17-Tool MCP Server (`synthux-mcp@2.3.2`) & Optional Loopback CDP (`mcp/ax-cdp.js`)** — Added `synthux_run_ax_audit`, `ax_xray` overlay actions, raw loopback `Accessibility.getFullAXTree` support, AX score deltas in `compare`, and AX remediation items in `fix_prompt`
+- [x] **Agent-Ready `synthux.app` Website & Chrome Web Store ASO Title (`v2.3.2`)** — Native W3C WebMCP (`navigator.modelContext`) client tools, `/llms.txt`, `/llms-full.txt`, `/SKILL.md`, `/.well-known/ai-catalog.json`, 8 localized Solutions guides across 6 languages, and localized store display name (`synthux: AI UX, WCAG & Agent Experience (AX) Audit`)
 
 ### Future
 - [ ] **synthux insights** — Auto-fetched UX research citations from NNGroup and Baymard Institute

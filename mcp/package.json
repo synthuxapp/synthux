@@ -1,7 +1,7 @@
 {
   "name": "synthux-mcp",
-  "version": "2.3.1",
-  "description": "Official 17-tool Model Context Protocol (MCP) server & Chrome extension bridge for synthux — AI-powered UX, WCAG 2.2 AA & 6-metric Agent Experience (AX) / WebMCP auditing.",
+  "version": "2.3.2",
+  "description": "Official 17-tool Model Context Protocol (MCP) server & Chrome extension bridge for synthux: AI UX, WCAG 2.2 AA & 6-metric Agent Experience (AX) / WebMCP Audit.",
   "type": "module",
   "bin": {
     "synthux-mcp": "dist/cli.js"

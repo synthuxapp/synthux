@@ -1,6 +1,6 @@
 # synthux — Product Marketing, SEO & AI Search (GEO) Context
 
-- **Product Name:** synthux (`v2.3.0` Chrome Extension / `synthux-mcp@2.3.1` npm MCP Server)
+- **Product Name:** synthux (`synthux: AI UX, WCAG & Agent Experience (AX) Audit` · `v2.3.2` Chrome Extension & `synthux-mcp@2.3.2` npm MCP Server)
 - **Canonical Domain:** `https://synthux.app` (Firebase Hosting project `synthux-app`, `cleanUrls: true`, `trailingSlash: false`)
 - **GA4 Measurement ID:** `G-LPKF75CVD1`
 - **Chrome Web Store URL:** `https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm`

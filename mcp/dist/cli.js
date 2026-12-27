@@ -2621,7 +2621,7 @@ function generateReport(data) {
     costSummary
   } = data;
   const reportObj = {
-    version: "2.3.0",
+    version: "2.3.2",
     url,
     title,
     timestamp,
@@ -2961,7 +2961,7 @@ function generateMarkdown(data) {
 }
 function generateJSON(data) {
   return {
-    version: "2.3.0",
+    version: "2.3.2",
     url: data.url,
     title: data.title,
     timestamp: data.timestamp,
@@ -4313,7 +4313,7 @@ var PORT = Number(process.env.SYNTHUX_MCP_PORT || 17483);
 var REQUIRED_TOKEN = (process.env.SYNTHUX_MCP_TOKEN || "").trim();
 var SERVER_INFO = {
   name: "synthux-mcp",
-  version: "2.3.1"
+  version: "2.3.2"
 };
 var PROTOCOL_VERSION = "2024-11-05";
 var localState = {

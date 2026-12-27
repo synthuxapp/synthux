@@ -1,11 +1,12 @@
-# Chrome Web Store Listing — synthux
+# Chrome Web Store Listing — synthux: AI UX, WCAG & Agent Experience (AX) Audit
 
-> Last Updated: 2026-12-20
+> Last Updated: 2026-12-27
 
 ## Store Listing
 
 **Extension Name** [REQUIRED]
-synthux
+synthux: AI UX, WCAG & Agent Experience (AX) Audit
+*(Turkish `_locales/tr`: `synthux: AI UX, WCAG ve Ajan Deneyimi (AX) Denetimi` · `short_name`: `synthux`)*
 
 **Short Description** [REQUIRED]
 AI-powered UX, WCAG 2.2 AA & Agent Experience (AX) audit in Chrome. Rule packs, Flow Builder, MCP Bridge & local or cloud AI.
@@ -106,7 +107,8 @@ https://synthux.app
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 2.3.0 | 2026-12-20 | Added 6-Metric AX (Agent Experience) Test Engine, Instant AX (1s) mode, live Agent Vision (AX X-Ray) page overlay, AX Token/Cost simulation, PDF/Markdown v2.3 AX scorecards, and 17-tool MCP Server parity (`synthux_run_ax_audit`) with zero new manifest permissions. | Ready for Upload (`synthux-v2.3.0.zip`) |
+| 2.3.2 | 2026-12-27 | Updated localized Chrome Web Store ASO display title (`synthux: AI UX, WCAG & Agent Experience (AX) Audit` / TR: `synthux: AI UX, WCAG ve Ajan Deneyimi (AX) Denetimi`), added `short_name: "synthux"`, and synchronized `v2.3.2` across Extension, `synthux-mcp@2.3.2`, and `synthux.app` SEO/GEO discovery surfaces. | Ready for Upload (`synthux-v2.3.2.zip`) |
+| 2.3.0 | 2026-12-20 | Added 6-Metric AX (Agent Experience) Test Engine, Instant AX (1s) mode, live Agent Vision (AX X-Ray) page overlay, AX Token/Cost simulation, PDF/Markdown v2.3 AX scorecards, and 17-tool MCP Server parity (`synthux_run_ax_audit`) with zero new manifest permissions. | Submitted |
 | 2.2.0 | 2026-11-20 | Business & Goal Context engine, Custom Departments, Flow Builder 2.0, Instant WCAG (1s), Before/After Report Diff, and 16-tool MCP parity. | Published |
 | 2.1.1 | 2026-11-09 | Apple Intelligence (`FoundationModels`) & Chrome Built-in AI (`Gemini Nano`) providers. | Published |
 | 2.1.0 | 2026-11-09 | Model Context Protocol (`synthux-mcp`) Server & Chrome Extension Agent Bridge. | Published |

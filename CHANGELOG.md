@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.2] - 2026-12-27
+
+### Changed
+- **Chrome Web Store ASO Display Title & `short_name` (`extension/manifest.json`, `extension/_locales/{en,tr}/messages.json`):**
+  - Updated localized Chrome Web Store extension display name to **`synthux: AI UX, WCAG & Agent Experience (AX) Audit`** (English, 50 chars) and **`synthux: AI UX, WCAG ve Ajan Deneyimi (AX) Denetimi`** (Turkish, 51 chars) for instant store search clarity while preserving `"short_name": "synthux"` in Chrome's toolbar/launcher.
+- **Unified `v2.3.2` Version Parity Across Extension, npm & SEO/GEO Surfaces (`mcp/`, `website/`, `README.md`):**
+  - Synchronized Chrome Extension (`2.3.2`), `synthux-mcp` npm package (`2.3.2`), GitHub Release (`v2.3.2`), dedicated AX Solutions SEO page (`https://synthux.app/solutions/agent-experience-ax-audit`), and AI discovery files (`llms.txt`, `llms-full.txt`, `SKILL.md`, `/.well-known/ai-catalog.json`, `sitemap.xml`).
+
+---
+
+## [2.3.1] - 2026-12-20
+
+### Added
+- **AX Solutions SEO Landing Page & LLM Discovery Suite (`website/`, `synthux-mcp@2.3.1`):**
+  - Added `website/solutions/agent-experience-ax-audit.html`, `website/llms-full.txt`, `website/SKILL.md`, `website/ai-catalog.json` (`/.well-known/ai-catalog.json`), expanded `mcp/README.md` npm showcase, and permanent 6-surface release automation (`AGENTS.md`, `.agents/skills/synthux-release-seo/SKILL.md`).
+
+---
+
 ## [2.3.0] - 2026-12-20
 
 ### Added
