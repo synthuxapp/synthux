@@ -4,7 +4,31 @@ Bu dosya, **synthux** projesinin geliştirme geçmişini, mimari kararlarını v
 
 ---
 
-## 20 Aralık 2026 — v2.3.0 Sürümü (AX — Agent Experience 6 Metrikli Test Motoru, Agent Vision X-Ray, 17 Araçlı MCP Sunucusu & Ajan Uyumlu Web)
+## 28 Aralık 2026 — Website (`synthux.app`) PageSpeed Insights `Agentic Browsing 4/4` (Resmi ARD 1.0 Manifest), `Accessibility 100` & `0.9 s` Mobil LCP Optimizasyonu
+
+### 1. Resmi ARD 1.0 (`ArdManifest`) Şema Uyumu & Çift `.well-known` Uçları (`Agentic Browsing: 4/4`)
+- **Resmi Şema Geçişi (`website/ai-catalog.json`, `website/mcp-server-card.json`):**
+  - Lighthouse 13.9.0 `Agentic Browsing` kategorisindeki `"ARD manifest is invalid"` (`Missing required 'entries' array` & `Missing 'specVersion'`) uyarısını gidermek üzere `website/ai-catalog.json` resmi `ards-project/ard-spec` (`ArdManifest` 1.0) spesifikasyonuna taşındı (`"specVersion": "1.0"`, `"host"` ve `urn:air:synthux.app:synthux-mcp:mcp` ile `urn:air:synthux.app:synthux-audit:skill` kayıtlarını içeren `"entries"` dizisi; resmi `conformance-test` aracıyla `0 error / 0 warning` doğrulandı).
+  - MCP sunucu kartı referansı için `website/mcp-server-card.json` eklendi ve `firebase.json` üzerinde hem `/.well-known/ai-catalog.json` hem de `/.well-known/ard.json` yolları `application/json` + `Access-Control-Allow-Origin: *` başlıklarıyla yönlendirildi.
+
+### 2. Erişilebilirlik (`97 → 100`) & Core Web Vitals LCP (`2.9 s → 0.9 s`) İyileştirmesi
+- **WCAG 2.2 AA Kontrast Düzeltmesi (`website/style.css`, `website/index.html`):** Açık/koyu temalardaki `--sx-text-tertiary` ve açık tema `--sx-success` (`#15803d`) değişkenleri `>= 4.5:1` kontrast oranına yükseltilerek 18 kontrast uyarısının tamamı sıfırlandı.
+- **Render-Engelsiz Font & Hero LCP (`website/style.css`, `website/index.html`, `website/solutions/*.html`, `website/privacy.html`):** CSS `@import` font zinciri kaldırılıp HTML `<head>` içine `preconnect` + engelsiz `display=optional` font yüklemesi taşındı; üst/alt logolara `width`/`height` + `fetchpriority="high"` eklendi ve ekran üstü Hero `.fade-in` öğelerinde ilk boyama (`opacity: 1`) gecikmesi kaldırıldı.
+- **Canlı Doğrulama (`Lighthouse 13.9.0`):** Mobil **`99 / 100 / 100 / 100 · Agentic Browsing 4/4`** (`0.9 s` LCP) ve Masaüstü **`100 / 100 / 100 / 100 · Agentic Browsing 4/4`** (`0.2 s` LCP) skorları canlıda teyit edildi.
+
+---
+
+## 27 Aralık 2026 — v2.3.2 Sürümü (Chrome Web Store ASO Mağaza Başlığı & 6 Yüzeyli Sürüm Eşitlemesi)
+
+- **Chrome Web Store ASO Başlığı & `short_name` (`extension/manifest.json`, `extension/_locales/{en,tr}/messages.json`):**
+  - Eklenti mağaza başlığı arama görünürlüğü (ASO) için İngilizce'de **`synthux: AI UX, WCAG & Agent Experience (AX) Audit`** (`50/75` karakter), Türkçe'de **`synthux: AI UX, WCAG ve Ajan Deneyimi (AX) Denetimi`** (`51/75` karakter) olarak güncellendi; araç çubuğunda kısa görünüm için `"short_name": "synthux"` eklendi.
+  - Mağaza girişinde Ana Sayfa URL'si `https://synthux.app`, Destek URL'si `https://github.com/synthuxapp/synthux/issues` olarak düzeltildi; EN/TR açıklamalar `v2.3.2` ile güncellenip `synthux-v2.3.2.zip` incelemeye gönderildi (`İncelenmeyi bekliyor`).
+- **Tam `v2.3.2` Senkronu (`mcp/`, `website/`, GitHub & npm):**
+  - Chrome Uzantısı (`2.3.2`), npm paketi (`synthux-mcp@2.3.2`), GitHub Release (`v2.3.2`), `synthux.app` JSON-LD / WebMCP / LLM dosyaları ve Google Search Console `sitemap.xml` (`27 Ara 2026`, `13` keşfedilen sayfa) tek sürümde eşitlendi; 6 yüzey sürüm ve karakter limiti kontrolü `mcp/test-suite.js` (`21/21`) içine kalıcı test olarak eklendi.
+
+---
+
+## 20 Aralık 2026 — v2.3.0 / synthux-mcp@2.3.1 Sürümü (AX — Agent Experience 6 Metrikli Test Motoru, Agent Vision X-Ray, 17 Araçlı MCP Sunucusu, Solutions SEO/GEO & 6 Yüzeyli Dağıtım)
 
 ### 1. AX (Agent Experience) 6 Mühendislik Metrikli Test Motoru (`extension/core/ax-engine.js`)
 - **Chrome Web Store %100 Uyumlu Sıfır-Yeni-İzin Mimarisi (`content-script.js` + `service-worker.js` `MAIN` World Probe):**
@@ -24,9 +48,24 @@ Bu dosya, **synthux** projesinin geliştirme geçmişini, mimari kararlarını v
   - Scan sekmesine 1 saniyelik **`Instant AX`** butonu, Report sekmesine **`AX Score`** KPI kartı, **`Agent X-Ray`** canlı anahtarı, 6 metrik kırılım kartı ve kopyalanabilir **`AXTree Agent Snapshot`** önizlemesi eklendi.
   - Markdown, Vektörel PDF, Öncesi/Sonrası Rapor Farkı (`Compare`) ve `Fix Prompt` çıktılarına tam AX puan kartı entegre edildi.
 
-### 3. 17 Araçlı MCP Sunucusu (`synthux-mcp@2.3.0`) & Ajan Uyumlu `synthux.app` (`website/`)
+### 3. 17 Araçlı MCP Sunucusu (`synthux-mcp@2.3.1`) & Ajan Uyumlu `synthux.app` (`website/`)
 - **Yeni MCP Aracı & Aksiyonlar (`mcp/server.js`, `extension/core/mcp-bridge.js`):** `synthux_run_ax_audit` (Eklenti Köprüsü, Doğrudan CDP `cdpUrl` ve Bağımsız Motor) ve `synthux_visual_overlay` (`ax_xray` / `clear_ax_xray`) eklendi; 21 senaryolu `npm run test:mcp` paketi `21/21` doğrulandı.
-- **Ajan Uyumlu Website (`website/`):** `synthux.app` üzerinde `navigator.modelContext` (W3C WebMCP) ile 4 çağrılabilir istemci aracı (`get_synthux_install_config`, `list_ax_engineering_metrics`, `recommend_rule_pack`, `set_page_preferences`) kaydedildi; tüm sayfalara `<main id="main-content">`, `.skip-link`, `<link rel="llms-txt">`, otomatik dekoratif SVG `aria-hidden` temizliği ve 6 dilde `v2.3` AX dokümantasyonu eklendi (`A+` AX skoru doğrulandı).
+- **Ajan Uyumlu Website (`website/`):** `synthux.app` üzerinde `navigator.modelContext` (W3C WebMCP) ile 4 çağrılabilir istemci aracı (`get_synthux_install_config`, `list_ax_engineering_metrics`, `recommend_rule_pack`, `set_page_preferences`) kaydedildi; tüm sayfalara `<main id="main-content">`, `.skip-link`, `<link rel="llms-txt">`, `<link rel="ai-catalog">`, otomatik dekoratif SVG `aria-hidden` temizliği ve 6 dilde `v2.3` AX dokümantasyonu eklendi (`A+` AX skoru doğrulandı).
+
+### 4. Solutions SEO Açılış Sayfası, LLM / AI-Search (GEO) Dosyaları & Google Search Console
+- **8. Solutions SEO Açılış Sayfası (`website/solutions/agent-experience-ax-audit.html` & `website/assets/solutions/agent-experience-ax.svg`):**
+  - Otonom tarayıcı ajanları (`Claude Computer Use`, `OpenAI Operator`, `Playwright MCP`, `Browser-Use`, `WebMCP`, `AXTree token cost`) aramaları ve AI yanıt atıfları için özel açılış sayfası (`https://synthux.app/solutions/agent-experience-ax-audit`) oluşturuldu.
+  - `@graph` JSON-LD (`TechArticle`, `SoftwareApplication`, `BreadcrumbList`), 6 dil (`en`, `tr`, `de`, `zh`, `fr`, `it`) `website/i18n.js` çevirileri, ana sayfa `#solutions` 8'li kart ızgarası ve diğer 7 çözüm sayfasının tamamında (`navbar` + `#other-solutions`) karşılıklı iç linkleme tamamlandı.
+- **Makine Tarafından Okunabilir LLM & Ajan Keşif Katmanı (`website/` & `firebase.json`):**
+  - `website/llms.txt` (özet indeks), `website/llms-full.txt` (tek istekte tam teknik ürün/AX/MCP referansı), `website/SKILL.md` (dış kodlama ajanları için açık kurulum/kullanım becerisi) ve `website/ai-catalog.json` (`firebase.json` rewrite ile `https://synthux.app/.well-known/ai-catalog.json` üzerinden servis edilir) yayına alındı.
+- **XML Sitemap & Google Search Console (`website/sitemap.xml`):**
+  - 13 kanonik temiz URL (`cleanUrls: true`) içeren `sitemap.xml` Firebase Hosting (`synthux-app` -> `https://synthux.app`) üzerine deploy edildi ve Google Search Console (`sc-domain:synthux.app`) üzerinden gönderilerek `Başarılı` (`13` keşfedilen sayfa) durumu doğrulandı.
+
+### 5. GitHub & npm Vitrinleri, Chrome Web Store Gönderimi ve Kalıcı Yayın Otomasyonu
+- **GitHub Vitrini & Release (`README.md`, `CHANGELOG.md`, `v2.3.0` Tag):** Ana `README.md` dosyasına müstakil 6 metrikli AX tablosu, Agent Vision X-Ray, 3 MCP değerlendirme modu, güncel mimari ağaç ve `v2.3.0 / v2.3.1 (Current)` Roadmap eklendi; GitHub repo `About` açıklaması, `https://synthux.app` bağlantısı ve 12 konu etiketi güncellendi; `synthux-v2.3.0.zip` ekli `v2.3.0` GitHub Release yayınlandı.
+- **npm Vitrini (`mcp/README.md`, `synthux-mcp@2.3.1`):** npm paket vitrin sayfasının üst katmanına v2.3 AX 6-Metrik tablosu, Direct CDP kullanımı ve hazır MCP çağrı örnekleri eklenerek `synthux-mcp@2.3.1` npm kayıt defterinde yayınlandı.
+- **Chrome Web Store (`cgldigellmojaejmnhjhpbfccncbmnhm`):** `synthux-v2.3.0.zip` paketi yüklendi, İngilizce (`en`) ve Türkçe (`tr`) mağaza açıklamaları güncellendi ve otomatik yayınlama açık olarak incelemeye gönderildi (`İncelenmeyi bekliyor`).
+- **Kalıcı 6 Yüzeyli Yayın & SEO Kuralı (`AGENTS.md`, `.agents/product-marketing.md`, `.agents/skills/synthux-release-seo/SKILL.md`):** Gelecekteki her özellik sürümünde Uzantı, GitHub, npm, Solutions SEO, LLM dosyaları ve Sitemap/Search Console adımlarının hatırlatmaya gerek kalmadan otomatik yürütülmesi için proje kuralları ve global SEO/AI-SEO becerileri (`ai-seo`, `schema`, `site-architecture`, `programmatic-seo`) tanımlandı.
 
 ---
 

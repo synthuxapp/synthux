@@ -10,6 +10,10 @@
       {
         "source": "/.well-known/ai-catalog.json",
         "destination": "/ai-catalog.json"
+      },
+      {
+        "source": "/.well-known/ard.json",
+        "destination": "/ai-catalog.json"
       }
     ],
     "headers": [

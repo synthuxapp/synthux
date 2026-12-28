@@ -1,0 +1,39 @@
+{
+  "name": "synthux-mcp",
+  "displayName": "synthux MCP Server & AX Test Engine",
+  "version": "2.3.2",
+  "description": "17-tool Model Context Protocol (MCP) server and Chrome extension bridge for AI-powered UX, WCAG 2.2 AA accessibility, and 6-metric Agent Experience (AX) / WebMCP auditing.",
+  "homepage": "https://synthux.app/solutions/mcp-agentic-ux-audit",
+  "repository": "https://github.com/synthuxapp/synthux",
+  "license": "MIT",
+  "package": {
+    "registry": "npm",
+    "name": "synthux-mcp",
+    "version": "2.3.2",
+    "command": "npx",
+    "args": ["-y", "synthux-mcp"]
+  },
+  "transports": [
+    { "type": "stdio", "command": "npx -y synthux-mcp" },
+    { "type": "streamable-http", "url": "http://127.0.0.1:17483/mcp" }
+  ],
+  "tools": [
+    "synthux_status",
+    "synthux_open_url",
+    "synthux_list_tabs",
+    "synthux_scan_page",
+    "synthux_run_wcag_audit",
+    "synthux_run_ax_audit",
+    "synthux_run_ux_audit",
+    "synthux_prepare_external_audit",
+    "synthux_submit_external_audit",
+    "synthux_run_flow_audit",
+    "synthux_visual_overlay",
+    "synthux_manage_rule_packs",
+    "synthux_manage_personas",
+    "synthux_manage_business_context",
+    "synthux_manage_flows",
+    "synthux_configure_ai",
+    "synthux_get_reports"
+  ]
+}

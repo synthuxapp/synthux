@@ -1,19 +1,17 @@
 /* ─── synthux Landing Page — Design System ─── */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 /* ─── Dark Theme (default) ─── */
 :root {
-  --sx-blue: #3b82f6;
-  --sx-blue-dim: rgba(59, 130, 246, 0.10);
+  --sx-blue: #60a5fa;
+  --sx-blue-dim: rgba(59, 130, 246, 0.12);
   --sx-blue-glow: rgba(59, 130, 246, 0.20);
   --sx-bg-primary: #09090b;
   --sx-bg-secondary: #0f0f12;
   --sx-bg-card: rgba(255, 255, 255, 0.03);
   --sx-bg-card-hover: rgba(255, 255, 255, 0.06);
   --sx-text-primary: #fafafa;
-  --sx-text-secondary: #a1a1aa;
-  --sx-text-tertiary: #71717a;
+  --sx-text-secondary: #b4b4bd;
+  --sx-text-tertiary: #94949e;
   --sx-border: rgba(255, 255, 255, 0.07);
   --sx-border-hover: rgba(255, 255, 255, 0.14);
   --sx-radius: 16px;
@@ -29,19 +27,19 @@
 
 /* ─── Light Theme ─── */
 [data-theme="light"] {
-  --sx-blue: #2563eb;
-  --sx-blue-dim: rgba(37, 99, 235, 0.08);
-  --sx-blue-glow: rgba(37, 99, 235, 0.15);
+  --sx-blue: #1d4ed8;
+  --sx-blue-dim: rgba(29, 78, 216, 0.08);
+  --sx-blue-glow: rgba(29, 78, 216, 0.15);
   --sx-bg-primary: #ffffff;
   --sx-bg-secondary: #f4f4f5;
   --sx-bg-card: rgba(0, 0, 0, 0.02);
   --sx-bg-card-hover: rgba(0, 0, 0, 0.05);
   --sx-text-primary: #18181b;
-  --sx-text-secondary: #52525b;
-  --sx-text-tertiary: #a1a1aa;
+  --sx-text-secondary: #3f3f46;
+  --sx-text-tertiary: #52525b;
   --sx-border: rgba(0, 0, 0, 0.08);
   --sx-border-hover: rgba(0, 0, 0, 0.14);
-  --sx-success: #16a34a;
+  --sx-success: #15803d;
   --sx-nav-bg: rgba(255, 255, 255, 0.82);
   --sx-nav-bg-scroll: rgba(255, 255, 255, 0.96);
   --sx-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
@@ -51,19 +49,19 @@
 /* ─── System preference (auto) ─── */
 @media (prefers-color-scheme: light) {
   [data-theme="system"] {
-    --sx-blue: #2563eb;
-    --sx-blue-dim: rgba(37, 99, 235, 0.08);
-    --sx-blue-glow: rgba(37, 99, 235, 0.15);
+    --sx-blue: #1d4ed8;
+    --sx-blue-dim: rgba(29, 78, 216, 0.08);
+    --sx-blue-glow: rgba(29, 78, 216, 0.15);
     --sx-bg-primary: #ffffff;
     --sx-bg-secondary: #f4f4f5;
     --sx-bg-card: rgba(0, 0, 0, 0.02);
     --sx-bg-card-hover: rgba(0, 0, 0, 0.05);
     --sx-text-primary: #18181b;
-    --sx-text-secondary: #52525b;
-    --sx-text-tertiary: #a1a1aa;
+    --sx-text-secondary: #3f3f46;
+    --sx-text-tertiary: #52525b;
     --sx-border: rgba(0, 0, 0, 0.08);
     --sx-border-hover: rgba(0, 0, 0, 0.14);
-    --sx-success: #16a34a;
+    --sx-success: #15803d;
     --sx-nav-bg: rgba(255, 255, 255, 0.82);
     --sx-nav-bg-scroll: rgba(255, 255, 255, 0.96);
     --sx-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
@@ -2271,6 +2269,7 @@ section {
 
 .footer-brand img {
   height: 20px;
+  width: auto;
   margin-bottom: 12px;
 }
 
@@ -2324,9 +2323,16 @@ section {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.fade-in.visible {
+.fade-in.visible,
+.hero .fade-in,
+.solution-page-hero .fade-in {
   opacity: 1;
   transform: translateY(0);
+}
+
+.hero .fade-in,
+.solution-page-hero .fade-in {
+  transition: none;
 }
 
 /* ─── Responsive ─── */

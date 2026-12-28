@@ -1,42 +1,55 @@
 {
-  "schema_version": "0.1",
-  "name": "synthux: AI UX, WCAG & Agent Experience (AX) Audit",
-  "description": "Open-source Chrome extension (v2.3.2) and 17-tool Model Context Protocol server (synthux-mcp@2.3.2) for AI-powered UX, WCAG 2.2 AA accessibility, and 6-metric Agent Experience (AX) auditing.",
-  "homepage": "https://synthux.app",
-  "license": "MIT",
-  "pricing": {
-    "model": "free_open_source",
-    "price_usd": 0,
-    "currency": "USD"
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "synthux",
+    "identifier": "did:web:synthux.app",
+    "documentationUrl": "https://synthux.app/llms-full.txt",
+    "logoUrl": "https://synthux.app/assets/favicon.svg"
   },
-  "resources": {
-    "llms_txt": "https://synthux.app/llms.txt",
-    "llms_full_txt": "https://synthux.app/llms-full.txt",
-    "agent_skill": "https://synthux.app/SKILL.md",
-    "sitemap": "https://synthux.app/sitemap.xml",
-    "mcp_server": {
-      "npm_package": "synthux-mcp",
+  "entries": [
+    {
+      "identifier": "urn:air:synthux.app:synthux-mcp:mcp",
+      "displayName": "synthux MCP Server & AX Test Engine",
+      "type": "application/mcp-server-card+json",
+      "url": "https://synthux.app/mcp-server-card.json",
       "version": "2.3.2",
-      "install_command": "npx -y synthux-mcp",
-      "transports": ["stdio", "streamable-http"],
-      "default_loopback_endpoint": "http://127.0.0.1:17483/mcp",
-      "tools_count": 17
-    },
-    "webmcp": {
-      "supported": true,
-      "interface": "navigator.modelContext",
-      "tools": [
-        "get_synthux_install_config",
-        "list_ax_engineering_metrics",
-        "recommend_rule_pack",
-        "set_page_preferences"
+      "updatedAt": "2026-12-28T16:58:00Z",
+      "description": "Open-source 17-tool Model Context Protocol (MCP) server connecting AI coding agents to Chrome for UX heuristics, axe-core WCAG 2.2 AA accessibility, and 6-metric Agent Experience (AX) auditing.",
+      "capabilities": [
+        "synthux_run_ax_audit",
+        "synthux_run_wcag_audit",
+        "synthux_run_ux_audit",
+        "synthux_visual_overlay",
+        "synthux_run_flow_audit"
+      ],
+      "tags": ["ux-audit", "wcag", "agent-experience", "ax-audit", "webmcp", "chrome-extension"],
+      "representativeQueries": [
+        "audit a website for UX usability and WCAG 2.2 AA accessibility issues in Chrome",
+        "test if a web app works reliably for autonomous AI browser agents and check AXTree token cost",
+        "find unnamed clickable divs and ghost layers blocking clicks on my React or Next.js page",
+        "generate an executive UX and accessibility audit report with live page heatmaps"
       ]
     },
-    "chrome_extension": {
-      "id": "cgldigellmojaejmnhjhpbfccncbmnhm",
+    {
+      "identifier": "urn:air:synthux.app:synthux-audit:skill",
+      "displayName": "synthux UX, WCAG & Agent Experience (AX) Audit Skill",
+      "type": "application/agent-skills+md",
+      "url": "https://synthux.app/SKILL.md",
       "version": "2.3.2",
-      "store_url": "https://chromewebstore.google.com/detail/synthux/cgldigellmojaejmnhjhpbfccncbmnhm"
-    },
-    "repository": "https://github.com/synthuxapp/synthux"
-  }
+      "updatedAt": "2026-12-28T16:58:00Z",
+      "description": "Agent skill instructions for installing npx -y synthux-mcp and running closed-loop UX, WCAG 2.2 AA, and 6-metric Agent Experience (AX) audits and auto-fixes.",
+      "capabilities": [
+        "UxHeuristicAudit",
+        "WcagAccessibilityAudit",
+        "AgentExperienceAxAudit",
+        "LiveXrayOverlay"
+      ],
+      "tags": ["agent-skill", "ux", "accessibility", "agent-experience", "mcp"],
+      "representativeQueries": [
+        "how to set up synthux MCP in Claude Code, Cursor, or Google Antigravity",
+        "run an automated browser UX and WCAG audit and fix the top accessibility issues",
+        "inspect a webpage with Agent Vision X-Ray to debug AI browser agent click failures"
+      ]
+    }
+  ]
 }

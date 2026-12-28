@@ -28,7 +28,7 @@ Keep all 5 agent discovery surfaces synchronized on every feature update:
 2. **`website/llms.txt`**: Concise structured Markdown overview of synthux, core capabilities, metrics, WebMCP tools, MCP tools, and canonical links to all `/solutions/*` pages.
 3. **`website/llms-full.txt`**: Complete single-request technical reference (architecture, 6 AX metrics & weights, 4 sectoral rule packs, 17 MCP tools with JSON configs, WebMCP client tools, free MIT open-source pricing & privacy guarantees).
 4. **`website/SKILL.md`**: Public agent skill (`https://synthux.app/SKILL.md`) teaching external coding agents how to install and run `npx -y synthux-mcp`.
-5. **`website/ai-catalog.json`** (served at `/.well-known/ai-catalog.json` via `firebase.json` rewrite) & **`website/script.js` (`registerSynthuxWebMcpTools`)**: Machine-readable catalog + live W3C WebMCP `navigator.modelContext` browser tools.
+5. **`website/ai-catalog.json`** (served at **both** `/.well-known/ai-catalog.json` and `/.well-known/ard.json` via `firebase.json` rewrites), **`website/mcp-server-card.json`**, & **`website/script.js` (`registerSynthuxWebMcpTools`)**: Must strictly conform to the official **ARD 1.0 (Agentic Resource Discovery — `ArdManifest`)** specification (`"specVersion": "1.0"`, `"host"`, and required `"entries"` array with `urn:air:synthux.app:<name>:<kind>`, standard media types `application/mcp-server-card+json` / `application/agent-skills+md`, `url`, and 2–5 `representativeQueries`) so Lighthouse's `Agentic Browsing` ARD audit scores `4/4`.
 
 ## 3. XML Sitemap & Google Search Console Indexing
 1. Update `website/sitemap.xml`:
