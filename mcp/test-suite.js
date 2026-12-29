@@ -726,6 +726,19 @@ async function main() {
     const llmsTxt = fs.readFileSync(path.join(rootDir, 'website', 'llms.txt'), 'utf8');
     const llmsFullTxt = fs.readFileSync(path.join(rootDir, 'website', 'llms-full.txt'), 'utf8');
 
+    // Verify GA4 tracking (G-LPKF75CVD1) is present on homepage, privacy, and every solution page
+    const allWebsiteHtmlFiles = [
+      path.join(rootDir, 'website', 'index.html'),
+      path.join(rootDir, 'website', 'privacy.html'),
+      ...fs.readdirSync(path.join(rootDir, 'website', 'solutions'))
+        .filter(f => f.endsWith('.html'))
+        .map(f => path.join(rootDir, 'website', 'solutions', f))
+    ];
+    for (const htmlFile of allWebsiteHtmlFiles) {
+      const content = fs.readFileSync(htmlFile, 'utf8');
+      assert.ok(content.includes('G-LPKF75CVD1'), `Missing GA4 G-LPKF75CVD1 in ${path.basename(htmlFile)}`);
+    }
+
     // Verify website static agent-readiness invariants
     assert.match(indexHtml, /<a href="#main-content" class="skip-link">/);
     assert.match(indexHtml, /<main id="main-content"/);

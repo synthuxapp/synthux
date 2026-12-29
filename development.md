@@ -4,6 +4,13 @@ Bu dosya, **synthux** projesinin geliştirme geçmişini, mimari kararlarını v
 
 ---
 
+## 29 Aralık 2026 — Website (`synthux.app`) Tüm Alt Sayfalara (`solutions/*.html` & `privacy.html`) Google Analytics 4 (`G-LPKF75CVD1`) Yaygınlaştırılması
+
+- **Tam Kapsamlı GA4 Takibi (`website/solutions/*.html`, `website/privacy.html`):** Yalnızca ana sayfada (`website/index.html`) yer alan `G-LPKF75CVD1` (`gtag.js`) takip kodu, 8 Solutions SEO açılış sayfasının tamamına ve `privacy.html` sayfasına eklendi; Firebase Hosting (`synthux-app` / `https://synthux.app`) üzerinde canlı doğrulaması yapıldı.
+- **Kalıcı Test & Yayın Kuralı (`mcp/test-suite.js`, `.agents/skills/synthux-release-seo/SKILL.md`):** Gelecekte eklenecek tüm web sayfalarında `G-LPKF75CVD1` etiketinin zorunlu olması hem `synthux-release-seo` becerisine hem de `npm run test:mcp` (`21/21`) otomatik doğrulama paketine eklendi.
+
+---
+
 ## 28 Aralık 2026 — Website (`synthux.app`) PageSpeed Insights `Agentic Browsing 4/4` (Resmi ARD 1.0 Manifest), `Accessibility 100` & `0.9 s` Mobil LCP Optimizasyonu
 
 ### 1. Resmi ARD 1.0 (`ArdManifest`) Şema Uyumu & Çift `.well-known` Uçları (`Agentic Browsing: 4/4`)

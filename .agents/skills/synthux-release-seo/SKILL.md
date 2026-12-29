@@ -14,7 +14,7 @@ Follow this skill together with `seo-audit`, `ai-seo`, `schema`, and `site-archi
 2. **Extractable AI-SEO Structure (`ai-seo` Pillar 1 & 2):**
    - Lead `<main id="main-content">` with a crisp 40–60 word definition/lead paragraph answering *"What is it and what engineering/UX problem does it solve?"*
    - Include concrete metrics, weights, thresholds, or comparison tables as plain HTML text (never locked inside images).
-   - Include `<link rel="llms-txt" type="text/plain" href="/llms.txt">` and `<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">` in `<head>`.
+   - Include `<link rel="llms-txt" type="text/plain" href="/llms.txt">`, `<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">`, and the GA4 tracking snippet (`G-LPKF75CVD1`) in `<head>`.
    - Add `<script type="application/ld+json">` `@graph` with `TechArticle` (including `headline`, `description`, `datePublished`, `dateModified`, `author`, `publisher`, `url`, `image`), `SoftwareApplication`, and `BreadcrumbList`.
 3. **Cross-Linking & 6-Language Localization (`website/i18n.js`):**
    - Add `sol<N>Tag`, `sol<N>Title`, `sol<N>Desc` in all 6 languages (`en`, `tr`, `de`, `zh`, `fr`, `it`) in `website/i18n.js`, plus `window.SOLUTIONS_PAGE_I18N` inside the solution HTML file.
