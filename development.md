@@ -4,6 +4,17 @@ Bu dosya, **synthux** projesinin geliştirme geçmişini, mimari kararlarını v
 
 ---
 
+## 2 Ocak 2027 — `synthux.app` Cloudflare Edge WAF Koruması (AI Ajanları & ARD/MCP Muafiyeti + Çin/Veri Merkezi ve Zafiyet Botu Engeli)
+
+- **Sorun & Teşhis (`synthux.app` 30 Günlük Cloudflare Trafik Analizi):**
+  - Son 30 günde `61.480` isteğin `%92,8`'inin doğrudan Firebase Hosting'e ulaştığı; haftalık trafiğin `%41,4`'ünün (`4.770` istek) tanımsız `Unknown/Others` botlardan, `Curl` (`234`), Çin (`497`) ve `Baidu` (`86`) taramalarından geldiği; ayrıca `ChatGPT-User` isteklerinin yarısının (`29` başarılı / `29` başarısız) kesintiye uğradığı tespit edildi.
+- **Devreye Alınan 3 Sıralı Cloudflare Custom WAF Kuralı (`synthux.app`):**
+  1. **`1-Allow-AI-Agents-Search-And-MCP` (`Action: Skip` — Custom Rules + All Super Bot Fight Mode Rules):** Doğrulanmış arama botlarına (`cf.client.bot`: Googlebot, Bingbot, Applebot), AI ajanlarına (`Claude`, `Anthropic`, `Gemini`, `Google-Extended`, `GoogleOther`, `Google-InspectionTool`, `ChatGPT`, `GPTBot`, `OAI-SearchBot`, `Perplexity`), sosyal medya önizlemelerine ve `/api/*`, `/.well-known/*` (`ard.json`, `ai-catalog.json`, `mcp-server-card.json`), `/app-ads.txt`, `*llms.txt`, `*.xml`, `/robots.txt` uçlarına tam geçiş muafiyeti tanımlandı.
+  2. **`2-Block-Junk-Scrapers-And-WP-Scanners` (`Action: Block`):** `100.25.55.212` (`river.ai`), `Bytespider`, `PetalBot`, `Baiduspider`, `Sogou`, `YisouSpider`, `360Spider`, `MirendilBot`, `SemrushBot`, `AhrefsBot`, `MJ12bot`, `DotBot`, `BLEXBot` kazıyıcıları ile `/wp-admin*`, `/wp-content*`, `/wp-includes*`, `/wp-json*`, `/wp-login.php`, `/xmlrpc.php`, `/.env*`, `/.git*` zafiyet taramaları Cloudflare sınırında `0 bayt` ile engellendi.
+  3. **`3-Challenge-CN-SG-And-Datacenter-Headless` (`Action: Managed Challenge`):** Kural 1'den muaf olmayan Çin (`CN`), Singapur (`SG`) ve bulut veri merkezi ASN'lerinden (`45102`, `37963`, `132203`, `45090`, `136907`, `14061`, `24940`, `16276`, `20473`, `51167`, `9009`) gelen otomatik `Curl` / `Headless` taramalarına görünmez *Managed Challenge* uygulandı.
+
+---
+
 ## 29 Aralık 2026 — Website (`synthux.app`) Tüm Alt Sayfalara (`solutions/*.html` & `privacy.html`) Google Analytics 4 (`G-LPKF75CVD1`) Yaygınlaştırılması
 
 - **Tam Kapsamlı GA4 Takibi (`website/solutions/*.html`, `website/privacy.html`):** Yalnızca ana sayfada (`website/index.html`) yer alan `G-LPKF75CVD1` (`gtag.js`) takip kodu, 8 Solutions SEO açılış sayfasının tamamına ve `privacy.html` sayfasına eklendi; Firebase Hosting (`synthux-app` / `https://synthux.app`) üzerinde canlı doğrulaması yapıldı.
